@@ -80,7 +80,7 @@ Exercise 3 anchors for your own calibration beforehand.
 
 | Minutes | Block |
 | --- | --- |
-| 0-20 | Exercise 1 tasks 6-7 (Escalation decision, Documentation) in the Session 3 pairs |
+| 0-20 | Exercise 1 tasks 6-7 (Escalation, Documentation) in the Session 3 pairs |
 | 20-50 | Exercise 2 solo, in writing, strictly 30 minutes |
 | 50-65 | Debrief: who verified the change ticket, and who deferred to it |
 | 65-75 | Exercise 3 as a literal five-minute timed drill, plus the timer-off part |
@@ -99,7 +99,7 @@ Kit files: `capstone-packet.md` (one per candidate, coded, no names),
 | --- | --- |
 | 0-10 | Briefing: rules (solo, written, open book, no AI assistant, no conferring), codes handed out |
 | 10-55 | Capstone, first part |
-| 55 | Hand out the inject to each candidate who has recorded an Escalation decision and its time; the rest receive it at minute 70 |
+| 55 | Hand out the inject to each candidate who has recorded an escalation decision and its time; the rest receive it at minute 70 |
 | 55-100 | Capstone, second part: post-inject update |
 | 100-120 | Scripts collected under their codes. No debrief until both raters have scored |
 

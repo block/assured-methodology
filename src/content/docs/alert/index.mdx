@@ -24,7 +24,7 @@ import "@/styles/pages/alert.css";
   Before identifying the subject, scoping the investigation, or pulling <DefineTerm term="Telemetry" display="telemetry" />, the analyst's first job is to understand the alert itself.
 </ChapterHero>
 
-Alert is the anchor for everything that follows. The work in Subject, Scope, Uncover, Risk, the Escalation decision, and Documentation all builds on what the analyst learned here, so misreading the alert at the start compounds the cost of every later phase.
+Alert is the anchor for everything that follows. The work in Subject, Scope, Uncover, Risk, Escalation, and Documentation all builds on what the analyst learned here, so misreading the alert at the start compounds the cost of every later phase.
 
 ---
 
@@ -136,32 +136,58 @@ Understanding these patterns is what separates a checkbox investigation from a r
 
 ## Alert in five moves
 
-<Callout variant="info" title="The procedure, before the depth">
-1. **Name the mechanism(s) and read the rule.** Which detection families produced the alert, and what did the logic actually look for?
-2. **Check the rule's local track record.** Version, last review, local precision, known misses, active exceptions.
-3. **Run the four validation checks, each with a stopping point.** Deconflict first (is this authorized testing or a ticketed change?), then gather the evidence with one baseline lookup, one pivot on the entity's recent alerts, and one criticality lookup.
-4. **Parse the fields the next phases need.** Entities, times in UTC, process lineage, destinations, identities.
-5. **Record a disposition or hand off leads.** A documented Level 0 close is an early Escalation decision and records both verdict axes; anything else hands the next phases a validated alert and a lead list.
+The procedure, before the depth. Each move is one step you take on every alert; the sub-pages that follow teach each one in full.
 
-How deep to go is set by the [fast-path depth ladder](/docs/fast-path/), and the [Alert report template](/templates/alert-report.md) records what each move found. Not every case starts from a rule: user-reported phishing, external notifications, hunt findings, and provider escalations arrive with no detection logic to read. For those, ask "what was reported, by whom, and what can we verify independently?" in place of "what fired?", then run the same moves. [Other intake](/docs/alert/intake/) covers each channel.
+<ol class="checklist-steps">
+  <li class="checklist-step">
+    <p class="checklist-step__title">Name the mechanism and read the rule.</p>
+    <p>Which detection families produced the alert, and what did the logic actually look for? Read the conditions, not just the alert title.</p>
+    <a class="checklist-step__more" href="/docs/alert/detection-mechanisms/">Go deeper: How detections work →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Check the rule's local track record.</p>
+    <p>Its version and last review, how often it is right here (local precision), what it is known to miss, and any exceptions currently active on it.</p>
+    <a class="checklist-step__more" href="/docs/alert/detection-mechanisms/#trust-calibration">Go deeper: Trust calibration →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Deconflict, then run the four validation checks.</p>
+    <p>First rule out authorized testing or a ticketed change. Then gather the evidence, each with a stopping point: one baseline lookup, one pivot on the entity's recent alerts, and one criticality lookup.</p>
+    <a class="checklist-step__more" href="/docs/alert/validation/">Go deeper: Alert validation →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Parse the fields the next phases need.</p>
+    <p>Entities, times in UTC, process lineage, destinations and identities, with every field understood and every gap named.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/">Go deeper: Reading any alert →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Record a disposition, or hand off leads.</p>
+    <p>A documented Level 0 close is an early escalation decision and records both verdict axes. Anything else hands the next phases a validated alert and a lead list.</p>
+  </li>
+</ol>
+
+How deep to go is set by the [fast-path depth ladder](/docs/fast-path/), and the [Alert report template](/templates/alert-report.md) records what each move found.
+
+<Callout variant="info" title="When no rule fired">
+User-reported phishing, external notifications, hunt findings and provider escalations arrive with no detection logic to read. For those, ask "what was reported, by whom, and what can we verify independently?" in place of "what fired?", then run the same moves. [Other intake](/docs/alert/intake/), after the three pillars, covers each channel.
 </Callout>
 
 ## Alert at a glance
 
 <PhaseAtAGlance phase="alert">
   <Fragment slot="question-detail">For a case no rule raised: what was reported, by whom, and what can we verify independently?</Fragment>
-  <Fragment slot="deliverable">The validated alert with its known gaps; leads for Subject and Uncover, led by the working hypothesis and its alternatives; flags for Scope, Risk, and the Escalation decision.</Fragment>
+  <Fragment slot="runs">The five moves above: (1) name the mechanism and read the rule, (2) check its track record, (3) deconflict and run the four validation checks, (4) parse the fields, (5) record a disposition or hand off leads.</Fragment>
+  <Fragment slot="deliverable">The validated alert with its known gaps; leads for Subject and Uncover, led by the working hypothesis and its alternatives; flags for Scope, Risk, and Escalation.</Fragment>
   <Fragment slot="done">The detection logic is understood, or for a black-box alert its evidence is; both verdict axes carry a provisional call; the entities are named; the depth level is set and recorded; the escalation tripwire has been checked.</Fragment>
-  <Fragment slot="level-0">Five minutes or less for the whole case. Confirm that the alert's discriminators match a current pattern entry, not just its shape. The eligibility gate follows; the close is an early Escalation decision in the five-field record.</Fragment>
-  <Fragment slot="level-1">The five moves as taught, then hand the leads to a single Subject-and-Scope context sweep.</Fragment>
-  <Fragment slot="level-2">The five moves in full: every rule condition checked against raw telemetry, all four validation checks recorded (including the ones that disagree), and every lead and flag written down for the phases that follow.</Fragment>
+  <Fragment slot="level-0">Five minutes or less for the whole case. Moves 1 and 4 are a match check: confirm that the alert's discriminators match a current pattern entry, not just its shape. Move 3 becomes the eligibility gate. Move 5 is the close itself, recorded as an early escalation decision in the five-field record.</Fragment>
+  <Fragment slot="level-1">All five moves at their normal stopping points: read the rule and its record, deconflict, take one baseline lookup, one 7-day pivot and one criticality lookup, parse the fields Subject needs, then hand the leads to a single Subject-and-Scope context sweep.</Fragment>
+  <Fragment slot="level-2">All five moves in full: every rule condition checked against raw telemetry, the rule's track record pulled, all four validation checks recorded (including the ones that disagree), every field parsed with its gaps named, and every lead and flag written down for the phases that follow.</Fragment>
 </PhaseAtAGlance>
 
 Alert sets the depth level for the case; later phases can only raise it.
 
 ## The three pillars of Alert analysis
 
-ASSURED splits Alert into three sub-pages, one per pillar. Cases that no rule raised start one step earlier, at [Other intake](/docs/alert/intake/).
+ASSURED splits Alert into three sub-pages, one per pillar, read in this order. A fourth page, Other intake, follows them and adapts the same moves for cases no rule raised.
 
 <PillarGrid
   phase="alert"
@@ -169,6 +195,7 @@ ASSURED splits Alert into three sub-pages, one per pillar. Cases that no rule ra
     { href: "/docs/alert/detection-mechanisms/", icon: "search", title: "Detection mechanisms", body: "Signature, anomaly, rule-based, and behavioral analytics: how the engine decided, and how much you should trust that decision." },
     { href: "/docs/alert/validation/", icon: "circle-check", title: "Alert validation", body: "Four validation checks on whether the alert is what it claims to be: technical fidelity, environmental context, threat intelligence, and business impact." },
     { href: "/docs/alert/parsing/", icon: "wrench", title: "Reading any alert", body: "A nine-step checklist for any alert: extract the metadata (command lines, process trees, network activity, file system, and the cloud control plane) and normalize it onto one schema. Turn raw output into investigative input." },
+    { href: "/docs/alert/intake/", num: "Then", icon: "inbox", title: "Other intake", body: "Cases no rule raised: user reports, external notifications, bug-bounty reports, hunt findings and provider escalations. The same five moves, with a different first question." },
   ]}
 />
 
@@ -234,8 +261,8 @@ The Alert phase is not about proving what happened. It is about getting clear on
 
 <ContinueCard
   current="alert"
-  nextHref="/docs/alert/intake/"
-  nextLabel="Other intake"
-  nextDescription="Cases that no rule raised: user reports, external notifications, hunt findings and provider escalations. Then on to the detection mechanisms."
-  ctaLabel="Read other intake"
+  nextHref="/docs/alert/detection-mechanisms/"
+  nextLabel="How detections work"
+  nextDescription="Signature, anomaly, rule-based, behavioral. Four families of detection, each with its own confidence profile and failure modes."
+  ctaLabel="Read how detections work"
 />

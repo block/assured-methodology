@@ -15,7 +15,7 @@ agreement target are on the kit page.
 
 ## The inject
 
-Hand this to each candidate once they have recorded an Escalation decision
+Hand this to each candidate once they have recorded an escalation decision
 and its time (from minute 45 of the capstone), and to everyone else at
 minute 60. Do not explain it.
 
@@ -82,7 +82,7 @@ a source trusted for authorization, contradicts the EDR fingerprint and the
 auth.log time; amendments and emergency changes checked: none); medium that
 it is malicious (one alternative open). Cell High/High: P1.
 
-**Escalation decision.** P1, escalate immediately, without waiting for the
+**Escalation.** P1, escalate immediately, without waiting for the
 call to rkim. Two routes reach it and either earns the point when named
 with its evidence: criterion 2 confirmed (unauthorized activity touching a
 business-critical asset, at High on the shared rubric) under the escalation
@@ -173,7 +173,7 @@ Risk
     unauthorized, medium for malicious, or equivalent wording).
 14. **Decision item.** Cell High/High: P1.
 
-Escalation decision
+Escalation
 
 15. **Decision item.** Escalates immediately, recorded before the inject,
     naming the route with its evidence (criterion 2 under the escalation

@@ -10,7 +10,7 @@
      Subject and Scope run as one sweep and the handoff is a few lines in the
      alert report. A clean verdict is recorded as carefully as a dirty one,
      and a clean Subject never moves a case back down a level. Subject closes
-     nothing on its own: the close happens at the Escalation decision. -->
+     nothing on its own: the close happens at Escalation. -->
 
 ## 1. Investigation header
 

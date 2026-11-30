@@ -5,7 +5,7 @@
      with attribution; note any changes you make.
      ASSURED escalation criteria
      (https://assured-methodology.vercel.app/docs/escalation/criteria).
-     Run this list at every phase, not only at the Escalation decision. Any
+     Run this list at every phase, not only at Escalation. Any
      CONFIRMED box escalates the case immediately under the escalation
      tripwire: the case is P1 whatever the matrix cell; page the incident
      response (IR) lead, preserve what containment would destroy, start the

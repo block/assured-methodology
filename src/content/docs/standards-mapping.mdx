@@ -44,10 +44,10 @@ The <a href="https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf" target="_b
 | DE.AE-02: Potentially adverse events are analyzed to better understand associated activities | [Alert](/docs/alert/) (detection logic, [validation](/docs/alert/validation/)) and [Uncover](/docs/uncover/) | Alert report; event report 02 Timeline |
 | DE.AE-03: Information is correlated from multiple sources | [Subject](/docs/subject/), Uncover's [correlation and timeline](/docs/uncover/correlation/), and [case grouping](/docs/fast-path/#correlated-cases) | Event report 02 Timeline; member alert IDs on the case |
 | DE.AE-04: The estimated impact and scope of adverse events are understood | [Scope](/docs/scope/), and [Risk](/docs/risk/)'s impact rating | Event report 03 Origin and scope; matrix cell in the decision header |
-| DE.AE-06: Information on adverse events is provided to authorized staff and tools | The Escalation decision's communication, and Documentation's detection feedback | Handoff packet 9 Communication record; tuning tickets |
+| DE.AE-06: Information on adverse events is provided to authorized staff and tools | Escalation's communication, and Documentation's detection feedback | Handoff packet 9 Communication record; tuning tickets |
 | DE.AE-07: Cyber threat intelligence and other contextual information are integrated into the analysis | Subject (asset and identity context) and Uncover's [threat intelligence](/docs/uncover/threat-intelligence/) | Enrichment cited in the record; event report 06 Indicators and observables |
-| DE.AE-08: Incidents are declared when adverse events meet the defined incident criteria | The [Escalation decision](/docs/escalation/), against [pre-committed criteria](/docs/escalation/criteria/#e-rule) and the [escalation tripwire](/docs/escalation/criteria/#tripwire) | Decision header; handoff packet metadata; five-field record for Level 0 closes |
-| RS.MA-02: Incident reports are triaged and validated | Alert through the Escalation decision, for cases that arrive as reports (a user, a provider, a third party) rather than as detections | The same records |
+| DE.AE-08: Incidents are declared when adverse events meet the defined incident criteria | The [Escalation](/docs/escalation/), against [pre-committed criteria](/docs/escalation/criteria/#e-rule) and the [escalation tripwire](/docs/escalation/criteria/#tripwire) | Decision header; handoff packet metadata; five-field record for Level 0 closes |
+| RS.MA-02: Incident reports are triaged and validated | Alert through Escalation, for cases that arrive as reports (a user, a provider, a third party) rather than as detections | The same records |
 
 DE.AE-08's recommendation in r3 asks teams to apply incident criteria to analyzed activity and to "consider known false positives" before declaring. In ASSURED those two inputs are the escalation criteria and the <DefineTerm term="Pattern Library" display="pattern library" />: one says what must go to IR, the other records, with discriminators and an owner, what has been shown benign before. RS.MA-02 sits under Respond in r3, but its recommendation describes triage work: a preliminary review to verify that an incident has occurred, then an estimate of severity and urgency. That is the job of the seven phases.
 
@@ -66,7 +66,7 @@ DE.AE-08's recommendation in r3 asks teams to apply incident criteria to analyze
 
 ### Where the triage boundary sits
 
-ASSURED ends at the Escalation decision, and both outcomes of that decision map onto the frameworks. A documented close is a first-class verdict: the activity did not meet the incident criteria, and the record says why. An escalation hands the case, with its packet, to whoever owns <DefineTerm term="Incident Declaration" display="incident declaration" /> under your IR plan. In some SOCs the escalating analyst's decision is the declaration; in many, an IR lead or incident manager declares after accepting the packet. Either way, ASSURED supplies the evidence and the criterion for the DE.AE-08 decision, and RS.MA-01 starts once the incident is declared. ASSURED does not work before 800-61r3; it works inside r3's Detect outcomes and up to the edge of its Respond outcomes.
+ASSURED ends at Escalation, and both outcomes of that decision map onto the frameworks. A documented close is a first-class verdict: the activity did not meet the incident criteria, and the record says why. An escalation hands the case, with its packet, to whoever owns <DefineTerm term="Incident Declaration" display="incident declaration" /> under your IR plan. In some SOCs the escalating analyst's decision is the declaration; in many, an IR lead or incident manager declares after accepting the packet. Either way, ASSURED supplies the evidence and the criterion for the DE.AE-08 decision, and RS.MA-01 starts once the incident is declared. ASSURED does not work before 800-61r3; it works inside r3's Detect outcomes and up to the edge of its Respond outcomes.
 
 ## ASSURED and ISO/IEC 27035-1:2023 and ISO/IEC 27001:2022
 
@@ -75,7 +75,7 @@ ASSURED ends at the Escalation decision, and both outcomes of that decision map 
 | ISO element | Where ASSURED does the work | Evidence to sample |
 |---|---|---|
 | 27035-1 Detect and report; 27001 A.6.8 Information security event reporting | Alert: the detection, user report, or external notice that opens a case | Alert ID and source on every record |
-| 27035-1 Assess and decide; <DefineTerm term="ISO/IEC 27001 A.5.25" display="27001 A.5.25" /> Assessment and decision on information security events | Alert through the Escalation decision. A close and an escalation are both decisions under this control | Five-field records and decision headers (decision, who, when, criterion or cell); handoff packets |
+| 27035-1 Assess and decide; <DefineTerm term="ISO/IEC 27001 A.5.25" display="27001 A.5.25" /> Assessment and decision on information security events | Alert through Escalation. A close and an escalation are both decisions under this control | Five-field records and decision headers (decision, who, when, criterion or cell); handoff packets |
 | 27001 A.5.24 Information security incident management planning and preparation | The prepared material the A.5.25 decisions run against: escalation criteria, protocols, pattern entries, the depth-ladder rules, and the [adoption](/docs/adoption/) work that installs them | Versioned criteria and protocols; pattern entries with approvals and review dates |
 | 27035-1 Respond; 27001 A.5.26 Response to information security incidents | The handoff and pre-authorized actions only; the response itself belongs to IR | Handoff packet and receipt |
 | 27001 A.5.28 Collection of evidence | Evidence handling during triage | Chain-of-custody records in event report 09 |
@@ -91,11 +91,11 @@ The <DefineTerm term="SANS DAIR (Dynamic Approach to Incident Response)" display
 |---|---|
 | Prepare | Outside the seven phases: criteria, protocols, pattern library, and adoption |
 | Detect | Alert: what fired, or what was reported |
-| Verify and Triage | The whole seven-phase arc, Alert through the Escalation decision, with Documentation written alongside |
+| Verify and Triage | The whole seven-phase arc, Alert through Escalation, with Documentation written alongside |
 | Response Actions loop (Scope, Contain, Eradicate, Recover) | IR, after the handoff. ASSURED's Scope sets a triage-depth boundary for one decision; DAIR's Scope is IR's repeated re-scoping. Triage contains only through pre-authorized, reversible actions |
 | Debrief | Fed by Documentation's lessons learned and detection feedback |
 
-Several pieces line up directly. DAIR's verification ends in continue, stop, or defer; ASSURED's E rule ends in escalate, a documented close, or, at P3, keep working to a named re-score trigger. DAIR assigns an initial risk level before decision makers set response priorities; ASSURED's Risk recommends a priority and the Escalation decision makes the call. What ASSURED adds inside the single waypoint is depth: the [depth ladder](/docs/fast-path/), the two-axis verdict, the [hypothesis ledger](/docs/uncover/correlation/), the handoff packet, the escalation tripwire, and the governed pattern library. A team that runs DAIR can use ASSURED as its Verify and Triage procedure without changing anything else.
+Several pieces line up directly. DAIR's verification ends in continue, stop, or defer; ASSURED's E rule ends in escalate, a documented close, or, at P3, keep working to a named re-score trigger. DAIR assigns an initial risk level before decision makers set response priorities; ASSURED's Risk recommends a priority and Escalation makes the call. What ASSURED adds inside the single waypoint is depth: the [depth ladder](/docs/fast-path/), the two-axis verdict, the [hypothesis ledger](/docs/uncover/correlation/), the handoff packet, the escalation tripwire, and the governed pattern library. A team that runs DAIR can use ASSURED as its Verify and Triage procedure without changing anything else.
 
 ## ASSURED and the CSIRT process models
 
@@ -106,13 +106,13 @@ The prior art named triage as its own process long before ASSURED. Alberts, Doro
 | CERT/SEI Triage Events: categorize | Alert validation and the two-axis verdict |
 | CERT/SEI Triage Events: correlate | Case grouping and Uncover's correlation |
 | CERT/SEI Triage Events: prioritize | Risk's priority from the matrix |
-| CERT/SEI Triage Events: assign | The Escalation decision: close, keep working, or route to IR |
+| CERT/SEI Triage Events: assign | Escalation: close, keep working, or route to IR |
 | CERT/SEI handoffs, Detect to Triage and Triage to Respond | Alert intake, and the handoff packet |
 | FIRST 5.1.2 Detection use case management (including the triage procedures behind each use case) | Pattern entries and detection feedback |
 | FIRST 5.1.3 Contextual data management | The asset, identity, and criticality context Subject and Scope read, and the Level 0 eligibility gate depends on |
 | FIRST 5.2.1 Correlation | Case grouping: alerts on one entity and window, or one vendor incident, become one case |
 | FIRST 5.2.2 Qualification | Alert validation and the detection-axis verdict |
-| FIRST 6.1.1 and 6.1.2 Incident report receipt, and triage and processing | Intake of reported cases, and the Escalation decision's routing |
+| FIRST 6.1.1 and 6.1.2 Incident report receipt, and triage and processing | Intake of reported cases, and Escalation's routing |
 | FIRST 6.2.1 Incident triage (prioritization and categorization) | Risk's recommended priority, handed to IR |
 
 These models work at the level of a team's process map. ASSURED works one level down: the per-case sequence, its required outputs, and the evidence standard for the decision. Its handoff is the same Triage-to-Respond boundary the 2004 model drew.

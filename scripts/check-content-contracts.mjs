@@ -122,7 +122,7 @@ const CONTRACTS = [
   {
     id: "homepage-promise",
     file: "src/pages/index.astro",
-    why: "Uncover delivers a confidence-labeled timeline, not a root cause; the Escalation decision is close-or-escalate, not only a handoff",
+    why: "Uncover delivers a confidence-labeled timeline, not a root cause; Escalation is close-or-escalate, not only a handoff",
     mustContain: ["confidence-labeled timeline"],
     mustNotContain: ["root cause", "Hand it off cleanly"],
   },
@@ -344,7 +344,7 @@ const CONTRACTS = [
     mustNotContain: ["awareness of a confirmed breach"],
   },
 
-  /* ---------------- Escalation decision (D2, D3, D15) ---------------- */
+  /* ---------------- Escalation (D2, D3, D15) ---------------- */
   {
     id: "decision-contract",
     file: "src/content/docs/escalation/criteria.mdx",
@@ -821,13 +821,13 @@ async function checkNavigation() {
   if (stages !== wantStages)
     fail(id, file, `stages are "${stages}", doctrine says "${wantStages}"`);
 
-  // The Escalation decision chapter (D15).
+  // The Escalation chapter (D15).
   const e = phases.find((p) => p.phase === "escalation");
-  if (e?.name !== "Escalation decision")
+  if (e?.name !== "Escalation")
     fail(
       id,
       file,
-      `escalation chapter name is "${e?.name}", must be "Escalation decision"`,
+      `escalation chapter name is "${e?.name}", must be "Escalation"`,
     );
   if (e?.question !== "Close or escalate, and who needs to know?")
     fail(id, file, `escalation anchor question is "${e?.question}"`);
@@ -901,7 +901,7 @@ async function checkNavigation() {
   const retired = [
     [
       "Who needs to know, and with what context?",
-      'the Escalation decision\'s question is now "Close or escalate, and who needs to know?"',
+      'Escalation\'s question is now "Close or escalate, and who needs to know?"',
     ],
     ["Preparation & Context", "stages are Orient, Investigate and Resolve"],
     ["Preparation &amp; Context", "stages are Orient, Investigate and Resolve"],

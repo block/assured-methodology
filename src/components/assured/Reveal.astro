@@ -17,12 +17,24 @@ interface Props {
   summary: string;
   variant?: "default" | "example" | "deep-dive";
   open?: boolean;
+  /** Anchor id for deep links. BaseLayout opens a closed panel when the URL
+      hash names it (or anything inside it). */
+  id?: string;
+  /** Phase hue for a left accent rule, for panels that group a family or a
+      check (alert, subject, scope, uncover, risk, escalation,
+      documentation). */
+  accent?: string;
 }
 
-const { summary, variant = "default", open = false } = Astro.props;
+const { summary, variant = "default", open = false, id, accent } = Astro.props;
 ---
 
-<details class={`reveal reveal--${variant}`} open={open}>
+<details
+  class={`reveal reveal--${variant}${accent ? " reveal--accent" : ""}`}
+  open={open}
+  id={id}
+  style={accent ? `--reveal-accent: var(--assured-phase-${accent});` : undefined}
+>
   <summary class="reveal__summary">
     <span class="reveal__icon" aria-hidden="true">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -107,6 +119,15 @@ const { summary, variant = "default", open = false } = Astro.props;
 
   .reveal--example .reveal__icon {
     color: var(--assured-example-soft);
+  }
+
+  /* Accent rule: a phase hue down the left edge, for grouped panels. */
+  .reveal--accent {
+    border-left: 3px solid var(--reveal-accent);
+  }
+
+  .reveal--accent[open] {
+    border-left-color: var(--reveal-accent);
   }
 
   .reveal--deep-dive {

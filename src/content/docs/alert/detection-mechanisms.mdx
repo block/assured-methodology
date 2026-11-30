@@ -10,6 +10,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
 import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
+import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/alert.css";
 
 <SubPageHero
@@ -29,29 +30,114 @@ A high-confidence signature hit on a known <DefineTerm term="Command and Control
 
 ## The four families at a glance
 
-<div class="mech-table">
+Each family below opens to show what it models, what it evaluates, how much to trust it at first, what it misses, how to spot it in the alert, and the first question to ask.
 
-| Family | Models | Evaluates | Starting prior | Blind spot | Tell-tale alert field | First question |
-|---|---|---|---|---|---|---|
-| Signature | Known-bad artifacts | One event or artifact | High on fresh, well-sourced indicators | Anything genuinely new; variants beyond what its similarity hashes and byte patterns cover | "Signature match", a hash or indicator name | How fresh and well-sourced is the indicator? |
-| Anomaly | This environment's normal | One observation or one aggregate over a window | Low | Patient activity inside normal ranges | A baseline line (median, percentile) | What explains the deviation? |
-| Rule | Known-bad scenarios, authored by people | Several conditions, often within a short window | Depends on the rule's local record | Any variant the author did not anticipate | A rule name or ID | What did each condition require? |
-| Behavioral | A progression of related events | An ordered sequence across hours or days | Medium to high when the sequence is clear | Isolated single actions | A timeline of correlated events | Is every step in the narrative what it claims to be? |
-| ML classifier | Known-bad, learned from labeled examples | One event or artifact | The model's stated confidence, corroborated | Whatever its training data never saw | A vendor model verdict and score | What does the raw evidence behind the verdict show? |
+<div class="glance-list">
+
+<Reveal summary="Signature: known-bad artifacts" accent="alert">
+<dl class="glance-dl">
+  <dt>Models</dt>
+  <dd>Known-bad artifacts</dd>
+  <dt>Evaluates</dt>
+  <dd>One event or artifact</dd>
+  <dt>Starting prior</dt>
+  <dd>High on fresh, well-sourced indicators</dd>
+  <dt>Blind spot</dt>
+  <dd>Anything genuinely new; variants beyond what its similarity hashes and byte patterns cover</dd>
+  <dt>Tell-tale alert field</dt>
+  <dd>"Signature match", a hash or indicator name</dd>
+  <dt>First question</dt>
+  <dd>How fresh and well-sourced is the indicator?</dd>
+</dl>
+</Reveal>
+
+<Reveal summary="Anomaly: deviation from this environment's normal" accent="subject">
+<dl class="glance-dl">
+  <dt>Models</dt>
+  <dd>This environment's normal</dd>
+  <dt>Evaluates</dt>
+  <dd>One observation or one aggregate over a window</dd>
+  <dt>Starting prior</dt>
+  <dd>Low</dd>
+  <dt>Blind spot</dt>
+  <dd>Patient activity inside normal ranges</dd>
+  <dt>Tell-tale alert field</dt>
+  <dd>A baseline line (median, percentile)</dd>
+  <dt>First question</dt>
+  <dd>What explains the deviation?</dd>
+</dl>
+</Reveal>
+
+<Reveal summary="Rule: known-bad scenarios written by people" accent="scope">
+<dl class="glance-dl">
+  <dt>Models</dt>
+  <dd>Known-bad scenarios, authored by people</dd>
+  <dt>Evaluates</dt>
+  <dd>Several conditions, often within a short window</dd>
+  <dt>Starting prior</dt>
+  <dd>Depends on the rule's local record</dd>
+  <dt>Blind spot</dt>
+  <dd>Any variant the author did not anticipate</dd>
+  <dt>Tell-tale alert field</dt>
+  <dd>A rule name or ID</dd>
+  <dt>First question</dt>
+  <dd>What did each condition require?</dd>
+</dl>
+</Reveal>
+
+<Reveal summary="Behavioral: a progression of related events" accent="uncover">
+<dl class="glance-dl">
+  <dt>Models</dt>
+  <dd>A progression of related events</dd>
+  <dt>Evaluates</dt>
+  <dd>An ordered sequence across hours or days</dd>
+  <dt>Starting prior</dt>
+  <dd>Medium to high when the sequence is clear</dd>
+  <dt>Blind spot</dt>
+  <dd>Isolated single actions</dd>
+  <dt>Tell-tale alert field</dt>
+  <dd>A timeline of correlated events</dd>
+  <dt>First question</dt>
+  <dd>Is every step in the narrative what it claims to be?</dd>
+</dl>
+</Reveal>
+
+<Reveal summary="ML classifier: known-bad, learned from labeled examples" accent="risk">
+<dl class="glance-dl">
+  <dt>Models</dt>
+  <dd>Known-bad, learned from labeled examples</dd>
+  <dt>Evaluates</dt>
+  <dd>One event or artifact</dd>
+  <dt>Starting prior</dt>
+  <dd>The model's stated confidence, corroborated</dd>
+  <dt>Blind spot</dt>
+  <dd>Whatever its training data never saw</dd>
+  <dt>Tell-tale alert field</dt>
+  <dd>A vendor model verdict and score</dd>
+  <dt>First question</dt>
+  <dd>What does the raw evidence behind the verdict show?</dd>
+</dl>
+</Reveal>
 
 </div>
 
 Every family here is detection logic. User reports, external notifications, hunt findings and MDR escalations reach the SOC without a detection engine behind them; [Other intake](/docs/alert/intake/) covers how to read those.
 
 <Callout variant="info" title="Three questions behind the four families">
-The families are overlapping labels, not exclusive boxes. Three questions place any detection. **Who wrote the logic?** A human (signature, rule) or a model (anomaly, ML classifier). **What does it model?** Known-bad (signature, rule, supervised ML) or this environment's normal (anomaly, UEBA). **What does it evaluate?** One event, an aggregate over a window, or an ordered sequence (rule, behavioral; a sequence may be hand-written as a Sigma correlation or an EQL sequence, or learned). That is why Snort content matching sits under signature while a Sigma correlation rule sits under rule, even though both are "rules" in everyday speech. Real detections often answer these in more than one way: a hand-written rule whose conditions describe a behavior sequence (a LOLBin parent-child chain, say) is rule-based *and* behavioral. Name every answer that applies. The point of the label is to tell the next reader what kind of logic to inspect, not to win a classification argument.
+The families are overlapping labels, not exclusive boxes. Three questions place any detection:
+
+1. **Who wrote the logic?** A human (signature, rule) or a model (anomaly, ML classifier).
+2. **What does it model?** Known-bad (signature, rule, supervised ML) or this environment's normal (anomaly, UEBA).
+3. **What does it evaluate?** One event, an aggregate over a window, or an ordered sequence (rule, behavioral). A sequence may be hand-written as a Sigma correlation or an EQL sequence, or learned.
+
+That is why Snort content matching sits under signature while a Sigma correlation rule sits under rule, even though both are "rules" in everyday speech. Real detections often answer these in more than one way: a hand-written rule whose conditions describe a behavior sequence (a LOLBin parent-child chain, say) is rule-based *and* behavioral. Name every answer that applies. The point of the label is to tell the next reader what kind of logic to inspect, not to win a classification argument.
 </Callout>
 
 ## The four families, by how they fail
 
-Each family is good at something specific and blind to something else. For triage the useful facts are the failure modes: what slips past the family (its false negatives), what its false positive looks like when it fires on nothing, and the first check that tells the two apart.
+Each family is good at something specific and blind to something else. For triage the useful facts are the failure modes: what slips past the family (its false negatives), what its false positive looks like when it fires on nothing, and the first check that tells the two apart. Open each family for the detail.
 
-<h3 id="signature">Signature-based detection</h3>
+<Reveal id="signature" summary="Signature-based detection" accent="alert">
 
 <dl class="family family--signature">
   <dt>What it models</dt>
@@ -64,7 +150,9 @@ Each family is good at something specific and blind to something else. For triag
   <dd>The indicator's first-seen date and feed (IP addresses and domains age fastest), its prevalence in your fleet (a hash on hundreds of hosts for months is more likely a tool or a bad signature than a fresh intrusion), and what a recompiled sibling would look like in process and network telemetry.</dd>
 </dl>
 
-<h3 id="anomaly">Anomaly-based detection</h3>
+</Reveal>
+
+<Reveal id="anomaly" summary="Anomaly-based detection" accent="subject">
 
 <dl class="family family--anomaly">
   <dt>What it models</dt>
@@ -77,7 +165,9 @@ Each family is good at something specific and blind to something else. For triag
   <dd>The baseline's age and window (a brand-new entity has no history; treat that as unknown, not normal), the time converted to UTC and to the entity's business timezone, and a join to identity, process or network telemetry before the deviation becomes a lead or a close.</dd>
 </dl>
 
-<h3 id="rule">Rule-based detection</h3>
+</Reveal>
+
+<Reveal id="rule" summary="Rule-based detection" accent="scope">
 
 <dl class="family family--rule">
   <dt>What it models</dt>
@@ -90,7 +180,9 @@ Each family is good at something specific and blind to something else. For triag
   <dd>Open the rule before the evidence: its conditions, its documented false positives, when it was last tested and changed, and whether a suppression or exception is active. Then check each condition against raw telemetry. A rule with no recorded test, or one edited last week, earns less trust than one proven against a known-bad sample last month.</dd>
 </dl>
 
-<h3 id="behavioral">Behavioral analytics</h3>
+</Reveal>
+
+<Reveal id="behavioral" summary="Behavioral analytics" accent="uncover">
 
 <dl class="family family--behavioral">
   <dt>What it models</dt>
@@ -103,6 +195,8 @@ Each family is good at something specific and blind to something else. For triag
   <dd>Open the raw event behind every step, not just the narrative. Pivot on the same entity just before the first step and just after the last, because the model only links what it covers. Carry the timeline into the handoff intact, with source and timestamp for every step.</dd>
 </dl>
 
+</Reveal>
+
 <Callout variant="info" title="Outside the four families">
 Deception alerts (a honeytoken used, a canary file opened, a decoy host touched) have almost no legitimate trigger and start with a very high prior. AI-generated detections and AI-written alert summaries are claims about the evidence, not evidence: verify every field they cite against the raw event (see [AI-assisted triage](/docs/ai-triage/)).
 </Callout>
@@ -111,10 +205,14 @@ Deception alerts (a honeytoken used, a canary file opened, a decoy host touched)
 
 Much of a modern queue is vendor-managed cloud, identity, and SaaS detections (AWS GuardDuty, Microsoft Entra ID Protection, Okta ThreatInsight, Microsoft Defender for Cloud Apps) and proprietary EDR or XDR content. These alerts show a title, a severity, and evidence entities, not the logic. "Read the rule" still applies; it just changes shape:
 
-1. **Identify the provider's documented detection name** and look up its published description and known false-positive conditions.
-2. **Treat the provider's risk level as a prior,** the same way you treat a family label, and use this alert title's local history as the precision signal.
-3. **Treat the evidence entities and raw events as the rule.** Validate with the events behind the alert (CloudTrail, Entra sign-in logs, the Okta System Log, the process tree) rather than with the vendor's summary.
-4. **Record "logic not inspectable" as a calibration fact,** and send repeated ambiguity to the vendor, or ask detection engineering for a wrapper rule you can read.
+1. **Look up the detection by name.**
+   Find the provider's documented detection name, its published description and its known false-positive conditions.
+2. **Treat the provider's risk level as a prior.**
+   Handle it the same way you treat a family label, and use this alert title's local history as the precision signal.
+3. **Treat the evidence entities and raw events as the rule.**
+   Validate with the events behind the alert (CloudTrail, Entra sign-in logs, the Okta System Log, the process tree) rather than with the vendor's summary.
+4. **Record "logic not inspectable" as a calibration fact.**
+   Send repeated ambiguity to the vendor, or ask detection engineering for a wrapper rule you can read.
 
 ```
 Alert: Unfamiliar sign-in properties
@@ -189,11 +287,12 @@ tags:
 
 How to read it during triage:
 
-- **logsource** says which telemetry the rule needs. If that telemetry is missing or late on this host, the rule could not have fired correctly.
-- **detection / condition** are the actual logic: every field named here had to match.
-- **falsepositives** is the author's list of known benign triggers. Check it before you investigate.
-- **level** is the author's severity, a prior rather than a verdict. **status** (experimental, test, stable) tells you how much field testing the rule has had.
-- **tags** map the rule to ATT&CK (here T1059.001, PowerShell), which tells you what the author thought they were catching.
+1. **logsource:** which telemetry the rule needs. If that telemetry is missing or late on this host, the rule could not have fired correctly.
+2. **detection / condition:** the actual logic. Every field named here had to match.
+3. **falsepositives:** the author's list of known benign triggers. Check it before you investigate.
+4. **level:** the author's severity, a prior rather than a verdict.
+5. **status** (experimental, test, stable): how much field testing the rule has had.
+6. **tags:** the rule's ATT&CK mapping (here T1059.001, PowerShell), which tells you what the author thought they were catching.
 
 The same full rule, network leg included, as a <DefineTerm term="KQL" /> query for Microsoft Defender XDR advanced hunting:
 

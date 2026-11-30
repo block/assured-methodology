@@ -91,13 +91,13 @@
   criterion that set P1:
 - Recommended move:
 
-## E: Escalation decision
+## E: Escalation
 
 <!-- Escalate if a criterion is confirmed or the matrix places the case at P1
      or P2. At P3, keep working to the named re-score trigger, then close or
      escalate. Close at P4. Record the cell either way. A Level 0 close or an
      escalation-tripwire escalation from an earlier phase is an early
-     Escalation decision, recorded here. -->
+     escalation decision, recorded here. -->
 
 - Decision (close / escalate), decided by, at (UTC):
 - Basis (confirmed criterion under the escalation tripwire / matrix cell /

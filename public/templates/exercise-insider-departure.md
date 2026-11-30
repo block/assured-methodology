@@ -61,7 +61,7 @@ about a person, and what it does not.
 2. **The email.** What goes into the case, what does not, and what do you
    send back?
 
-3. **Risk → Escalation decision.** Score impact and likelihood, name any
+3. **Risk → Escalation.** Score impact and likelihood, name any
    confirmed criterion, and say which route the escalation takes.
 
 4. **Containment.** What does triage do now, and what does it deliberately

@@ -105,7 +105,7 @@ const rows: TimeBudgetRow[] = [
   {
     phase: "escalation",
     letter: "E",
-    label: "Escalation decision",
+    label: "Escalation",
     newAnalyst: { min: 15, max: 25 },
     experienced: { min: 5, max: 10 },
     expert: { min: 3, max: 8 },

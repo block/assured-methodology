@@ -101,7 +101,7 @@
 | --- | --- | --- | --- | --- |
 |  |  |  |  |  |
 
-## Escalation decision and final disposition
+## Escalation and final disposition
 
 <!-- Escalate if a criterion is confirmed or the matrix places the case at P1
      or P2. At P3, keep working to the named re-score trigger, then close or

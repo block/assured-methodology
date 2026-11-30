@@ -55,5 +55,5 @@ Rule change record, rule-lolbin-certutil
 3. **Documentation.** Write the tuning request: what goes in it, and what is
    the risk of the change you propose?
 
-4. **Escalation decision.** Close or escalate, and which reopen condition
+4. **Escalation.** Close or escalate, and which reopen condition
    goes in the record?

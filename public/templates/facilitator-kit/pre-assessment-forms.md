@@ -71,7 +71,7 @@ Answer:
 Answer:
 
 
-**11. Escalation decision.** During Subject you confirm, at High confidence, that an attacker's session on a mailbox is still live. What happens now?
+**11. Escalation.** During Subject you confirm, at High confidence, that an attacker's session on a mailbox is still live. What happens now?
 
 Answer:
 
@@ -135,7 +135,7 @@ Answer:
 Answer:
 
 
-**11. Escalation decision.** EDR quarantined a malicious download before it ran: no process, no callback, no persistence. Does this page IR?
+**11. Escalation.** EDR quarantined a malicious download before it ran: no process, no callback, no persistence. Does this page IR?
 
 Answer:
 

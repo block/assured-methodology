@@ -7,7 +7,7 @@
      One record per closed case. Every field is required. If a field cannot
      be filled honestly, or an eligibility check is unknown, this is not a
      Level 0 close; move the case up the ladder. Unknown fails the gate.
-     A Level 0 close is an early Escalation decision, recorded here. -->
+     A Level 0 close is an early escalation decision, recorded here. -->
 
 ## 1. Alert
 

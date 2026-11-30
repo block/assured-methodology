@@ -108,7 +108,7 @@ export const phases: PhaseInfo[] = [
   {
     phase: "escalation",
     letter: "E",
-    name: "Escalation decision",
+    name: "Escalation",
     href: "/docs/escalation/",
     question: "Close or escalate, and who needs to know?",
     stage: "Resolve",
@@ -157,14 +157,6 @@ const chapters: NavItem[] = [
     description: "What fired, and why?",
     children: [
       {
-        title: "Other intake",
-        shortTitle: "Other intake",
-        href: "/docs/alert/intake/",
-        kind: "companion",
-        description:
-          "Cases no rule raised: user reports, external notices, hunts and referrals.",
-      },
-      {
         title: "How detections work",
         shortTitle: "How detections work",
         href: "/docs/alert/detection-mechanisms/",
@@ -187,6 +179,14 @@ const chapters: NavItem[] = [
         kind: "pillar",
         description:
           "The checklist for reading any alert's telemetry; links out to Reading telemetry.",
+      },
+      {
+        title: "Other intake",
+        shortTitle: "Other intake",
+        href: "/docs/alert/intake/",
+        kind: "companion",
+        description:
+          "Cases no rule raised: user reports, external notices, hunts and referrals.",
       },
       ...chapterTail("alert", "Subject"),
     ],
@@ -342,11 +342,11 @@ const chapters: NavItem[] = [
         href: "/docs/risk/false-positive/",
         kind: "pillar",
       },
-      ...chapterTail("risk", "the Escalation decision"),
+      ...chapterTail("risk", "Escalation"),
     ],
   },
   {
-    title: "Escalation decision",
+    title: "Escalation",
     href: "/docs/escalation/",
     phase: "escalation",
     letter: "E",
@@ -905,10 +905,10 @@ export const isInTrail = (pageHref: string, href: string): boolean => {
 export const readingOrder: string[] = [
   "/docs/intro/",
   "/docs/alert/",
-  "/docs/alert/intake/",
   "/docs/alert/detection-mechanisms/",
   "/docs/alert/validation/",
   "/docs/alert/parsing/",
+  "/docs/alert/intake/",
   "/docs/alert/example/",
   "/docs/alert/transition/",
   "/docs/alert/quiz/",

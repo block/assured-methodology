@@ -12,7 +12,7 @@
  *   file and fails when the two drift.
  *
  * Ownership, as the method states it: Risk produces the cell, the band, the
- * confidence and a recommended move; the Escalation decision (E) makes and
+ * confidence and a recommended move; Escalation (E) makes and
  * records the close-or-escalate decision. Early exits (a Level 0 close, an
  * escalation tripwire fired from any phase) are early E decisions.
  *
@@ -255,7 +255,7 @@ export const E_RULE_CLOSE_NOTE =
   "A documented close is a first-class verdict, held to the same evidence standard as an escalation.";
 
 export const E_RULE_EARLY_EXITS =
-  "Early exits are early Escalation decisions: a Level 0 close, or an escalation tripwire fired in Alert, Subject, Scope, or Uncover, is recorded in the same decision fields with its time.";
+  "Early exits are early escalation decisions: a Level 0 close, or an escalation tripwire fired in Alert, Subject, Scope, or Uncover, is recorded in the same decision fields with its time.";
 
 /** The desk card's E line (reference.mdx). */
 export const DESK_CARD_E_LINE =
@@ -264,8 +264,7 @@ export const DESK_CARD_E_LINE =
 /** Who owns what. */
 export const DECISION_OWNERSHIP = {
   risk: "Risk produces the impact rating, the likelihood rating, the analytic confidence, the matrix cell, the priority (P1 to P4) and a recommended move. Risk recommends; it does not decide.",
-  escalation:
-    "The Escalation decision makes and records the close-or-escalate decision.",
+  escalation: "Escalation makes and records the close-or-escalate decision.",
 } as const;
 
 /* ------------------------------------------------------------------ */
@@ -430,7 +429,7 @@ export const CASE_STATUSES = [
 ] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
 
-/** The recorded Escalation decision. */
+/** The recorded escalation decision. */
 export const ESCALATION_DECISIONS = ["close", "escalate"] as const;
 export type EscalationDecision = (typeof ESCALATION_DECISIONS)[number];
 

@@ -166,12 +166,12 @@ Receipt, CASE-2026-0923-004
   Priority:              P2 to P3 for the reason above; shift lead told at 10:29.
 ```
 
-### Tasks: Escalation decision
+### Tasks: Escalation
 
 12. Compare your task 11 answer with the receipt. Where do you agree, and
     where not?
 13. Who must be told of the downgrade, and why?
-14. Write the Escalation decision you record at 10:44.
+14. Write the escalation decision you record at 10:44.
 15. Write the 16:00 shift-handover line for this case.
 
 ## Artifact set 5 (13:08 to 17:58 UTC)
@@ -192,7 +192,7 @@ Receipt, CASE-2026-0923-004
 17:58  iPhone checks in to MDM, compliant; blocked refreshes stop
 ```
 
-### Tasks: Risk, Escalation decision and Documentation
+### Tasks: Risk, Escalation and Documentation
 
 16. Re-score the case. If the priority moves, write the reason and who is
     told.

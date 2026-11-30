@@ -22,7 +22,7 @@
      open, write one line under Findings naming the section and what is
      missing. -->
 
-- [ ] The decision header is complete: verdict on both axes in the fixed vocabulary, the Escalation decision with who made it and when, priority with its matrix cell or override, and a bottom line a non-technical reader can follow
+- [ ] The decision header is complete: verdict on both axes in the fixed vocabulary, Escalation with who made it and when, priority with its matrix cell or override, and a bottom line a non-technical reader can follow
 - [ ] Every factual claim cites its source: a query and time range, a log record ID, or an artifact hash
 - [ ] Confidence is labeled per claim on the shared rubric, not once for the case
 - [ ] Negative findings are recorded with what was examined, not just "nothing found"

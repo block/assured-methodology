@@ -29,7 +29,7 @@
 - Final verdict, activity (malicious / policy violation / authorized (benign
   true positive) / benign-confirmed / undetermined, one line of
   justification):
-- Escalation decision (close or escalate), who decided, and when (UTC):
+- Escalation (close or escalate), who decided, and when (UTC):
 - Status (closed / escalated / merged into case), with related case or
   incident IDs:
 - Priority at close (P1-P4), with the matrix cell (e.g. High/Medium) or named

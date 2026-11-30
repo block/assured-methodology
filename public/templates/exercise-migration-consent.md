@@ -62,7 +62,7 @@ being trained is verification.
    confidence, the matrix cell and priority, and the recommended move.
    Include what stops this from being a close-on-sight.
 
-4. **Escalation decision → Documentation.** There are two more migration
+4. **Escalation → Documentation.** There are two more migration
    waves scheduled. What artifact should this close produce so waves 4 and 5
    start from a written verification checklist instead of from scratch, and
    which two fields in it must be re-verified every wave rather than

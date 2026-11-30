@@ -48,7 +48,7 @@ Level 0 or Level 1.
 > positive, activity authorized. Not close-on-sight: the ticket is a claim
 > about the change system, not about this consent event.
 >
-> **Escalation decision → Documentation.** An expected-change record linked
+> **Escalation → Documentation.** An expected-change record linked
 > to CHG-4182, not a pattern entry: adm-jkoh can never be worked below
 > Level 2. Re-verified every wave: the consenting principal against that
 > wave's ticket executor, and the app ID against the vendor's registered app.
@@ -83,7 +83,7 @@ what moves the case.
 > app ID matches and adm-jkoh confirms, likelihood drops to Low, High/Low,
 > P3, then close as a benign true positive.
 >
-> **Escalation decision → Documentation.** Write an expected-change record
+> **Escalation → Documentation.** Write an expected-change record
 > for CHG-4182 with the checklist for waves 4 and 5. They stay at Level 2
 > because adm-jkoh is privileged. Re-check the app ID each wave.
 
@@ -112,7 +112,7 @@ control rather than read access, not for the four verbs.
 > **Risk.** Impact Medium (the app is reading files, not changing them).
 > Likelihood Low. Medium/Low: P4, close.
 >
-> **Escalation decision → Documentation.** Write pattern entry PTN-NEW
+> **Escalation → Documentation.** Write pattern entry PTN-NEW
 > "CloudShift migration consent" so waves 4 and 5 close at Level 0 in five
 > minutes: discriminators are the ticket number, the vendor IP range and
 > adm-jkoh as the consenting account.

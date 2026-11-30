@@ -70,7 +70,7 @@ Chat, finance-analytics on-call, 03:38 UTC (recorded)
    state what is confirmed, at what confidence, and on which independent
    sources.
 
-3. **Escalation decision.** Which criteria are confirmed, from which phase
+3. **Escalation.** Which criteria are confirmed, from which phase
    does the case escalate, and what does the CreateUser line change?
 
 4. **Scope and record.** What regulatory flag do you raise, with which

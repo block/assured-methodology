@@ -58,7 +58,7 @@ nature of the transfer as fact.
 > is a downloader or uploader; empty ticket search; owner denies the session.
 > High/Medium: P2, escalate within 4 hours.
 >
-> **Escalation decision.** No criterion confirmed: lateral movement needs the
+> **Escalation.** No criterion confirmed: lateral movement needs the
 > admin alternative dead first, and exfiltration needs the decode or the
 > destination. Escalate on the cell, P2, 4-hour clock; tripwire primed on the
 > three triggers. Preserve the 4698 event data and proxy record first.
@@ -116,7 +116,7 @@ instead of dismissed, and every "not yet" has the query that ends it.
 > if the decode is malicious or nobody owns the session. High/Medium = P2,
 > escalate within 4 hours.
 >
-> **Escalation decision.** Nothing confirmed yet: the hop could still be an
+> **Escalation.** Nothing confirmed yet: the hop could still be an
 > admin, so it is not lateral movement until that is ruled out. Escalating on
 > P2. If the decode comes back as a downloader I page IR straight away.
 >
@@ -157,7 +157,7 @@ transfer is reported, not characterized.
 > **Risk.** Impact High. Likelihood High: downloader plus lateral movement.
 > High/High P1.
 >
-> **Escalation decision.** Criteria confirmed: malicious activity and lateral
+> **Escalation.** Criteria confirmed: malicious activity and lateral
 > movement. Escalation tripwire, P1, page IR.
 >
 > **Documentation.** svc-printmgmt was compromised and used to move laterally

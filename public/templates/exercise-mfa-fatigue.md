@@ -53,7 +53,7 @@ Helpdesk chat, 22:52 UTC (opened by mtorres)
    the helpdesk message settle, and what can it not settle? Which entities
    go in scope?
 
-3. **Escalation decision.** Is a criterion confirmed? If so, which one, on
+3. **Escalation.** Is a criterion confirmed? If so, which one, on
    what evidence, and from which phase does the case escalate? Record the
    matrix cell as well.
 

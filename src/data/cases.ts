@@ -58,7 +58,7 @@ export interface CaseFileData {
     status: CaseStatus;
   };
   priority: {
-    /** Band at the Escalation decision. */
+    /** Band at Escalation. */
     band: Band;
     /** Matrix cell at Risk, as "Impact/Likelihood". */
     cell: string;
@@ -69,7 +69,7 @@ export interface CaseFileData {
   };
   decision: {
     move: EscalationDecision;
-    /** Time of the Escalation decision (UTC), "HH:MM". */
+    /** Time of Escalation (UTC), "HH:MM". */
     at: string;
     summary: string;
   };
@@ -305,7 +305,7 @@ export const cases: readonly CaseFileData[] = [
       move: "escalate",
       at: "09:22",
       summary:
-        "An early Escalation decision on the escalation tripwire: page IR, preserve, contain reversibly and verify, then the IR-approved resets. Initial packet at 09:28, complete packet at 10:24.",
+        "An early escalation decision on the escalation tripwire: page IR, preserve, contain reversibly and verify, then the IR-approved resets. Initial packet at 09:28, complete packet at 10:24.",
     },
     teaches:
       "Ordered identity containment: preserve, contain reversibly, verify, then the approved non-reversible steps.",
@@ -449,7 +449,7 @@ export const cases: readonly CaseFileData[] = [
       },
       {
         phase: "escalation",
-        href: "/docs/cases/case-d/#escalation-decision-a-documented-close-undetermined",
+        href: "/docs/cases/case-d/#escalation-a-documented-close-undetermined",
         at: "18:20",
         summary:
           "The P2 escalation comes back with a reason; at 18:06 the re-score reads Medium/Low, P4, and the case closes undetermined through the closure check.",

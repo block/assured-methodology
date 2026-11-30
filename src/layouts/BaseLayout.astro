@@ -119,6 +119,28 @@ const { title, description, ogImage, noindex, modifiedTime } = Astro.props;
       });
   });
 
+  // Deep links into collapsed panels: when the URL hash names a closed
+  // <details> (a Reveal with an id) or something inside one, open it so
+  // the browser can scroll to the target instead of to a closed summary.
+  const openHashTarget = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    let panel = target.closest("details");
+    let opened = false;
+    while (panel) {
+      if (!panel.open) {
+        panel.open = true;
+        opened = true;
+      }
+      panel = panel.parentElement?.closest("details") ?? null;
+    }
+    if (opened) target.scrollIntoView();
+  };
+  window.addEventListener("hashchange", openHashTarget);
+  document.addEventListener("astro:page-load", openHashTarget);
+
   // ClientRouter teardown: the glossary pages register document-level key
   // handlers and timers and expose a cleanup function, but they only call it
   // when their own script runs again. Without this, "/" and "?" stay

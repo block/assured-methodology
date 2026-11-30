@@ -7,8 +7,8 @@
      (https://assured-methodology.vercel.app/docs/risk/impact-likelihood#verdict-block).
      Paste this into the case record at the end of Risk. When the case
      escalates, the same fields travel in section 5 of the handoff packet;
-     when it closes, they sit under the Escalation decision in the case's
-     report. Risk recommends; the Escalation decision makes and records the
+     when it closes, they sit under Escalation in the case's
+     report. Risk recommends; Escalation makes and records the
      call. -->
 
 - Case ID:

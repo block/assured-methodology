@@ -91,7 +91,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "ASSURED Methodology": {
     "term": "ASSURED Methodology",
-    "definition": "A structured approach to security event triage in seven phases (Alert, Subject, Scope, Uncover, Risk, Escalation decision, Documentation), grouped into three stages: Orient (A, S, S), Investigate (U, R) and Resolve (E, D). It pairs the phases with the fast path's depth ladder (Level 0, 1, 2), so routine cases close quickly and risky ones get the full arc; with the RATM for scoring risk; and with pre-committed escalation criteria and the escalation tripwire. The unit of work is the case, not the alert. Full entry: ASSURED terms.",
+    "definition": "A structured approach to security event triage in seven phases (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), grouped into three stages: Orient (A, S, S), Investigate (U, R) and Resolve (E, D). It pairs the phases with the fast path's depth ladder (Level 0, 1, 2), so routine cases close quickly and risky ones get the full arc; with the RATM for scoring risk; and with pre-committed escalation criteria and the escalation tripwire. The unit of work is the case, not the alert. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -731,7 +731,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Case": {
     "term": "Case",
-    "definition": "In ASSURED, the unit of work: one or more alerts grouped because they share an entity and time window, a campaign indicator or a vendor incident ID. The riskiest member sets the case's depth level, and a grouped case never closes at Level 0 if any member fails eligibility. The activity verdict, priority and Escalation decision are recorded once per case; each member alert keeps its own detection-axis verdict. See Correlated cases. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the unit of work: one or more alerts grouped because they share an entity and time window, a campaign indicator or a vendor incident ID. The riskiest member sets the case's depth level, and a grouped case never closes at Level 0 if any member fails eligibility. The activity verdict, priority and escalation decision are recorded once per case; each member alert keeps its own detection-axis verdict. See Correlated cases. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1535,7 +1535,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "E Rule": {
     "term": "E Rule",
-    "definition": "In ASSURED, the Escalation decision's one rule: escalate if a criterion is confirmed or the matrix places the case at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way. See The E rule. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, Escalation's one rule: escalate if a criterion is confirmed or the matrix places the case at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way. See The E rule. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1655,6 +1655,18 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "The incident-response phase that removes the attacker's presence: malware, persistence, backdoor accounts, rogue OAuth grants, compromised credentials. It belongs to IR, after containment. Triage's contribution is the record: every persistence mechanism and identity found in Uncover goes into the handoff packet so eradication does not miss one.",
     "source": "clear"
   },
+  "Escalation": {
+    "term": "Escalation",
+    "definition": "The sixth phase (E), and the one that decides. Its question: close or escalate, and who needs to know? Risk recommends; Escalation makes and records the call by the E rule. A documented close is one of its two outcomes, not the absence of one. Early exits (a Level 0 close, or an escalation tripwire fired in an earlier phase) are early escalation decisions, recorded in the same fields.",
+    "source": "assured",
+    "methodTerm": true
+  },
+  "Escalation (phase)": {
+    "term": "Escalation (phase)",
+    "definition": "In ASSURED, the E phase: close or escalate, and who needs to know? It makes and records the decision Risk recommended, by the E rule, and leads with the documented close as a first-class outcome. Early exits (a Level 0 close, an escalation-tripwire escalation) are early escalation decisions. Full entry: ASSURED terms.",
+    "source": "clear",
+    "methodTerm": true
+  },
   "Escalation Acceptance": {
     "term": "Escalation Acceptance",
     "definition": "Escalations the receiver marks as warranted, divided by escalations with a filled receipt. A quality measure judged by the receiver, read beside missed incidents, because a desk can raise acceptance simply by escalating less. See Measuring triage.",
@@ -1666,15 +1678,9 @@ export const glossary: Record<string, GlossaryEntry> = {
     "source": "clear",
     "methodTerm": true
   },
-  "Escalation Decision": {
-    "term": "Escalation Decision",
-    "definition": "In ASSURED, the E phase: close or escalate, and who needs to know? It makes and records the decision Risk recommended, by the E rule, and leads with the documented close as a first-class outcome. Early exits (a Level 0 close, an escalation-tripwire escalation) are early Escalation decisions. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Escalation Matrix": {
     "term": "Escalation Matrix",
-    "definition": "A pre-agreed table mapping triage outcomes to who gets engaged, how, and how fast. In ASSURED the triage matrix gives a priority (P1 to P4) and a recommended move, and the Escalation decision applies one rule: escalate if a criterion is confirmed or the case sits at P1 or P2; at P3, keep working to the named re-score trigger, then close or escalate; close at P4. It is keyed on pre-committed criteria and priority (how fast someone must act), not severity alone. A confirmed criterion escalates from any phase under the escalation tripwire. See Escalation criteria. Full entry: ASSURED terms.",
+    "definition": "A pre-agreed table mapping triage outcomes to who gets engaged, how, and how fast. In ASSURED the triage matrix gives a priority (P1 to P4) and a recommended move, and Escalation applies one rule: escalate if a criterion is confirmed or the case sits at P1 or P2; at P3, keep working to the named re-score trigger, then close or escalate; close at P4. It is keyed on pre-committed criteria and priority (how fast someone must act), not severity alone. A confirmed criterion escalates from any phase under the escalation tripwire. See Escalation criteria. Full entry: ASSURED terms.",
     "source": "clear"
   },
   "Escalation Tripwire": {
@@ -2580,13 +2586,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Level 0": {
     "term": "Level 0",
-    "definition": "In ASSURED, the pattern-close rung of the depth ladder: a case that matches a current, approved pattern entry, passes the eligibility gate and checks out on every discriminator closes in about five minutes with a five-field record. The close is an early Escalation decision. A failed discriminator moves the case to Level 1. See the fast path. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the pattern-close rung of the depth ladder: a case that matches a current, approved pattern entry, passes the eligibility gate and checks out on every discriminator closes in about five minutes with a five-field record. The close is an early escalation decision. A failed discriminator moves the case to Level 1. See the fast path. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Level 0 (Pattern Close)": {
     "term": "Level 0 (Pattern Close)",
-    "definition": "The five-minute rung, for a case that matches a current entry in the pattern library. The subject passes the eligibility gate, every discriminator checks out against its source system, and nothing about the case is novel. Only the authorized and benign-confirmed activity verdicts close here. The close is an early Escalation decision, recorded in the five-field record.",
+    "definition": "The five-minute rung, for a case that matches a current entry in the pattern library. The subject passes the eligibility gate, every discriminator checks out against its source system, and nothing about the case is novel. Only the authorized and benign-confirmed activity verdicts close here. The close is an early escalation decision, recorded in the five-field record.",
     "source": "assured",
     "methodTerm": true
   },
@@ -3390,7 +3396,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Phase": {
     "term": "Phase",
-    "definition": "In ASSURED, one of the seven steps (Alert, Subject, Scope, Uncover, Risk, Escalation decision, Documentation), each with one question to answer and one deliverable for the next. A thinking order, not a waiting queue: a confirmed criterion escalates from any phase. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, one of the seven steps (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), each with one question to answer and one deliverable for the next. A thinking order, not a waiting queue: a confirmed criterion escalates from any phase. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3721,7 +3727,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Recommended Move": {
     "term": "Recommended Move",
-    "definition": "In ASSURED, Risk's output beside the cell: escalate, keep working to a named re-score trigger, or close. Risk recommends; the Escalation decision decides. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, Risk's output beside the cell: escalate, keep working to a named re-score trigger, or close. Risk recommends; Escalation decides. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3849,7 +3855,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Risk": {
     "term": "Risk",
-    "definition": "In ASSURED, the combination of impact (how bad it would be if real) and likelihood (how probable it is that the activity is malicious or unauthorized), read off the triage matrix rather than multiplied. The matrix cell gives a priority (P1 to P4) and a recommended move; analytic confidence is recorded beside the cell, not folded into it. Risk recommends; the Escalation decision makes the close-or-escalate call.",
+    "definition": "In ASSURED, the combination of impact (how bad it would be if real) and likelihood (how probable it is that the activity is malicious or unauthorized), read off the triage matrix rather than multiplied. The matrix cell gives a priority (P1 to P4) and a recommended move; analytic confidence is recorded beside the cell, not folded into it. Risk recommends; Escalation makes the close-or-escalate call.",
     "source": "clear"
   },
   "Risk-Based Alert Triage Matrix (RATM)": {
@@ -4338,7 +4344,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Stage": {
     "term": "Stage",
-    "definition": "In ASSURED, a group of phases. There are three: Orient (Alert, Subject, Scope), Investigate (Uncover, Risk) and Resolve (Escalation decision, Documentation). Stages organize the phases; they are not extra steps. Preparation, in the NIST and SANS sense, happens before triage starts and is not an ASSURED stage. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, a group of phases. There are three: Orient (Alert, Subject, Scope), Investigate (Uncover, Risk) and Resolve (Escalation, Documentation). Stages organize the phases; they are not extra steps. Preparation, in the NIST and SANS sense, happens before triage starts and is not an ASSURED stage. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -4399,7 +4405,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Sunk Cost": {
     "term": "Sunk Cost",
-    "definition": "Continuing an investigation line, or resisting an escalation, because of the time already spent on it. It bites in Risk and the Escalation decision. Counter: decide on the evidence in hand now; time invested is not evidence.",
+    "definition": "Continuing an investigation line, or resisting an escalation, because of the time already spent on it. It bites in Risk and Escalation. Counter: decide on the evidence in hand now; time invested is not evidence.",
     "source": "clear"
   },
   "Supply Chain": {

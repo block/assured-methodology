@@ -70,7 +70,7 @@ Work each phase in order, in writing.
    What cell and priority does the matrix give, and what move does Risk
    recommend?
 
-6. **Escalation decision.** Which canonical criteria are confirmed by a
+6. **Escalation.** Which canonical criteria are confirmed by a
    supplied artifact, and which are one query away? Close or escalate: on
    what basis, on what clock, and what would change the answer?
 

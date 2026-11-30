@@ -36,7 +36,7 @@
  *      template, so the template offers the reader the exact enum strings.
  *   5. Decision ownership: a recommended move is only recorded in a Risk
  *      section; the close-or-escalate decision and its basis only in an
- *      Escalation-decision section. Risk recommends; E decides.
+ *      Escalation section. Risk recommends; E decides.
  *   6. Clocks: sections marked x-assured-e-rule state the E rule verbatim;
  *      x-assured-clocks values appear; any "Band" clock table matches the
  *      band clocks (acknowledge wording, and the numbers in each decision).
@@ -460,7 +460,7 @@ async function main() {
     const checkPhase = (ref, phase, where) => {
       if (ref === "recommendedMove" && phase !== "risk") fail(`${tplName} ${where}`, "a recommended move is recorded in a Risk section (Risk recommends)");
       if ((ref === "escalationDecision" || ref === "escalationBasis") && phase !== "escalation") {
-        fail(`${tplName} ${where}`, "the close-or-escalate decision is recorded in an Escalation-decision section (E decides)");
+        fail(`${tplName} ${where}`, "the close-or-escalate decision is recorded in an escalation-decision section (E decides)");
       }
     };
 

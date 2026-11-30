@@ -21,7 +21,7 @@ import "@/styles/pages/root.css";
   </div>
 
   <div class="intro-lede__secondary">
-    Event triage is the work of answering those questions with confidence, and it is a distinct skill from broader incident response. Three words matter from here on: an <strong>event</strong> is any observable occurrence, an <strong>alert</strong> is an event a detection flagged for a human, and an <strong>incident</strong> is a confirmed (or imminent) violation that incident response (IR) owns. Triage turns alerts into one of two outcomes: a documented close or a declared incident. ASSURED is a structured, repeatable methodology for doing that work consistently. Its seven letters, <strong>A</strong>lert, <strong>S</strong>ubject, <strong>S</strong>cope, <strong>U</strong>ncover, <strong>R</strong>isk, <strong>E</strong>scalation decision and <strong>D</strong>ocumentation, cover the full arc from the moment an alert fires to the moment the analyst closes the case or hands it off.
+    Event triage is the work of answering those questions with confidence, and it is a distinct skill from broader incident response. Three words matter from here on: an <strong>event</strong> is any observable occurrence, an <strong>alert</strong> is an event a detection flagged for a human, and an <strong>incident</strong> is a confirmed (or imminent) violation that incident response (IR) owns. Triage turns alerts into one of two outcomes: a documented close or a declared incident. ASSURED is a structured, repeatable methodology for doing that work consistently. Its seven letters, <strong>A</strong>lert, <strong>S</strong>ubject, <strong>S</strong>cope, <strong>U</strong>ncover, <strong>R</strong>isk, <strong>E</strong>scalation and <strong>D</strong>ocumentation, cover the full arc from the moment an alert fires to the moment the analyst closes it or hands it off.
   </div>
 </div>
 
@@ -36,21 +36,33 @@ The letters are the method. Each one is a question the analyst answers before mo
 
 <SevenQuestions label="ASSURED in seven questions" />
 
-Two naming traps are worth defusing now. The two S's: **who before where**. Subject resolves the person or system behind the activity; Scope then draws the lines around it. You cannot bound an actor you have not identified. And the E: **Escalation is the decision, not the outcome**. Most triaged cases close at E. Risk rates the case and recommends a move; the Escalation decision makes the close-or-escalate call on the evidence and records it. The thinking traps (anchoring, confirmation bias and their relatives) have their own page, <a href="/docs/cognitive-traps/">Cognitive traps in triage</a>.
+Three things are worth knowing before you start.
+
+- **Most alerts are settled early.** Understanding what the alert is actually saying (Alert) and who it is about (Subject) is enough to close a large share of alerts before any real investigation begins: a rule that misfired on bad data, a documented benign pattern, a service account doing exactly its job. The later phases exist for the alerts those two questions cannot settle. The <a href="/docs/fast-path/">depth ladder</a> is how ASSURED keeps that early close fast and defensible.
+- **The two S's: who before where.** Subject resolves the person or system behind the activity; Scope then draws the lines around it. You cannot bound an actor you have not identified.
+- **Reaching E does not mean escalating.** E is where the close-or-escalate call is made and recorded, and closing is the more common answer. Risk rates the alert and recommends a move; E makes the call on the evidence. An alert settled at Alert or Subject still gets that call, made early and recorded the same way.
+
+The thinking traps (anchoring, confirmation bias and their relatives) have their own page, <a href="/docs/cognitive-traps/">Cognitive traps in triage</a>.
 
 <a id="case-a"></a>
 
 ### One alert, seven questions
 
-Here is Case A, the finance-team phishing intrusion that threads through the worked examples, one line per letter:
+Here is Case A, the finance-team phishing intrusion that threads through the worked examples, one row per letter. Each row says what the phase established and the evidence it rested on, so you can see what each question can (and cannot) answer on its own.
 
-- **A.** At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: a command pasted into the Run dialog from a fake verification page started a hidden, encoded PowerShell download cradle that is beaconing to a domain registered four days earlier. By 09:24 it is validated: a true positive, malicious, at High confidence, and not contained by any control.
-- **S.** dlin, her laptop and her federated cloud identity are primary. Three other finance users received the same message and stay secondary until their opens are checked.
-- **S.** dlin can read a cloud finance platform that holds vendor-contact records of people in the EU. Regulated data is in reach, so the boundary takes in the platform's audit logs, and compliance and the data protection officer are engaged.
-- **U.** The stage read dlin's browser cookies, an outside address replayed her session against the platform at 10:41, and at 10:52 a second finance user opened the same lure; the chain ran on that laptop without raising an alert.
-- **R.** Impact High, likelihood High, confidence High: P1, with a recommendation to escalate now.
-- **E.** Escalate to IR at P1. Criterion 1 (confirmed malicious activity not fully contained by a control) was met at 09:24, so the <a href="/docs/escalation/criteria/">escalation tripwire</a> called for an early Escalation decision then. The record shows the decision at 14:00; the worked examples show what the delay cost.
-- **D.** The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted.
+<div class="table-scroll case-a-table">
+
+| Phase | What Case A established | How it got there |
+|---|---|---|
+| **A** · Alert | At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: hidden, encoded PowerShell started from the Run dialog and is beaconing to a domain registered four days earlier. By 09:24 the alert is validated: a true positive, malicious, at High confidence, not contained by any control. | Alert's own validation checks, not later phases: the decoded command is a download cradle; EDR and the web proxy independently record the transfer; the beacon is still running; and the calendar and dlin's 30-day history rule out a red-team test or an IT script. |
+| **S** · Subject | dlin, her laptop and her federated cloud identity are primary. Three other finance users who received the same message stay secondary. | The identity record and the asset inventory for dlin and the laptop; the message trace for the other recipients, whose opens are not yet checked. |
+| **S** · Scope | Regulated data is in reach: dlin can read a cloud finance platform holding vendor-contact records of people in the EU. The boundary takes in the platform's audit logs, and compliance and the data protection officer are engaged. | dlin's access entitlements and the platform's data classification. Reach only: nothing is known to be accessed yet. |
+| **U** · Uncover | The stage read dlin's browser cookies, an outside address replayed her session against the platform at 10:41, and at 10:52 a second finance user opened the same lure; that chain ran without raising an alert. | Correlating EDR, identity-provider sign-in logs and the platform's audit log across the scope window. |
+| **R** · Risk | Impact High, likelihood High, confidence High: P1, with a recommendation to escalate now. | The impact and likelihood scales applied to Uncover's evidence, read off the priority matrix. |
+| **E** · Escalation | Escalate to IR at P1. Criterion 1 (confirmed malicious activity not fully contained by a control) was met at 09:24, so the <a href="/docs/escalation/criteria/">escalation tripwire</a> called for escalation then. The record shows the decision at 14:00; the worked examples show what the delay cost. | The pre-committed escalation criteria, checked against what Alert had already confirmed. |
+| **D** · Documentation | The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted. | The case record and the detection-feedback entry. |
+
+</div>
 
 <Callout variant="warn" title="Triage is not incident response">
 Triage produces the close-or-escalate **decision**; IR runs the **response** once a case is escalated. They are different jobs even when one person does both: on a small team, the escalation decision is the moment you change hats, and it still deserves a written handoff to your future self. **<a href="/docs/escalation/triage-vs-ir/">Triage vs. IR</a>** draws the full line.
@@ -63,11 +75,43 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
 
 </div>
 
-- **Audience:** security operations center (SOC) analysts from new hire through senior, the leads who train and review them, and detection engineers who want to know what happens downstream of their rules.
-- **Prerequisites:** working familiarity with alerts, log sources, and an <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or SIEM. The glossaries backfill the rest, and every term ASSURED coins is defined in the <a href="/docs/glossaries/assured/">ASSURED terms glossary</a>.
-- **Afterward you can:** validate the signal, identify every entity, draw a defensible boundary, build a confidence-labeled evidence chain, rate impact and likelihood with a stated confidence, make and record the close-or-escalate decision, and leave a record a reviewer can reconstruct without you. You can also run the <a href="/docs/fast-path/">depth ladder</a>, including a five-minute Level 0 close you can defend.
-- **Reading time:** about 9 hours straight through, or 10 to 14 hours for a careful first read at study pace with the quizzes and worked examples. Each chapter takes one to two hours at that pace; <a href="/docs/start/#learning-triage">Start here</a> lists the reading time for each chapter.
-- **Where to go by role:** analysts start with the chapters, in order. Trainers start with <a href="/docs/teaching/">Teaching ASSURED</a>, SOC leads with <a href="/docs/adoption/">Adopting ASSURED in your SOC</a>. Everyone can practice with the <a href="/docs/exercises/">hands-on exercises</a>.
+<div class="intro-facts">
+  <div class="intro-fact">
+    <p class="intro-fact__label">Who it is for</p>
+    <p>Security operations center (SOC) analysts from new hire through senior, the leads who train and review them, and detection engineers who want to know what happens downstream of their rules.</p>
+  </div>
+  <div class="intro-fact">
+    <p class="intro-fact__label">What you need first</p>
+    <p>Working familiarity with alerts, log sources, and an <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or SIEM. The glossaries backfill the rest, and every term ASSURED coins is defined in the <a href="/docs/glossaries/assured/">ASSURED terms glossary</a>.</p>
+  </div>
+  <div class="intro-fact">
+    <p class="intro-fact__label">How long it takes</p>
+    <p>Reading straight through takes about 9 hours, or 10 to 14 hours for a careful first read at study pace with the quizzes and worked examples. Each chapter takes one to two hours at that pace; <a href="/docs/start/#learning-triage">Start here</a> lists the reading time for each chapter.</p>
+  </div>
+  <div class="intro-fact">
+    <p class="intro-fact__label">Where to start by role</p>
+    <ul>
+      <li><strong>Analysts:</strong> the chapters, in order.</li>
+      <li><strong>Trainers:</strong> <a href="/docs/teaching/">Teaching ASSURED</a>.</li>
+      <li><strong>SOC leads:</strong> <a href="/docs/adoption/">Adopting ASSURED in your SOC</a>.</li>
+      <li><strong>Everyone:</strong> the <a href="/docs/exercises/">hands-on exercises</a>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="intro-outcomes">
+  <p class="intro-fact__label">Afterward you can</p>
+  <ol>
+    <li>Validate the signal.</li>
+    <li>Identify every entity involved.</li>
+    <li>Draw a defensible boundary.</li>
+    <li>Build a confidence-labeled evidence chain.</li>
+    <li>Rate impact and likelihood with a stated confidence.</li>
+    <li>Make and record the close-or-escalate decision.</li>
+    <li>Leave a record a reviewer can reconstruct without you.</li>
+    <li>Run the <a href="/docs/fast-path/">depth ladder</a>, including a five-minute Level 0 close you can defend.</li>
+  </ol>
+</div>
 
 <div class="intro-section-head">
   <span class="section-overline">The shape of an investigation</span>
@@ -113,14 +157,14 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
       ### Resolve
       Makes and records the close-or-escalate decision, then produces the closure record (or the handoff to the next tier) that lets someone else reconstruct the decision months later.
       <div class="intro-phase__chips">
-        <span class="intro-phase__chip"><LetterChip letter="E" phase="escalation" size="sm" /> Escalation decision</span>
+        <span class="intro-phase__chip"><LetterChip letter="E" phase="escalation" size="sm" /> Escalation</span>
         <span class="intro-phase__chip"><LetterChip letter="D" phase="documentation" size="sm" /> Documentation</span>
       </div>
     </div>
   </div>
 </div>
 
-**The loop is intentional.** Risk findings often send the analyst back to Uncover for more evidence, and Uncover sometimes reveals subjects the alert never mentioned. A new entity re-enters Subject briefly (run the four dimensions on it), and Scope then redraws the boundary.
+**The loops are intentional.** The diagram shows both. Risk findings often send the analyst back to refine Scope and re-run Uncover for more evidence (the main loop). And Uncover sometimes reveals subjects the alert never mentioned: a new entity re-enters Subject briefly (run the four dimensions on it), and Scope then redraws the boundary (the new-subject loop).
 
 <div class="intro-section-head">
   <span class="section-overline">Why event triage deserves its own method</span>
@@ -170,7 +214,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
       </svg>
     </div>
     <h3>Regulatory pressure</h3>
-    <p>GDPR, HIPAA, PCI DSS, SOX and the SEC's cyber-disclosure rule set evidence duties, and several notification clocks run from awareness, not from case closure. EU regimes such as <a href="/docs/scope/regulatory/#nis2">NIS2</a> and <a href="/docs/scope/regulatory/#dora">DORA</a> cut the first report to hours; the <a href="/docs/scope/clocks/">regulatory clock card</a> lists them. <strong>Addressed by:</strong> Scope, the Escalation decision and Documentation.</p>
+    <p>GDPR, HIPAA, PCI DSS, SOX and the SEC's cyber-disclosure rule set evidence duties, and several notification clocks run from awareness, not from case closure. EU regimes such as <a href="/docs/scope/regulatory/#nis2">NIS2</a> and <a href="/docs/scope/regulatory/#dora">DORA</a> cut the first report to hours; the <a href="/docs/scope/clocks/">regulatory clock card</a> lists them. <strong>Addressed by:</strong> Scope, Escalation and Documentation.</p>
   </article>
 
   <article class="intro-feature">
@@ -190,7 +234,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
       </svg>
     </div>
     <h3>Inconsistent close-or-escalate calls</h3>
-    <p>The same alert closes on one shift and escalates on the next. <strong>Addressed by:</strong> Risk (shared scales, a stated confidence, a priority) and the Escalation decision (pre-committed criteria, the escalation tripwire, a recorded decision).</p>
+    <p>The same alert closes on one shift and escalates on the next. <strong>Addressed by:</strong> Risk (shared scales, a stated confidence, a priority) and Escalation (pre-committed criteria, the escalation tripwire, a recorded decision).</p>
   </article>
 
   <article class="intro-feature">

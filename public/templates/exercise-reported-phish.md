@@ -61,7 +61,7 @@ IdP sign-in log, aokafor, 08:30-09:48 UTC
 2. **Scope.** Who is in scope, and on what evidence? Work jbell and aokafor
    separately.
 
-3. **Escalation decision.** Is a criterion confirmed for anyone? Which path
+3. **Escalation.** Is a criterion confirmed for anyone? Which path
    does each clicker take, and what cell do you record?
 
 4. **Documentation.** List the actions in order, and write the one line the

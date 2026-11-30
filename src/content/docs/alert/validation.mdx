@@ -10,6 +10,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
 import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
+import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/alert.css";
 
 <SubPageHero
@@ -29,10 +30,37 @@ In Alert, each strategy is a quick lookup with a stopping point: one baseline lo
 
 Validation produces a provisional call on the same two axes the record uses: the <a href="/docs/glossaries/assured/#two-axis-verdict">two-axis verdict</a>.
 
-- **Detection axis.** *True positive*: the logic matched exactly the activity it describes. *False positive (logic)*: the logic matched something it should not have, which is a tuning ticket. *False positive (data)*: bad, missing, or misparsed input data made it fire.
-- **Activity axis.** *Malicious*. *Policy violation*. *Authorized (benign true positive)*: the detection was correct and the activity was sanctioned, like the developer's 03:00 PowerShell in the [baseline check](#baseline-comparison). *Benign-confirmed*: nothing harmful or policy-relevant happened. *Undetermined*: evidence is missing, and unknown is not benign (see [Risk](/docs/risk/)).
+<div class="glance-list">
 
-A <DefineTerm term="Benign True Positive" display="benign true positive" /> is never a false positive: the rule saw exactly what it looks for. Only a documented Level 0 pattern closes at this point, and that close is recorded as an early Escalation-decision call; everything else carries the provisional call forward to the next phases. When the alert joins a case already open on the same entity and window, record "merged into case" as its status: that is not a disposition, and the case carries the verdict. [What a benign close teaches](/docs/risk/false-positive/) covers what each outcome feeds back.
+<Reveal summary="Detection axis: did the logic match what it describes?" accent="alert" open>
+<dl class="glance-dl">
+  <dt>True positive</dt>
+  <dd>The logic matched exactly the activity it describes.</dd>
+  <dt>False positive (logic)</dt>
+  <dd>The logic matched something it should not have. This is a tuning ticket.</dd>
+  <dt>False positive (data)</dt>
+  <dd>Bad, missing, or misparsed input data made it fire.</dd>
+</dl>
+</Reveal>
+
+<Reveal summary="Activity axis: what was the activity, whatever the rule thought?" accent="risk" open>
+<dl class="glance-dl">
+  <dt>Malicious</dt>
+  <dd>Adversary activity.</dd>
+  <dt>Policy violation</dt>
+  <dd>Not an attack, but not allowed: a real gap someone has to own.</dd>
+  <dt>Authorized (benign true positive)</dt>
+  <dd>The detection was correct and the activity was sanctioned, like the developer's 03:00 PowerShell in the <a href="#baseline-comparison">baseline check</a>.</dd>
+  <dt>Benign-confirmed</dt>
+  <dd>Nothing harmful or policy-relevant happened.</dd>
+  <dt>Undetermined</dt>
+  <dd>Evidence is missing, and unknown is not benign (see <a href="/docs/risk/">Risk</a>).</dd>
+</dl>
+</Reveal>
+
+</div>
+
+A <DefineTerm term="Benign True Positive" display="benign true positive" /> is never a false positive: the rule saw exactly what it looks for. Only a documented Level 0 pattern closes at this point, and that close is recorded as an early escalation-decision call; everything else carries the provisional call forward to the next phases. When the alert joins a case already open on the same entity and window, record "merged into case" as its status: that is not a disposition, and the case carries the verdict. [What a benign close teaches](/docs/risk/false-positive/) covers what each outcome feeds back.
 
 ## Why validation matters
 
@@ -96,31 +124,35 @@ Validation is best understood as two axes. The **checks** describe what an alert
 
 Each alert deserves a balanced read from four perspectives, and each check answers a different question. (These validate a *signal*; they are unrelated to [Subject's four dimensions](/docs/subject/four-dimensions/), which assess an *entity*.)
 
-<div class="dims-grid">
-  <div class="dim-card">
-    <h4>Technical fidelity</h4>
-    <p class="dim-card__q">Is the signal trustworthy on its own terms?</p>
-    <p>The detection engine fired for a reason. The question is whether that reason is supported by the underlying telemetry. Cross-platform log correlation, IOC validation against threat intelligence, MITRE ATT&CK mapping, and a sober read of the engine's known false-positive tendencies. Check the instrument before the reading: is the sensor healthy and reporting, are timestamps in sync, did the parser populate the fields the rule depends on? And treat a sensor that went quiet, a log source that stopped, or an audit-policy change as an alert in its own right (ATT&CK v19 Defense Impairment).</p>
-  </div>
+<div class="glance-list">
 
-  <div class="dim-card">
-    <h4>Environmental context</h4>
-    <p class="dim-card__q">Is this normal in <em>this</em> environment?</p>
-    <p>An action that is suspicious in one organization is routine in another. Asset criticality, behavioral baselines, patch state, network topology, and operational schedules all reshape what an alert means. The environmental check is where a generic alert becomes specific.</p>
-    <p>This check starts with deconfliction: is the activity an authorized test or a ticketed change? See <a href="#deconflict-authorized-activity">Deconflict authorized activity</a> above.</p>
-  </div>
+<Reveal summary="Technical fidelity: Is the signal trustworthy on its own terms?" accent="alert">
+<div class="check-body">
+  <p>The detection engine fired for a reason. The question is whether that reason is supported by the underlying telemetry: cross-platform log correlation, IOC validation against threat intelligence, MITRE ATT&CK mapping, and a sober read of the engine's known false-positive tendencies.</p>
+  <p>Check the instrument before the reading: is the sensor healthy and reporting, are timestamps in sync, did the parser populate the fields the rule depends on? And treat a sensor that went quiet, a log source that stopped, or an audit-policy change as an alert in its own right (ATT&CK v19 Defense Impairment).</p>
+</div>
+</Reveal>
 
-  <div class="dim-card">
-    <h4>Threat intelligence</h4>
-    <p class="dim-card__q">How does this fit the broader threat landscape?</p>
-    <p>Campaign attribution, emerging TTPs, sector-specific patterns, and fusion across multiple intelligence sources. The threat check situates the alert in the world outside the SOC.</p>
-  </div>
+<Reveal summary="Environmental context: Is this normal in this environment?" accent="subject">
+<div class="check-body">
+  <p>An action that is suspicious in one organization is routine in another. Asset criticality, behavioral baselines, patch state, network topology, and operational schedules all reshape what an alert means. The environmental check is where a generic alert becomes specific.</p>
+  <p>This check starts with deconfliction: is the activity an authorized test or a ticketed change? See <a href="#deconflict-authorized-activity">Deconflict authorized activity</a> above.</p>
+</div>
+</Reveal>
 
-  <div class="dim-card">
-    <h4>Business impact</h4>
-    <p class="dim-card__q">If this is real, what is the consequence?</p>
-    <p>Operational disruption, regulatory and contractual exposure (HIPAA, GDPR, SOX, SEC disclosure, state breach-notification laws; PCI DSS by card-brand contract; see <a href="/docs/scope/regulatory/">Scope's regulatory pillar</a>), financial cost, reputational risk. The business check is what makes prioritization defensible. It measures what is at stake, so it raises the bar for closing; it does not vote on whether the activity is malicious.</p>
-  </div>
+<Reveal summary="Threat intelligence: How does this fit the broader threat landscape?" accent="uncover">
+<div class="check-body">
+  <p>Campaign attribution, emerging TTPs, sector-specific patterns, and fusion across multiple intelligence sources. The threat check situates the alert in the world outside the SOC.</p>
+</div>
+</Reveal>
+
+<Reveal summary="Business impact: If this is real, what is the consequence?" accent="escalation">
+<div class="check-body">
+  <p>Operational disruption, regulatory and contractual exposure (HIPAA, GDPR, SOX, SEC disclosure, state breach-notification laws; PCI DSS by card-brand contract; see <a href="/docs/scope/regulatory/">Scope's regulatory pillar</a>), financial cost, reputational risk.</p>
+  <p>The business check is what makes prioritization defensible. It measures what is at stake, so it raises the bar for closing; it does not vote on whether the activity is malicious.</p>
+</div>
+</Reveal>
+
 </div>
 
 <Callout variant="info" title="Why four, not one">
@@ -137,25 +169,58 @@ The checks tell the analyst *what* to validate against. The strategies tell them
 
 ### 1. Check against the baseline
 
-Compare the alert's claim with the entity's own history, or with its peer group (same role, team, or host class) when the entity is new. Pull four things: when it is usually active, who it talks to, how much it moves, and which actions it usually takes. Then stop and ask one question: does this entity's normal explain the alert?
+<dl class="strategy-dl">
+  <dt>Compare with</dt>
+  <dd>The entity's own history, or its peer group (same role, team, or host class) when the entity is new.</dd>
+  <dt>Pull</dt>
+  <dd>When it is usually active, who it talks to, how much it moves, and which actions it usually takes.</dd>
+  <dt>Ask</dt>
+  <dd>Does this entity's normal explain the alert? Then stop.</dd>
+</dl>
 
-The developer's 03:00 PowerShell is the standard case. VPN history shows routine overnight work, PowerShell is one of the developer's most-used tools, a scheduled release window covers the timestamp, and the script hash matches a build pipeline that has run this way for months. The detection was correct and the activity was sanctioned: a benign true positive, closed as a documented [Level 0 pattern](/docs/fast-path/) with the <a href="/templates/pattern-entry.md" download>pattern-entry template</a>, not suppressed.
+<div class="strategy-example">
+  <p class="strategy-example__label">Example: the developer's 03:00 PowerShell</p>
+  <p>VPN history shows routine overnight work, PowerShell is one of the developer's most-used tools, a scheduled release window covers the timestamp, and the script hash matches a build pipeline that has run this way for months.</p>
+  <p><strong>Result:</strong> the detection was correct and the activity was sanctioned, a benign true positive. It closes as a documented <a href="/docs/fast-path/">Level 0 pattern</a> with the <a href="/templates/pattern-entry.md" download>pattern-entry template</a>, not suppressed.</p>
+</div>
 
 <a id="when-the-baseline-lies"></a>
 
+<Callout variant="warn" title="When the baseline lies">
 A baseline describes what happened, not what was authorized. If the entity was compromised during the learning window, the intrusion is the baseline (poisoning). New hires, hosts and service accounts have no history at all (cold start): treat no history as unknown, not normal. Corroborate any "normal" reading with one independent fact, such as a change ticket, an approved access request or owner confirmation. Subject's [baseline development](/docs/subject/behavioral-framework/#baseline-development) covers both failure modes in depth.
+</Callout>
 
 <a id="attack-chains"></a>
 
 ### 2. Does this fit a known chain?
 
-Pivot once: pull the account's and the host's alerts for the last 7 days. Ask whether this alert sits next to a likely precursor or follow-on, such as a phishing click before the execution, or credential access before the lateral movement. If it does, link the alerts and hand the chain to Uncover as a lead. If nothing sits nearby, record that the pivot was clean. The common chains and the correlation rules that catch them are in the Field reference: [attack chains and correlation](/docs/alert/validation/attack-chains/).
+<dl class="strategy-dl">
+  <dt>Pivot once</dt>
+  <dd>Pull the account's and the host's alerts for the last 7 days.</dd>
+  <dt>Ask</dt>
+  <dd>Does this alert sit next to a likely precursor or follow-on, such as a phishing click before the execution, or credential access before the lateral movement?</dd>
+  <dt>If it does</dt>
+  <dd>Link the alerts and hand the chain to Uncover as a lead.</dd>
+  <dt>If it does not</dt>
+  <dd>Record that the pivot was clean.</dd>
+</dl>
+
+The common chains and the correlation rules that catch them are in the Field reference: [attack chains and correlation](/docs/alert/validation/attack-chains/).
 
 <a id="criticality"></a>
 
 ### 3. Weigh by criticality
 
-Look up the asset tier and the account type. A crown-jewel database or a domain admin moves the alert up the queue; a lab VM moves it down. Criticality never makes a false alert true or a true alert false. Scope owns the classification: [criticality and the impact lens](/docs/scope/criticality/).
+<dl class="strategy-dl">
+  <dt>Look up</dt>
+  <dd>The asset tier and the account type.</dd>
+  <dt>Effect</dt>
+  <dd>A crown-jewel database or a domain admin moves the alert up the queue; a lab VM moves it down.</dd>
+  <dt>Limit</dt>
+  <dd>Criticality never makes a false alert true or a true alert false.</dd>
+</dl>
+
+Scope owns the classification: [criticality and the impact lens](/docs/scope/criticality/).
 
 <a id="which-strategy-feeds-which-dimension"></a>
 

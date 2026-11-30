@@ -54,17 +54,53 @@ Good parsing decodes what can be decoded, enriches what can be looked up, record
 
 ## The checklist
 
-Nine steps, in order, for any alert. Not every alert needs every step: skip the ones the alert has no data for, and say so in the record. Each step links to the telemetry page that teaches it in depth.
+Nine steps, in order, for any alert. Not every alert needs every step: skip the ones the alert has no data for, and say so in the record. Where a telemetry page teaches a step in depth, the step links to it.
 
-1. **Find the raw record.** Open the source event, not only the console's parsed view, and note which telemetry source and format produced it. Fields the parser dropped or renamed are still in the raw record. See [formats and normalization](/docs/alert/parsing/multi-format/).
-2. **Fix the clock.** Convert every timestamp to UTC in RFC 3339 form, and note whether it is event time or ingest time. An RFC 3164 syslog line carries no zone and no year, so the collector decided its time.
-3. **Name what was not captured.** An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding; "no command line" is a guess. Record each gap, so later phases do not read absence as evidence.
-4. **Decode what can be decoded.** Look for the decoded script in PowerShell's 4104 events first, then decode by hand (Base64, then UTF-16LE). Normalize flag prefixes before you match on them. See [command line analysis](/docs/alert/parsing/command-line/).
-5. **Rebuild the lineage on unique IDs.** Join parent and child on <code>ProcessGuid</code> or the EDR's process ID, never on PID alone. Check the creator against the reported parent, and read a macOS signature, Team ID, notarization and install path as evidence about provenance, not behavior. See [process relationships](/docs/alert/parsing/process-relationships/).
-6. **Tie each connection to a process.** Join the process half (Sysmon Event ID 3, EDR network events) to the wire half (proxy, firewall, Zeek, flow logs) on addresses, ports and time. Keep what you observed separate from what you infer, and name the benign twin. See [network correlation](/docs/alert/parsing/network/).
-7. **Check what landed, and where it came from.** File creates, persistence locations on every platform, and the Mark of the Web or the macOS quarantine attribute on anything downloaded. See [file system activity](/docs/alert/parsing/file-system/).
-8. **For cloud and identity alerts, read the verb and the actor.** The API call, the identity behind it, and the role chain joined on stable keys; for sign-ins, interactive or non-interactive, and the session ID. See [cloud and identity logs](/docs/alert/parsing/cloud-identity/).
-9. **Redact, then record.** Strip passwords, tokens and session cookies before anything goes into a ticket, a chat or an AI assistant, and keep the raw original in the evidence store. Then fill the three buckets below and hand them to Subject with the gaps named.
+<ol class="checklist-steps">
+  <li class="checklist-step">
+    <p class="checklist-step__title">Find the raw record, and read every field.</p>
+    <p>Open the source event, not only the console's parsed view, and note which telemetry source and format produced it. Fields the parser dropped or renamed are still in the raw record.</p>
+    <p>Parsing means understanding every data point in the alert, not only the ones the rule keyed on. For each field, know what it means, where its value came from, and whether it is populated. A field you cannot explain is a question to answer before you move on.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/multi-format/">Go deeper: Formats and normalization →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Fix the clock.</p>
+    <p>Convert every timestamp to UTC in RFC 3339 form, and note whether it is event time or ingest time. An RFC 3164 syslog line carries no zone and no year, so the collector decided its time.</p>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Name what was not captured.</p>
+    <p>An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding; "no command line" is a guess. Record each gap, so later phases do not read absence as evidence.</p>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Decode what can be decoded.</p>
+    <p>Look for the decoded script in PowerShell's 4104 events first, then decode by hand (Base64, then UTF-16LE). Normalize flag prefixes before you match on them.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/command-line/">Go deeper: Command line analysis →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Rebuild the lineage on unique IDs.</p>
+    <p>Join parent and child on <code>ProcessGuid</code> or the EDR's process ID, never on PID alone. Check the creator against the reported parent, and read a macOS signature, Team ID, notarization and install path as evidence about provenance, not behavior.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/process-relationships/">Go deeper: Process relationships →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Tie each connection to a process.</p>
+    <p>Join the process half (Sysmon Event ID 3, EDR network events) to the wire half (proxy, firewall, Zeek, flow logs) on addresses, ports and time. Keep what you observed separate from what you infer, and name the benign twin.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/network/">Go deeper: Network correlation →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Check what landed, and where it came from.</p>
+    <p>File creates, persistence locations on every platform, and the Mark of the Web or the macOS quarantine attribute on anything downloaded.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/file-system/">Go deeper: File system activity →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">For cloud and identity alerts, read the verb and the actor.</p>
+    <p>The API call, the identity behind it, and the role chain joined on stable keys; for sign-ins, interactive or non-interactive, and the session ID.</p>
+    <a class="checklist-step__more" href="/docs/alert/parsing/cloud-identity/">Go deeper: Cloud and identity logs →</a>
+  </li>
+  <li class="checklist-step">
+    <p class="checklist-step__title">Redact, then record.</p>
+    <p>Strip passwords, tokens and session cookies before anything goes into a ticket, a chat or an AI assistant, and keep the raw original in the evidence store. Then fill the three buckets below and hand them to Subject with the gaps named.</p>
+  </li>
+</ol>
 
 ---
 
@@ -166,13 +202,13 @@ Whatever surface you are parsing, the output should populate three buckets:
 ---
 
 <KeyTakeaway>
-Parsing turns raw output into investigative input. The checklist is the same for every alert: raw record, clock, gaps, decode, lineage, connections, files, identity, then redact and record. Each of the five surfaces gives you a different angle on adversary intent, and the normalization layer is what lets you read them as one dataset.
+Parsing turns raw output into investigative input. The checklist is the same for every alert: raw record and every field in it, clock, gaps, decode, lineage, connections, files, identity, then redact and record. Each of the five surfaces gives you a different angle on adversary intent, and the normalization layer is what lets you read them as one dataset.
 </KeyTakeaway>
 
 <ContinueCard
   current="alert"
-  nextHref="/docs/alert/example/"
-  nextLabel="Alert working example"
-  nextDescription="Three cases worked through the Alert phase: a paste-and-run chain on a finance laptop, an Empire-pattern alert in a developer's IDE, and a replayed session on the mail tenant. The telemetry pages above stay as the field reference."
-  ctaLabel="Work the cases"
+  nextHref="/docs/alert/intake/"
+  nextLabel="Other intake"
+  nextDescription="Cases that no rule raised: user reports, external notifications, hunt findings and provider escalations. The same moves, with a different first question."
+  ctaLabel="Read other intake"
 />

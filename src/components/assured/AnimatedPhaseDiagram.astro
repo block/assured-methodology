@@ -5,7 +5,7 @@
  * piece slides into place, then the connecting arrows draw in, then the
  * dashed feedback loop draws in last. A red escalation-tripwire bus above
  * the cells shows the early exit: a confirmed criterion leaves any Orient
- * or Investigate phase straight for the Escalation decision.
+ * or Investigate phase straight for Escalation.
  *
  * Stage and phase names come from src/data/navigation.ts. The stage bands
  * are neutral (slate), so the only colors in the diagram are the seven
@@ -41,7 +41,7 @@ const STAGE_W = 240;
    escalation-tripwire bus (TRIP_Y) and its label. */
 const CELL_Y = 130;
 const TRIP_Y = 110;
-const VIEW_H = 300;
+const VIEW_H = 330;
 const CELL_H = 70;
 const cellsFor = (stageIndex: number, count: number) => {
   const gap = count === 3 ? 21 : 20;
@@ -79,13 +79,28 @@ const cellOf = (key: string) => {
 };
 const risk = cellOf("risk");
 const scope = cellOf("scope");
-const loopBottom = CELL_Y + CELL_H + 52;
+const uncover = cellOf("uncover");
+const subject = cellOf("subject");
+/* Two loops under the cells. The main loop (Risk back to Scope) runs
+   deeper; the new-subject loop (Uncover back to Subject) runs shallower.
+   Their spans interleave (Subject < Scope < Uncover < Risk), so they cross
+   once; distinct dash patterns and a legend row keep them apart. */
+const loopBottom = CELL_Y + CELL_H + 58;
 const loopMid = (risk.cx + scope.cx) / 2;
 const loopPath = `M ${risk.cx} ${CELL_Y + CELL_H + 2} Q ${risk.cx} ${loopBottom} ${loopMid} ${loopBottom} Q ${scope.cx} ${loopBottom} ${scope.cx} ${CELL_Y + CELL_H + 4}`;
 const LOOP_LABEL = "Feedback loop: refine scope, re-uncover, re-validate";
+/* Offset the new-subject loop's legs off-center so they never share an x
+   with the main loop's legs. */
+const subLoopFrom = uncover.cx - 14;
+const subLoopTo = subject.cx + 10;
+const subLoopBottom = CELL_Y + CELL_H + 30;
+const subLoopMid = (subLoopFrom + subLoopTo) / 2;
+const subLoopPath = `M ${subLoopFrom} ${CELL_Y + CELL_H + 2} Q ${subLoopFrom} ${subLoopBottom} ${subLoopMid} ${subLoopBottom} Q ${subLoopTo} ${subLoopBottom} ${subLoopTo} ${CELL_Y + CELL_H + 4}`;
+const SUB_LOOP_LABEL = "New-subject loop: a new entity re-enters Subject";
+const LEGEND_Y = VIEW_H - 22;
 
 /* Escalation tripwire: a stub up from each Orient and Investigate cell to a
-   bus, which drops into the Escalation decision cell. */
+   bus, which drops into the Escalation cell. */
 const escalation = cellOf("escalation");
 const tripSources = cells.filter(
   (c) => c.stage === "Orient" || c.stage === "Investigate",
@@ -97,10 +112,6 @@ const TRIP_LABEL =
 
 const stageMembers = (stage: StageName) =>
   phases.filter((p) => p.stage === stage);
-const letters = (stage: StageName) =>
-  stageMembers(stage)
-    .map((p) => p.letter)
-    .join(", ");
 const names = (stage: StageName) =>
   stageMembers(stage)
     .map((p) => p.name)
@@ -108,7 +119,8 @@ const names = (stage: StageName) =>
 const description =
   `Three stages in order: ${stages.map((st) => `${st} (${names(st)})`).join(", then ")}. ` +
   `A dashed feedback loop runs from Risk back to Scope: refine scope, re-uncover, re-validate. ` +
-  `An escalation tripwire runs from every Orient and Investigate phase straight to the Escalation decision: a confirmed criterion exits from any phase.`;
+  `A second dashed loop runs from Uncover back to Subject: a new entity found in Uncover re-enters Subject, and Scope then redraws the boundary. ` +
+  `An escalation tripwire runs from every Orient and Investigate phase straight to Escalation: a confirmed criterion exits from any phase.`;
 ---
 
 <figure class="anim-diagram" data-anim-diagram>
@@ -155,6 +167,12 @@ const description =
       <mask id="anim-loop-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height={VIEW_H}>
         <path class="anim-feedback-reveal" d={loopPath} stroke="white" stroke-width="16" fill="none" style="--delay: 1600ms;"/>
       </mask>
+      <mask id="anim-subloop-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height={VIEW_H}>
+        <path class="anim-feedback-reveal" d={subLoopPath} stroke="white" stroke-width="16" fill="none" style="--delay: 1750ms;"/>
+      </mask>
+      <marker id="anim-arrow-subloop" viewBox="0 0 10 10" refX="10" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/>
+      </marker>
     </defs>
 
     <!-- Stage bands: neutral, so they do not compete with the phase colors -->
@@ -162,7 +180,7 @@ const description =
       {stages.map((stage, i) => (
         <g class="anim-item" style={`--delay: ${i * 220}ms;`}>
           <rect x={STAGE_X[i]} y="20" width={STAGE_W} height="50" rx="12" class="anim-stage"/>
-          <text x={STAGE_X[i] + STAGE_W / 2} y="51" text-anchor="middle" class="anim-label">{`${stage} (${letters(stage)})`}</text>
+          <text x={STAGE_X[i] + STAGE_W / 2} y="51" text-anchor="middle" class="anim-label">{stage}</text>
         </g>
       ))}
       <path class="anim-arrow-h" style="--delay: 280ms;" d={`M ${STAGE_X[0] + STAGE_W + 2} 45 L ${STAGE_X[1] - 2} 45`} stroke="#cbd5e1" stroke-width="2" marker-end="url(#anim-arrow)"/>
@@ -194,10 +212,16 @@ const description =
       <text class="anim-feedback-text anim-trip-text" style="--delay: 1800ms;" x={(tripBusX1 + escalation.cx) / 2} y={TRIP_Y - 7} text-anchor="middle" aria-hidden="true">{TRIP_LABEL}</text>
     </g>
 
-    <!-- Feedback loop: Risk back to Scope -->
+    <!-- Feedback loops: Risk back to Scope (main), Uncover back to Subject -->
     <g class="anim-loop" data-feedback>
+      <path class="anim-feedback-path" d={subLoopPath} stroke="#38bdf8" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round" fill="none" marker-end="url(#anim-arrow-subloop)" mask="url(#anim-subloop-mask)"/>
       <path class="anim-feedback-path" d={loopPath} stroke="#14b8a6" stroke-width="2" stroke-dasharray="6 6" fill="none" marker-end="url(#anim-arrow-loop)" mask="url(#anim-loop-mask)"/>
-      <text class="anim-feedback-text" style="--delay: 1900ms;" x={loopMid} y={loopBottom + 22} text-anchor="middle" aria-hidden="true">{`↻ ${LOOP_LABEL}`}</text>
+      <g class="anim-feedback-text" style="--delay: 1900ms;" aria-hidden="true">
+        <line x1="30" y1={LEGEND_Y - 4} x2="60" y2={LEGEND_Y - 4} stroke="#14b8a6" stroke-width="2" stroke-dasharray="6 6"/>
+        <text class="anim-legend-text" x="68" y={LEGEND_Y}>{LOOP_LABEL}</text>
+        <line x1="440" y1={LEGEND_Y - 4} x2="470" y2={LEGEND_Y - 4} stroke="#38bdf8" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+        <text class="anim-legend-text anim-legend-text--sub" x="478" y={LEGEND_Y}>{SUB_LOOP_LABEL}</text>
+      </g>
     </g>
   </svg>
 
@@ -212,7 +236,7 @@ const description =
       <>
         {i > 0 && <div class="anim-stack__arrow" aria-hidden="true">↓</div>}
         <div class="anim-stack__phase">
-          <p class="anim-stack__label">{`${stage} (${letters(stage)})`}</p>
+          <p class="anim-stack__label">{stage}</p>
           <ul class="anim-stack__cells">
             {stageMembers(stage).map((p) => (
               <li style={`--cell: ${DEEP[p.phase]};`}>{`${p.letter} · ${p.name}`}</li>
@@ -222,7 +246,8 @@ const description =
         {stage === "Investigate" && (
           <>
             <p class="anim-stack__loop"><span aria-hidden="true">↻ </span>{`${LOOP_LABEL}. The loop runs from Risk back to Scope.`}</p>
-            <p class="anim-stack__trip"><span aria-hidden="true">⇥ </span>{`${TRIP_LABEL}, straight to the Escalation decision.`}</p>
+            <p class="anim-stack__loop anim-stack__loop--sub"><span aria-hidden="true">↻ </span>{`${SUB_LOOP_LABEL}. The loop runs from Uncover back to Subject.`}</p>
+            <p class="anim-stack__trip"><span aria-hidden="true">⇥ </span>{`${TRIP_LABEL}, straight to Escalation.`}</p>
           </>
         )}
       </>
@@ -361,6 +386,22 @@ const description =
     font-size: 13px;
     fill: var(--assured-accent-soft);
     font-weight: 500;
+  }
+
+  .anim-legend-text {
+    font-family: var(--font-sans, system-ui), sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    fill: var(--assured-accent-soft);
+  }
+
+  .anim-legend-text--sub {
+    fill: #7dd3fc;
+  }
+
+  .anim-stack__loop--sub {
+    border-color: #38bdf8;
+    color: #7dd3fc;
   }
 
   .anim-trip-line {

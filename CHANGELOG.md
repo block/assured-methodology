@@ -7,6 +7,18 @@ stamped in the site footer.
 
 ## [Unreleased]
 
+### Changed
+
+- **The E chapter is named Escalation again.** "Escalation decision" read
+  as two near-identical terms beside "escalation" the outcome, and the
+  puzzle and progress strip already had to shorten it. The phase keeps its
+  question (close or escalate, and who needs to know?) and its documented
+  close as a first-class outcome; only the name changes. A recorded call is
+  still "the escalation decision" in lowercase. The /docs/escalation/ URL
+  and the #escalation-decision glossary anchor are unchanged; headings that
+  named the phase now have shorter anchors (for example
+  /docs/cases/case-d/#escalation-a-documented-close-undetermined).
+
 ## [2.0.0] - 2026-10-14
 
 The doctrine release. The decision model, the verdict vocabulary, the

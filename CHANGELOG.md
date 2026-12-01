@@ -37,6 +37,31 @@ stamped in the site footer.
   explanations; the confidence levels are colored (LOW red, MEDIUM amber,
   HIGH green); and "Queue" in the default clocks now says what it means:
   picked up in normal queue order, with nobody paged.
+- **Text runs the full width, and sections are easier to tell apart.** The
+  Alert review found paragraphs stopping short while tips and tables ran
+  across the page. Paragraphs now use the same width as everything around
+  them, each section opens with a divider and more space, and the sidebar's
+  "On this page" list is collapsible and remembers your choice.
+- **Hover notes on code and log records.** Rules, queries and raw records
+  in the Alert chapter now mark each field with a red box; hovering,
+  focusing or tapping it says what the field means. The lists of field
+  meanings that used to follow each sample are gone.
+- **The Alert chapter, rewritten from a second review.** Pages describe what
+  Alert does instead of repeatedly saying what it does not do, and stop
+  repeating that most of what Alert needs is in the alert. How detections
+  work merges the family summary into one card per family with its trust
+  level, adds a chart comparing the trust of the five families and the three
+  other kinds of alert, and gives the ADS record its own section. Alert
+  validation adds a diagram of the one decision it makes, resolves an
+  example that contradicted the tip after it, and drops the criticality
+  section. "Reading any alert" is now "A checklist for reading an alert",
+  with six distinct steps.
+
+### Fixed
+
+- **No stray space after glossary terms.** Every term with a hover rendered
+  a space before the punctuation that followed it ("SOCs ,"); the hover's
+  markup no longer adds one.
 
 ## [3.0.0] - 2026-11-30
 

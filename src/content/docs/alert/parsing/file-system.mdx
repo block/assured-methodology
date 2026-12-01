@@ -1,11 +1,12 @@
 ---
 title: "File alert fields"
 description: "Read the fields a file alert carries: path, name, hash, size, signer, creating process, timestamps and the Mark of the Web. What each one tells you and what stands out."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -17,7 +18,7 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="A file alert names a file and what happened to it. This page reads the fields it carries: path, name, hash, size, signer, the process that wrote it, timestamps and the Mark of the Web. Rebuilding a file's history is Uncover."
+  lede="A file alert names a file and what happened to it. This page reads the fields it carries: path, name, hash, size, signer, the process that wrote it, timestamps and the Mark of the Web."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
@@ -78,21 +79,27 @@ None of the four events above exists unless something recorded it, and most are 
 
 Trimmed and fictional; the field names are real. A Sysmon Event ID 15 (FileCreateStreamHash) record for a document saved from a browser:
 
-```text
-UtcTime=2026-03-10 14:19:47.260  ProcessGuid={6a1f0c3e-2b61-65f0-1d07-000000001a00}
-Image=C:\Program Files\Google\Chrome\Application\chrome.exe
-TargetFilename=C:\Users\jdoe\Downloads\remittance.docm:Zone.Identifier
-Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl=https://docs-transfer.example/f/remittance.docm
-```
+<CodeAnnotate
+  title="Sysmon Event ID 15"
+  code={[
+    `UtcTime=2026-03-10 14:19:47.260  ProcessGuid={6a1f0c3e-2b61-65f0-1d07-000000001a00}`,
+    `Image=C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe`,
+    `TargetFilename=C:\\Users\\jdoe\\Downloads\\remittance.docm:Zone.Identifier`,
+    `Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl=https://docs-transfer.example/f/remittance.docm`,
+  ].join("\n")}
+  notes={[
+    { find: "Image", label: "Writing process", note: "The process that wrote the file, here the browser. A browser or an installer writing a download is routine." },
+    { find: "ProcessGuid", label: "Process GUID", note: "Identifies that process instance, so the record can be tied to the exact browser process that saved the file." },
+    { find: ":Zone.Identifier", label: "Mark of the Web stream", note: "The suffix marks the alternate data stream that carries the Mark of the Web. Contents holds its text, which Sysmon records for small streams." },
+    { find: "ZoneId=3", label: "Internet zone", note: "Zone 3 is the Internet zone. That is what makes Office block the document's macros by default, and what SmartScreen and other controls key on." },
+    { find: "ReferrerUrl", label: "Referrer", note: "The page that linked to the file, here a webmail page." },
+    { find: "HostUrl", label: "Source host", note: "Where the file came from. Note the host as an indicator." },
+  ]}
+/>
 
-- The <code>:Zone.Identifier</code> suffix is the alternate data stream that carries the <DefineTerm term="Mark of the Web (MOTW)" display="Mark of the Web" />. <code>Contents</code> holds its text, which Sysmon records for small streams.
-- <code>ZoneId=3</code> is the Internet zone. That is what makes Office block the document's macros by default, and what SmartScreen and other controls key on.
-- <code>HostUrl</code> and <code>ReferrerUrl</code> say where the file came from and which page linked to it. Note the host as an indicator; searching proxy and <DefineTerm term="Domain Name System (DNS)" display="DNS" /> logs for it is Uncover.
-- <code>Image</code> is the process that wrote the file, and <code>ProcessGuid</code> identifies that process instance. A file that arrived from the internet with no Zone.Identifier stream at all had its mark stripped somewhere (an archive tool, a container, or a user unblocking it), which is worth noting.
+A file that arrived from the internet with no Zone.Identifier stream at all had its mark stripped somewhere (an archive tool, a container, or a user unblocking it), which is worth noting.
 
 </Reveal>
-
----
 
 ## What file detections look for
 
@@ -127,20 +134,18 @@ Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl
       <li>Ransom notes appearing across many directories</li>
       <li>On ESXi hosts, VMDK files under <code>/vmfs/volumes</code> renamed or rewritten after VMs are killed, often where no <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> agent runs</li>
       <li>In cloud storage, objects rewritten with customer-provided keys (AWS SSE-C)</li>
-      <li>Most <DefineTerm term="Ransomware" display="ransomware" /> operations steal data before they encrypt (double extortion), so an encryption alert also raises the <DefineTerm term="Exfiltration" display="exfiltration" /> question, which is answered later by looking at the days before. Theft-only extortion leaves no encryption artifacts at all.</li>
+      <li>Most <DefineTerm term="Ransomware" display="ransomware" /> operations steal data before they encrypt (double extortion), so an encryption alert also raises the <DefineTerm term="Exfiltration" display="exfiltration" /> question. Theft-only extortion leaves no encryption artifacts at all.</li>
     </ul>
   </div>
 
   <div class="patterns-card">
     <h3>Exfiltration staging</h3>
     <ul>
-      <li>Large compressed archives (<code>.zip</code>, <code>.rar</code>, <code>.7z</code>) containing sensitive data (T1074, T1560); the alert may mention a nearby outbound transfer, but tying the two together is later work</li>
+      <li>Large compressed archives (<code>.zip</code>, <code>.rar</code>, <code>.7z</code>) containing sensitive data (T1074, T1560); the alert may mention a nearby outbound transfer</li>
       <li>Sync and transfer tools (rclone, MEGA clients) appearing on a host that has never used them</li>
     </ul>
   </div>
 </div>
-
----
 
 ## Fields on a file alert
 
@@ -194,17 +199,11 @@ An alert may carry only some of these. For each one, the question is whether it 
 A Sysmon Event 11 shows <code>C:\Windows\Tasks\svch0st.exe</code> created by <code>powershell.exe</code> under a standard user. The file is signed, the signature validates, and the signer is a small software company nobody in the fleet has heard of. Its section entropy is 7.4. Parse it before you open the answer: which of these facts carry weight, and which do not?
 
 <Reveal summary="One way to answer">
-The weight sits in the path and the name: <code>C:\Windows\Tasks</code> is writable by standard users and is a classic allowlisting bypass, and <code>svch0st.exe</code> imitates a <DefineTerm term="System Binary" display="system binary" /> that never lives there. The creator (<DefineTerm term="PowerShell" />, standard user) says a script dropped it. The valid signature only says who signed it; a signer no peer uses is closer to a stolen or throwaway certificate than to a vendor, so it clears nothing. Entropy of 7.4 says "look", not "malicious". The alert cannot say whether the binary ran or what the script did. Those are Uncover questions.
+The weight sits in the path and the name: <code>C:\Windows\Tasks</code> is writable by standard users and is a classic allowlisting bypass, and <code>svch0st.exe</code> imitates a <DefineTerm term="System Binary" display="system binary" /> that never lives there. The creator (<DefineTerm term="PowerShell" />, standard user) says a script dropped it. The valid signature only says who signed it; a signer no peer uses is closer to a stolen or throwaway certificate than to a vendor, so it clears nothing. Entropy of 7.4 says "look", not "malicious". Whether the binary ran and what the script did are answered in <a href="/docs/uncover/">Uncover</a>.
 </Reveal>
 
----
-
-## When you reach Uncover
-
-Everything that needs more than the alert moves to Uncover: what else landed around the same time, what happened to the file afterward, whether it ran, and the residue that fileless and LOLBin tradecraft leaves (changes to the WMI repository, certutil's URL cache, prefetch entries for <DefineTerm term="LOLBins" />). The [data sources](/docs/uncover/data-sources/) page lists where each of those lives. Fileless and LOLBin tradecraft itself is covered under [process relationships](/docs/alert/parsing/process-relationships/).
-
 <KeyTakeaway>
-A file alert gives you a path, a creator and some metadata. Read what each field says about the file, weigh path and creator above signature and entropy, and treat a missing field as a visibility question before you treat it as an answer. What the file did next is Uncover.
+A file alert gives you a path, a creator and some metadata. Read what each field says about the file, weigh path and creator above signature and entropy, and treat a missing field as a visibility question before you treat it as an answer.
 </KeyTakeaway>
 
 <ContinueCard

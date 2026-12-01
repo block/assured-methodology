@@ -1,13 +1,14 @@
 ---
 title: "Network alert fields"
 description: "Read the fields a network alert carries: destination, port, process, bytes, domain and TLS details. What each one means, what is normal, and what stands out."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import CaseStudy from "@/components/assured/CaseStudy.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -19,7 +20,7 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="A network alert describes one connection, lookup or transfer: where it went, over what protocol, and which process opened it. This page reads those fields. Timing, cadence and tracing the traffic across logs belong to Uncover."
+  lede="A network alert describes one connection, lookup or transfer: where it went, over what protocol, and which process opened it. This page reads those fields."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
@@ -82,35 +83,51 @@ Two reading rules cover most network alerts:
 
 Trimmed and fictional; the field names are real. The same connection as the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> sees it, then as a network sensor sees it. The firewall version of this connection is on the [formats and normalization page](/docs/alert/parsing/multi-format/).
 
-**Sysmon Event ID 3 (network connection):**
+**Sysmon Event ID 3 (network connection)**
 
-```text
-UtcTime=2026-03-10 14:22:05.001  ProcessGuid={6a1f0c3e-2b7d-65f0-4c1a-000000001a00}  ProcessId=8128
-Image=C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe  User=CORP\jdoe  Protocol=tcp  Initiated=true
-SourceIp=10.20.4.17  SourcePort=51544  DestinationIp=198.51.100.23  DestinationPort=443
-```
+<CodeAnnotate
+  title="Sysmon Event ID 3"
+  code={[
+    `UtcTime=2026-03-10 14:22:05.001  ProcessGuid={6a1f0c3e-2b7d-65f0-4c1a-000000001a00}  ProcessId=8128`,
+    `Image=C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe  User=CORP\\jdoe  Protocol=tcp  Initiated=true`,
+    `SourceIp=10.20.4.17  SourcePort=51544  DestinationIp=198.51.100.23  DestinationPort=443`,
+  ].join("\n")}
+  notes={[
+    { find: "UtcTime", label: "Time", note: "UTC to the millisecond. Zeek's ts below is UTC as well, so the 3 ms difference between the two records is sensor timing, not clock skew." },
+    { find: "ProcessGuid", label: "Process GUID", note: "The unique ID of this process instance. The process ID alone can be reused later." },
+    { find: "Image", label: "Program", note: "The program that made the call, here PowerShell." },
+    { find: "User", label: "Account", note: "The account the program ran as." },
+    { find: "Initiated=true", label: "Direction", note: "This host started the connection, so it is outbound." },
+  ]}
+/>
 
-**Zeek <code>conn.log</code> (JSON output):**
+**Zeek <code>conn.log</code> (JSON output)**
 
-```json
-{"ts":1773152525.004,"uid":"CjX4a21kP0nQ3Vv7Ue","id.orig_h":"10.20.4.17","id.orig_p":51544,
- "id.resp_h":"198.51.100.23","id.resp_p":443,"proto":"tcp","service":"ssl",
- "duration":0.41,"orig_bytes":517,"resp_bytes":3870,"conn_state":"SF"}
-```
+<CodeAnnotate
+  title="Zeek conn.log"
+  code={[
+    `{"ts":1773152525.004,"uid":"CjX4a21kP0nQ3Vv7Ue","id.orig_h":"10.20.4.17","id.orig_p":51544,`,
+    ` "id.resp_h":"198.51.100.23","id.resp_p":443,"proto":"tcp","service":"ssl",`,
+    ` "duration":0.41,"orig_bytes":517,"resp_bytes":3870,"conn_state":"SF"}`,
+  ].join("\n")}
+  notes={[
+    { find: "\"ts\"", label: "Timestamp", note: "Epoch seconds in UTC, which is why it lines up with the Sysmon UtcTime to within a few milliseconds." },
+    { find: "\"uid\"", label: "Connection ID", note: "Links this record to the other Zeek logs for the same connection. The server name is in ssl.log under the same uid." },
+    { find: "\"service\"", label: "Service", note: "ssl means Zeek recognized TLS on this connection." },
+    { find: "\"duration\"", label: "Duration", note: "Under half a second, so a short exchange." },
+    { find: "\"orig_bytes\"", label: "Bytes from the client", note: "What the client sent (517). A small request with a larger response is ordinary web traffic." },
+    { find: "\"resp_bytes\"", label: "Bytes from the server", note: "What the server returned (3870)." },
+    { find: "\"conn_state\"", label: "Connection state", note: "SF means the connection opened and closed normally." },
+  ]}
+/>
 
-- <code>Image</code>, <code>User</code> and <code>ProcessId</code> say which program made the call and for whom. <code>Initiated=true</code> means this host started the connection, so it is outbound. <code>ProcessGuid</code> is the unique ID of that process instance; the process ID alone can be reused later.
-- <code>ts</code> is epoch seconds in UTC and <code>UtcTime</code> is UTC too, so the 3 ms difference between the two records is sensor timing, not clock skew.
-- <code>orig_bytes</code> is what the client sent (517) and <code>resp_bytes</code> what the server returned (3870). A small request and a larger response is ordinary web traffic. <code>duration</code> is under half a second.
-- <code>conn_state</code> <code>SF</code> means the connection opened and closed normally. <code>service</code> <code>ssl</code> means Zeek recognized TLS, and the server name is in <code>ssl.log</code> under the same <code>uid</code>.
-- The EDR record names a process and nothing about the wire. The Zeek record has bytes and duration and nothing about the process.
+The EDR record names a process and nothing about the wire. The Zeek record has bytes and duration and nothing about the process.
 
 </Reveal>
 
 <Callout variant="info" title="When a field is empty">
 TLS 1.3 encrypts the server certificate, and Encrypted Client Hello (ECH, RFC 9849) hides the SNI; DNS over HTTPS takes the lookup away from your DNS logs. Without TLS inspection, certificate properties come from active scans (JARM, JA4X, Certificate Transparency logs) rather than the session itself, and destination identity may reduce to an IP address and a CDN. An empty SNI or certificate field can mean the sensor could not see it, not that nothing was there.
 </Callout>
-
----
 
 ## What network detections look for
 
@@ -184,11 +201,6 @@ Keep the two layers separate. What the alert states: an interpreter, a new domai
 Each field on its own would be tuned out as noise. Together they cross the alerting threshold, and the set still has a benign twin: a contractor running a just-installed vendor CLI against the vendor's freshly launched endpoint matches all three.
 
 At Alert, this closes only one way: the company's own sources (the application registry, vendor documentation) say that process, that destination and that kind of traffic are expected. That is a <DefineTerm term="False Positive" display="false positive" />, and it comes with a <DefineTerm term="Tuning Request" display="tuning request" /> for the detection. Otherwise the alert moves on.
-
-What the alert cannot settle belongs to later phases:
-
-- **Subject:** whether this user normally runs PowerShell, and whether 03:15 is outside their working hours.
-- **Uncover:** what launched the process, whether the connections repeat on a fixed interval, who operates the destination, and whether anything else in the fleet talks to it.
 </Reveal>
 
 </CaseStudy>
@@ -198,17 +210,13 @@ What the alert cannot settle belongs to later phases:
 An alert from a beacon detector shows source <code>10.20.4.17</code>, destination <code>198.51.100.23:443</code>, process <code>svcupd.exe</code> running from <code>%LOCALAPPDATA%</code> and unsigned, a connection interval of 60 seconds with a jitter of 4, and 360 connections over six hours. Parse it before you open the answer: which fields carry weight, and which questions can the alert not answer?
 
 <Reveal summary="One way to answer">
-The interval and count are the detection's own computation, so they are in the alert and they explain why it fired: fixed-interval traffic from one process. The process fields carry the rest of the weight: an unsigned binary in a per-user path with a plausible-sounding name is not something a managed fleet normally runs. The destination is a bare IP address with no domain, so there is no name to check against the company's vendor list. Fixed intervals alone are not a verdict, because update checks and agent heartbeats poll the same way, but nothing in the company's sources explains this process. The alert cannot say who the user is or what is normal for them (Subject), or what launched the binary, what it did on disk, or who else talks to that address (Uncover).
+The interval and count are the detection's own computation, so they are in the alert and they explain why it fired: fixed-interval traffic from one process. The process fields carry the rest of the weight: an unsigned binary in a per-user path with a plausible-sounding name is not something a managed fleet normally runs. The destination is a bare IP address with no domain, so there is no name to check against the company's vendor list. Fixed intervals alone are not a verdict, because update checks and agent heartbeats poll the same way, but nothing in the company's sources explains this process. Because nothing explains the process, the alert moves on.
 </Reveal>
 
----
-
-## When you reach Uncover
-
-Everything that needs more than the alert moves to Uncover: tying a connection to the process that made it through the host and wire logs, measuring cadence across many connections, checking a destination's prevalence across the fleet, and finding the owner of a tenant. The [correlation join keys](/docs/uncover/correlation/) page covers the traps, such as NAT and proxies hiding the real client, and the [data sources](/docs/uncover/data-sources/) page lists where each log lives.
+When a connection has to be tied to the process that made it, the <a href="/docs/uncover/correlation/">correlation join keys</a> page covers the traps, such as NAT and proxies hiding the real client.
 
 <KeyTakeaway>
-A network alert is a few fields about one connection. Read the process, the destination, the volume and the name; separate what the alert states from what it suggests; and close only when the company's own sources say the traffic is expected. Everything else is a question for Subject or Uncover.
+A network alert is a few fields about one connection. Read the process, the destination, the volume and the name; separate what the alert states from what it suggests; and close only when the company's own sources say the traffic is expected.
 </KeyTakeaway>
 
 <ContinueCard

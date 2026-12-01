@@ -3,7 +3,7 @@ title: "Alert: Understanding detection logic"
 description: "The first phase of ASSURED. Understand what the detection looks for, why it fired, and what every data point in the alert means."
 slug: "alert"
 wide: true
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -136,14 +136,16 @@ Understanding these patterns is what separates a checkbox investigation from a r
 
 ## What the Alert phase does
 
-Alert is understanding, not investigating. The analyst reads the alert, the detection behind it, and what the company already knows about both. Nothing here involves running queries or pulling logs. Everything comes from the alert itself, the detection, and company sources such as the asset and app registry and internal documentation, and most of it should already be in the alert when it fires.
+Alert is about understanding the alert in front of you. The analyst reads the alert, the detection behind it, and what the company already knows about both, using only the alert itself, the detection, and company sources such as the asset and app registry and internal documentation. Most of that should already be in the alert when it fires, so the work is reading it well. It comes down to four things:
 
-- **Read the detection.** Which detection families produced the alert, and what did the logic actually look for? Read the conditions, not just the alert title. [How detections work](/docs/alert/detection-mechanisms/) covers this.
-- **Check the detection's history.** How often does this rule fire, how often has it been a <DefineTerm term="False Positive" display="false positive" />, and have related alerts from the same rule fired recently? [Trust calibration](/docs/alert/detection-mechanisms/#trust-calibration) covers this.
-- **Understand every data point.** What is a parent and grandparent process, a tree ID, a command line, a file path? Decode an obfuscated command if the alert contains one. [Reading any alert](/docs/alert/parsing/) covers this.
-- **Compare with the business.** Is this activity normal for this company? That understanding builds over time, and [Alert validation](/docs/alert/validation/) covers it.
+- **Read the detection.** Find out which detection families produced the alert and what the logic actually looked for. Read the conditions, not just the alert title. [How detections work](/docs/alert/detection-mechanisms/) covers this.
+- **Check the detection's history.** Ask how often this rule fires, how often it has been a <DefineTerm term="False Positive" display="false positive" />, and whether related alerts from the same rule fired recently. [Trust calibration](/docs/alert/detection-mechanisms/#trust-calibration) covers this.
+- **Understand every data point.** Know what a parent and grandparent process, a tree ID, a command line, and a file path each tell you, and decode an obfuscated command if the alert contains one. [A checklist for reading an alert](/docs/alert/parsing/) covers this.
+- **Compare with the business.** Ask whether this activity is normal for this company. That understanding builds over time, and [Alert validation](/docs/alert/validation/) covers it.
 
-When the activity is expected for this business, the alert closes here as a false positive, and the detection gets a <DefineTerm term="Tuning Request" display="tuning request" /> (a duplicate of an alert already being worked is simply attached to it). An alert alone cannot show that activity was malicious, so Alert never makes that call. Otherwise the analyst moves on to Subject; [closing early](/docs/fast-path/) explains how early closes work across the phases. The [Alert report template](/templates/alert-report.md) holds the short note worth writing down.
+<p class="intro-after-list">When the comparison shows the activity is expected for this business, the alert closes here as a false positive and the detection gets a <DefineTerm term="Tuning Request" display="tuning request" /> so it stops flagging the same thing. A duplicate of an alert already being worked is simply attached to it. Because an alert on its own cannot show that activity was malicious, a close at Alert is always a false positive.</p>
+
+Every other alert moves on to Subject with the alert understood. [Closing early](/docs/fast-path/) explains how early closes work across the phases, and the [Alert report template](/templates/alert-report.md) holds the short note worth writing down.
 
 ## Alert at a glance
 
@@ -152,13 +154,13 @@ When the activity is expected for this business, the alert closes here as a fals
     <div class="alert-glance__row">
       <dt>Question</dt>
       <dd>
-        <p class="alert-glance__question">What fired, and why?</p>
-        <p>For an alert no rule raised: what was reported, and by whom?</p>
+        <p class="alert-glance__question">What did the detection look for, and why did it fire?</p>
+        <p>Some alerts are not raised by a rule, such as a phishing report from an employee. For those, the question becomes what was reported, and by whom.</p>
       </dd>
     </div>
     <div class="alert-glance__row">
       <dt>Runs</dt>
-      <dd>Reading the detection, checking its history, understanding every data point in the alert, and comparing the activity with how the business works. No queries and no log pulls.</dd>
+      <dd>Reading the detection and its history, understanding every data point in the alert, and comparing the activity with how the business works.</dd>
     </div>
     <div class="alert-glance__row">
       <dt>Deliverable</dt>
@@ -180,12 +182,12 @@ ASSURED splits Alert into three sub-pages, one per pillar, read in this order.
   items={[
     { href: "/docs/alert/detection-mechanisms/", icon: "search", title: "Detection mechanisms", body: "How the detection decided, and how much you should trust that decision." },
     { href: "/docs/alert/validation/", icon: "circle-check", title: "Alert validation", body: "Whether the alert is expected for this business: the rule's own history, related alerts, and what your company already knows is normal." },
-    { href: "/docs/alert/parsing/", icon: "wrench", title: "Reading any alert", body: "How to read every data point in an alert: command lines, process trees, network activity, the file system, and the cloud control plane." },
+    { href: "/docs/alert/parsing/", icon: "wrench", title: "A checklist for reading an alert", body: "Steps for reading every data point in an alert, with field references for command lines, process trees, network activity, the file system, and the cloud control plane." },
   ]}
 />
 
 <Callout variant="info" title="When no rule fired">
-<DefineTerm term="User-Reported Phishing" display="User-reported phishing" />, external notifications, hunt findings and provider escalations arrive with no <DefineTerm term="Detection Logic" display="detection logic" /> to read. For those, ask "what was reported, and by whom?" in place of "what fired?". [Other intake](/docs/alert/intake/) covers each channel.
+<DefineTerm term="User-Reported Phishing" display="User-reported phishing" />, external notifications, hunt findings and provider escalations arrive with no <DefineTerm term="Detection Logic" display="detection logic" /> to read, so the report and its source take the place of the rule. [Other intake](/docs/alert/intake/) covers each channel.
 </Callout>
 
 ---
@@ -213,7 +215,7 @@ A deployment script or scheduled task made the change. This is the easiest possi
 An attacker is using <DefineTerm term="Token Impersonation" display="token impersonation" />, stolen credentials, or another post-compromise method to elevate access. This is the dangerous possibility, and an alert alone cannot show it. What the alert can tell you is when nothing explains it: the granting account is not one that normally makes this change, no registry entry or document covers it, and the group is one that carries outsized access. That is not a finding that this is an attack. It is the reason the alert does not close, and the work moves on to Subject.
 </Reveal>
 
-How detections work explains what the engine saw and how much to trust it. Alert validation shows how to judge whether the alert is expected for this business. Reading any alert shows how to read each data point (which account, which group, which time) so that the rule's question is answered from the alert itself.
+Reading the alert closely is what answers the rule's question. How detections work explains what the engine saw and how much to trust it, Alert validation shows how to judge whether the alert is expected for this business, and the reading checklist covers each data point (which account, which group, which time).
 
 </CaseStudy>
 

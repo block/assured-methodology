@@ -2,7 +2,7 @@
 title: "Attack chains and multi-event correlation"
 shortTitle: "Attack chains"
 description: "Link discrete events into sequences that reveal adversary intent across time. The correlation patterns built for the attacks that no single event would catch."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -27,14 +27,14 @@ import "@/styles/pages/alert-validation.css";
 <PillNav section="/docs/field-reference/" phase="alert" />
 
 <Callout variant="info" title="How far to go in Alert">
-In Alert, chain thinking is a question with a stopping point: one look at the other alerts on the same account or host over the last 7 days. If that look links the alert to others, the alerts are linked and worked together. Rebuilding the chain from the logs behind them is Uncover's work.
+In Alert, chain thinking is one look at the other alerts on the same account or host over the last 7 days. If that look links the alert to others, the alerts are linked and worked together.
 </Callout>
 
 ## The strategy: think in sequences, not moments
 
 Most attacks are not a single dramatic action. They are a sequence of small actions that together describe a progression: reconnaissance, then <DefineTerm term="Initial Access" display="initial access" />, then <DefineTerm term="Privilege Escalation" display="privilege escalation" />, then <DefineTerm term="Lateral Movement" display="lateral movement" />, then <DefineTerm term="Exfiltration" display="exfiltration" />. Real chains skip and repeat steps: a stolen SaaS session can go straight from initial access to collection, with no escalation or lateral movement to find. <DefineTerm term="Event Correlation" display="Multi-event correlation" /> is the validation strategy designed to catch that shape, not just the single suspicious moment in the middle.
 
-As a validation strategy, chain thinking is a question the analyst asks of every alert: **is this event one step in a sequence?** Answering it means looking outward from the alert, at related alerts on the same host, the same account, adjacent time windows and related techniques, far enough to know whether a sequence exists; assembling the full timeline from the underlying events is Uncover's work. When a platform has already assembled the sequence, the result arrives as a [behavioral alert](/docs/alert/detection-mechanisms/#behavioral) and the analyst's job is to confirm the narrative. This page is about the same thinking applied by the analyst directly, especially for the chains no engine has a pattern or a window for.
+As a validation strategy, chain thinking is a question the analyst asks of every alert: **is this event one step in a sequence?** Answering it means looking outward from the alert, at related alerts on the same host, the same account, adjacent time windows and related techniques, far enough to know whether a sequence exists. When a platform has already assembled the sequence, the result arrives as a [behavioral alert](/docs/alert/detection-mechanisms/#behavioral) and the analyst's job is to confirm the narrative. This page is about the same thinking applied by the analyst directly, especially for the chains no engine has a pattern or a window for.
 
 ## The four pivot axes
 
@@ -65,8 +65,6 @@ Whether an engine assembles the chain or the analyst does, it links events along
 One underlying activity rarely produces one alert. A single malicious download can fire the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />'s signature engine, the proxy's reputation check, the <DefineTerm term="Intrusion Detection System (IDS)" display="IDS" /> rule, and the SIEM correlation built on top of all three. Before chaining events into a sequence, group the alerts that are the same event seen by different sensors: same entity, same artifact, overlapping timestamps. Counting one activity four times inflates severity, and investigating it four times wastes three analysts. A duplicate of an alert already being worked is attached to that alert (a status, not a verdict), while a genuinely new observation is worked on its own. Most SIEM/SOAR stacks do first-pass grouping automatically; the analyst owns the final judgment on which is which.
 </Callout>
 
----
-
 ## Example: a chain no single rule catches
 
 The fast version of chain detection is already covered: the [rule example](/docs/alert/detection-mechanisms/#one-rule-three-ways) shows a single rule catching an Office-to-PowerShell chain because both steps land on one host within 60 seconds. This example is the other kind: a chain no rule in this <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> assembled.
@@ -95,13 +93,13 @@ Day 8  02:19  svc-backup-2 compresses 4 GB from a finance share
 
 The Day 8 <DefineTerm term="Data Loss Prevention (DLP)" display="DLP" /> alert is the only thing in front of the analyst. Validated in isolation, it reads like a misconfigured backup job pointed at a new cloud destination: a ticket for the platform team, not an intrusion.
 
-Uncover's pivots are what change the reading. Pivoting on the <DefineTerm term="Service Account" display="service account" />, and then on the account that created it, connects four events that no rule linked: they span eight days (longer than any correlation window configured in the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />), four data sources (<DefineTerm term="Virtual Private Network (VPN)" display="VPN" />, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, change audit, DLP), and two identities. Promoting the Day 1 geo alert or the Day 3 enumeration to analyst-reviewed alerts on their own would drown the SOC in benign alerts, and a rule tuned to the whole eight-day sequence would be too specific to fire again. The Day 6 step is different: a service-account creation with no change ticket is low-volume and deserved its own alert. That it was only logged is a detection gap to [feed back to detection engineering](/docs/detection-feedback/).
+Seen together, the events read very differently. Pivoting on the <DefineTerm term="Service Account" display="service account" />, and then on the account that created it, connects four events that no rule linked: they span eight days (longer than any correlation window configured in the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />), four data sources (<DefineTerm term="Virtual Private Network (VPN)" display="VPN" />, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, change audit, DLP), and two identities. Promoting the Day 1 geo alert or the Day 3 enumeration to analyst-reviewed alerts on their own would drown the SOC in benign alerts, and a rule tuned to the whole eight-day sequence would be too specific to fire again. The Day 6 step is different: a service-account creation with no change ticket is low-volume and deserved its own alert. That it was only logged is a detection gap to [feed back to detection engineering](/docs/detection-feedback/).
 
 In this example the chain was caught because an analyst asked what sequence the alert in front of them belonged to. The engineering answer is <DefineTerm term="Risk-Based Alerting (RBA)" display="risk-based alerting" /> or entity risk scoring: low-fidelity observations add risk to an entity over days instead of raising alerts. That would have counted the auto-closed Day 1 login and the unalerted Day 3 and Day 6 events against j.moreau, provided the account-creation event attributes risk to both the creator and svc-backup-2.
 
-This is the question asked in Alert and answered in Uncover. Alert's one look covers alerts only: for this account it would surface the auto-closed Day 1 geo alert, enough to stop treating the upload as a misconfiguration and ask whether it belongs to a sequence. Finding the steps that never alerted (Day 3 and Day 6) and tying them together is the full reconstruction, and it belongs to [Uncover](/docs/uncover/).
+Alert's one look covers alerts only. For this account it would surface the auto-closed Day 1 geo alert, which is enough to stop treating the upload as a misconfiguration and to ask whether it belongs to a sequence. Finding the steps that never alerted (Day 3 and Day 6) and tying them together is the full reconstruction, carried out in [Uncover](/docs/uncover/).
 
-What the full reconstruction checks:
+A full reconstruction would check four things:
 
 - **The initial access.** Was the Day 1 VPN login protected by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" />, and did it come from a device the user had used before? The authentication logs answer whether the account was already compromised before anything else happened.
 - **The enumeration scope.** Which shares did the Day 3 activity touch? If the Day 8 upload came from a share enumerated on Day 3, coincidence becomes sequence.
@@ -113,8 +111,6 @@ What the full reconstruction checks:
 <Reveal summary="What makes the chain stronger than the parts" variant="deep-dive">
 Each event in the example had a plausible legitimate explanation on its own: people travel, admins enumerate shares, service accounts get created, backup jobs get repointed. The chain is stronger than the sum of the parts because the *combination* (new-location access, then enumeration, then unauthorized account creation, then staging and egress, all traceable to one identity) describes a progression with intent. Correlation, whether an engine runs it inside a window or an analyst runs it across a week, is the strategy that surfaces these combinations without a hand-crafted rule for every permutation.
 </Reveal>
-
----
 
 ## What this means for triage
 

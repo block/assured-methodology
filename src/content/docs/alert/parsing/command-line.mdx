@@ -1,12 +1,13 @@
 ---
 title: "Command line analysis"
-description: "Read what a command in the alert does. Deobfuscation, the flags that abbreviate themselves, the 4688 gap, and where the rest of the context lives."
-techVerified: "2026-11-30"
+description: "Read what a command in the alert does. Deobfuscation, the flags that abbreviate themselves, the 4688 gap, and the context around a command."
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -18,14 +19,14 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="Command lines reveal intent. Adversaries use native scripting environments to do real work while looking like legitimate processes. Reading the command in an alert means decoding what it says and recognizing the shape of what it does. Whether it actually ran is an Uncover question."
+  lede="Command lines reveal intent. Adversaries use native scripting environments to do real work while looking like legitimate processes. Reading the command in an alert means decoding what it says and recognizing the shape of what it does."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
 
-## What to look for: inspection
+## Recognizing obfuscation
 
-Common <DefineTerm term="Obfuscation" display="obfuscation" /> patterns (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1027.010, Command Obfuscation). Base64-encoded <DefineTerm term="PowerShell" /> launchers are standard output from post-exploitation frameworks such as <DefineTerm term="Cobalt Strike" /> and BC Security's Empire; caret and substring tricks are catalogued in Daniel Bohannon's Invoke-DOSfuscation research (2018):
+Adversaries hide what a command says with the <DefineTerm term="Obfuscation" display="obfuscation" /> patterns below (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1027.010, Command Obfuscation). Base64-encoded <DefineTerm term="PowerShell" /> launchers are standard output from post-exploitation frameworks such as <DefineTerm term="Cobalt Strike" /> and BC Security's Empire, and caret and substring tricks are catalogued in Daniel Bohannon's Invoke-DOSfuscation research (2018).
 
 <div class="obfuscation-grid">
   <div class="obfuscation-card">
@@ -45,17 +46,15 @@ Common <DefineTerm term="Obfuscation" display="obfuscation" /> patterns (<Define
   </div>
 </div>
 
-Adversaries also abuse trusted system binaries (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1218, <DefineTerm term="System Binary Proxy Execution (formerly Signed Binary Proxy Execution)" display="System Binary Proxy Execution" />): <DefineTerm term="LOLBins" display="LOLBins" /> such as `certutil.exe` for downloads, `regsvr32.exe` for <DefineTerm term="Dynamic Link Library (DLL)" display="DLL" /> execution, `bitsadmin.exe` for transfers. These blend in because the binary is signed, trusted, and present on every host, which defeats allowlisting and hash-based detection. They are not footprint-free, but finding that footprint is Uncover work. At Alert, the command line itself is usually the strongest evidence you have. The LOLBAS project (lolbas-project.github.io) catalogs Windows examples; GTFOBins and LOOBins cover Linux/Unix and macOS.
+Adversaries also abuse trusted system binaries (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1218, <DefineTerm term="System Binary Proxy Execution (formerly Signed Binary Proxy Execution)" display="System Binary Proxy Execution" />): <DefineTerm term="LOLBins" display="LOLBins" /> such as `certutil.exe` for downloads, `regsvr32.exe` for <DefineTerm term="Dynamic Link Library (DLL)" display="DLL" /> execution, `bitsadmin.exe` for transfers. These blend in because the binary is signed, trusted, and present on every host, which defeats allowlisting and hash-based detection. They are not footprint-free, but the command line in the alert is usually the strongest evidence of what they were asked to do. The LOLBAS project (lolbas-project.github.io) catalogs Windows examples; GTFOBins and LOOBins cover Linux/Unix and macOS.
 
 <Callout variant="info" title="Paste-and-run (ClickFix)">
-A fake CAPTCHA, browser error or "verification" page tells the user to paste a command into the Run dialog (Win+R), a terminal, or File Explorer's address bar (ATT&CK T1204.004, Malicious Copy and Paste). Look for <code>explorer.exe</code> launching <code>powershell.exe</code>, <code>mshta.exe</code> or <code>curl.exe</code> with a URL, often with flags such as <code>-w h</code> and <code>iex(irm ...)</code>. The user ran it themselves, so no exploit or attachment appears in the tree. Confirming that the user pasted it is Uncover.
+A fake CAPTCHA, browser error or "verification" page tells the user to paste a command into the Run dialog (Win+R), a terminal, or File Explorer's address bar (ATT&CK T1204.004, Malicious Copy and Paste). Look for <code>explorer.exe</code> launching <code>powershell.exe</code>, <code>mshta.exe</code> or <code>curl.exe</code> with a URL, often with flags such as <code>-w h</code> and <code>iex(irm ...)</code>. The user ran it themselves, so no exploit or attachment appears in the tree.
 </Callout>
 
 <Callout variant="warn" title="Educational, not operational">
 The examples in this chapter are illustrative. We deliberately do not show fully working invocation strings. Analysts need to recognize the *shape* of adversary technique, not have a copy-pasteable cookbook. Decoding what an attacker already ran is defensive analysis, and everything below stays on that side of the line. If you need to test detections, use isolated lab environments and sanctioned red-team tools.
 </Callout>
-
----
 
 ## The decode workflow
 
@@ -66,7 +65,7 @@ The most common task this page exists for: an alert hands you `powershell.exe -n
     <span class="decode-step__num">0</span>
     <div>
       <h3>Check whether the alert already decoded it</h3>
-      <p>Some alerts and enrichment carry the decoded script text, which <DefineTerm term="PowerShell" /> itself can log (Event 4104 when Script Block Logging is on). If the alert has it, read that. If it does not, decode by hand, and note that you did. Going into the logs to look for the decoded script blocks yourself is Uncover.</p>
+      <p>Some alerts and enrichment carry the decoded script text, which <DefineTerm term="PowerShell" /> itself can log (Event 4104 when Script Block Logging is on). If the alert has it, read that. If it does not, decode by hand, and note that you did.</p>
     </div>
   </div>
   <div class="decode-step">
@@ -80,7 +79,7 @@ The most common task this page exists for: an alert hands you `powershell.exe -n
     <span class="decode-step__num">2</span>
     <div>
       <h3>Decode Base64, then interpret as UTF-16LE</h3>
-      <p>This is the gotcha that trips every junior once: <code>-EncodedCommand</code> takes Base64 of <strong>UTF-16LE</strong> text, because that is what Windows means by "Unicode." Decode it as UTF-8 and you get the characters interleaved with null bytes (<code>I·E·X· ·(·N·e·w</code>), which some tools render as gibberish or CJK characters. In CyberChef the recipe is From Base64 followed by Decode Text (UTF-16LE). If your output has a space or dot between every letter, you skipped the second step.</p>
+      <p>This is the gotcha that trips every junior once: <code>-EncodedCommand</code> takes Base64 of <strong>UTF-16LE</strong> text, because that is what Windows means by "Unicode." Decode it as UTF-8 and you get the characters interleaved with null bytes (<code>I.E.X. .(.N.e.w</code>), which some tools render as gibberish or CJK characters. In CyberChef the recipe is From Base64 followed by Decode Text (UTF-16LE). If your output has a space or dot between every letter, you skipped the second step.</p>
     </div>
   </div>
   <div class="decode-step">
@@ -94,20 +93,16 @@ The most common task this page exists for: an alert hands you `powershell.exe -n
     <span class="decode-step__num">4</span>
     <div>
       <h3>Treat what falls out as hot</h3>
-      <p>URLs, domains, and IPs inside the decoded payload are live attacker infrastructure until proven otherwise. Do not browse them to check. They are <DefineTerm term="Indicators of Compromise (IoC)" display="IOCs" />: write them down. Searching for them in network <DefineTerm term="Telemetry" display="telemetry" /> is Uncover.</p>
+      <p>URLs, domains, and IPs inside the decoded payload are live attacker infrastructure until proven otherwise. Do not browse them to check. They are <DefineTerm term="Indicators of Compromise (IoC)" display="IOCs" />, so write them down.</p>
     </div>
   </div>
 </div>
 
-<Callout variant="info" title="Not at Alert: did it run?">
-The decode tells you what the command says. It does not tell you whether the command ran, what it downloaded, or what it touched. Checking logs for that is <a href="/docs/uncover/">Uncover</a>.
-</Callout>
-
----
-
 ## The flags do not spell themselves out
 
-<DefineTerm term="PowerShell" /> accepts abbreviated parameter prefixes: `-e`, `-en`, and `-enc` all resolve to `-EncodedCommand`, even though `-ExecutionPolicy` shares the `-e` prefix. A detection or a triage search that string-matches the full flag name misses every abbreviated form, which is exactly why attackers abbreviate. Parse by meaning, not by literal string. Normalize before you match: PowerShell also accepts <code>/</code> and Unicode dashes such as the en dash as the parameter prefix (<code>/enc</code>, <code>–enc</code>), and abbreviated values (<code>-w h</code>). A search for "-enc" misses all of them.
+<DefineTerm term="PowerShell" /> accepts abbreviated parameter prefixes: `-e`, `-en`, and `-enc` all resolve to `-EncodedCommand`, even though `-ExecutionPolicy` shares the `-e` prefix. A detection or a triage search that string-matches the full flag name misses every abbreviated form, which is exactly why attackers abbreviate. Parse by meaning, not by literal string.
+
+Normalize before you match, because PowerShell also accepts <code>/</code> and Unicode dashes such as the en dash as the parameter prefix (<code>/enc</code>, <code>–enc</code>), and abbreviated values (<code>-w h</code>). A search for "-enc" misses all of them.
 
 <div class="flags-table" role="table" aria-label="PowerShell flag abbreviations">
   <div class="flags-row flags-row--head" role="row">
@@ -144,8 +139,6 @@ The decode tells you what the command says. It does not tell you whether the com
 
 No single flag tells you the alert is real. `-nop -w hidden -enc` together on a workstation, spawned from an Office process, reads very differently from the same flags in a signed vendor scheduled task. The combination and the parent tell you how much weight to give it, and the decoded payload tells you what it was trying to do.
 
----
-
 ## When there is no command line to parse
 
 Sometimes the alert's command-line field is simply empty. The most common reason is not evasion; it is configuration. Windows Security Event 4688 records process creations, but its CommandLine field populates only when the "Include command line in process creation events" policy is enabled, and it is off by default. If it was never turned on, every historical event is blank and there is no retroactive fix. 4688 itself has a prerequisite too: the Audit Process Creation subcategory, also off by default, so on an unconfigured host there is no 4688 at all. When both are on, command lines can carry passwords and tokens: redact them before pasting into a chat or an AI assistant.
@@ -157,7 +150,7 @@ Sometimes the alert's command-line field is simply empty. The most common reason
   </div>
   <div class="gap-card">
     <h3>An empty field is a fact about telemetry</h3>
-    <p>Note "command line not captured (4688 policy disabled)" rather than "no command line." Absence of the field is a visibility gap, not evidence the process ran without arguments. Finding the same process in a source that did capture it is Uncover.</p>
+    <p>Note "command line not captured (4688 policy disabled)" rather than "no command line." Absence of the field is a visibility gap, not evidence the process ran without arguments.</p>
   </div>
 </div>
 
@@ -165,28 +158,32 @@ Sometimes the alert's command-line field is simply empty. The most common reason
 
 Trimmed and fictional; the field names are real.
 
-```xml
-<EventData>
-  <Data Name="SubjectUserName">jdoe</Data>
-  <Data Name="SubjectLogonId">0x3e7a21</Data>
-  <Data Name="NewProcessId">0x1fc0</Data>
-  <Data Name="NewProcessName">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
-  <Data Name="TokenElevationType">%%1938</Data>
-  <Data Name="ProcessId">0x1d4c</Data>
-  <Data Name="CommandLine"></Data>
-  <Data Name="ParentProcessName">C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE</Data>
-  <Data Name="MandatoryLabel">S-1-16-8192</Data>
-</EventData>
-```
-
-- <code>CommandLine</code> is present and empty: the event schema has the field, the policy did not fill it. Note it as not captured. Looking the same process up in Sysmon Event ID 1 or the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> is Uncover.
-- The IDs are hexadecimal. <code>NewProcessId</code> 0x1fc0 is PID 8128, the new process. <code>ProcessId</code> 0x1d4c (PID 7500) is the creator, not the new process, which is the field juniors swap most often.
-- <code>TokenElevationType</code> <code>%%1938</code> is a limited (UAC-filtered) token; <code>%%1937</code> is elevated, and <code>%%1936</code> is a full token with UAC off or the built-in administrator. <code>MandatoryLabel</code> S-1-16-8192 is Medium integrity.
-- <code>SubjectLogonId</code> ties the creation to the logon session in the matching 4624.
+<CodeAnnotate
+  title="A 4688 event with the command line missing"
+  code={[
+    `<EventData>`,
+    `  <Data Name="SubjectUserName">jdoe</Data>`,
+    `  <Data Name="SubjectLogonId">0x3e7a21</Data>`,
+    `  <Data Name="NewProcessId">0x1fc0</Data>`,
+    `  <Data Name="NewProcessName">C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe</Data>`,
+    `  <Data Name="TokenElevationType">%%1938</Data>`,
+    `  <Data Name="ProcessId">0x1d4c</Data>`,
+    `  <Data Name="CommandLine"></Data>`,
+    `  <Data Name="ParentProcessName">C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE</Data>`,
+    `  <Data Name="MandatoryLabel">S-1-16-8192</Data>`,
+    `</EventData>`,
+  ].join("\n")}
+  notes={[
+    { find: "Name=\"SubjectLogonId\"", label: "Logon session", note: "Ties the process creation to the logon session in the matching 4624 event." },
+    { find: "Name=\"NewProcessId\"", label: "New process ID", note: "Process IDs are hexadecimal. 0x1fc0 is PID 8128, the process that was just created." },
+    { find: "Name=\"TokenElevationType\"", label: "Token elevation", note: "%%1938 is a limited (UAC-filtered) token. %%1937 is an elevated one, and %%1936 is a full token with UAC off or the built-in administrator." },
+    { find: "Name=\"ProcessId\"", label: "Creator process ID", note: "0x1d4c (PID 7500) is the creator, not the new process, which is the field juniors swap most often." },
+    { find: "Name=\"CommandLine\"", label: "Empty command line", note: "The field is present and empty: the event schema has it, but the policy did not fill it. Note it as not captured, not as a process with no arguments." },
+    { find: "Name=\"MandatoryLabel\"", label: "Integrity level", note: "S-1-16-8192 is Medium integrity, the normal level for a standard user's process." },
+  ]}
+/>
 
 </Reveal>
-
----
 
 ## Execution context
 
@@ -203,19 +200,11 @@ The same command can be benign or malicious depending on where it came from. Two
   </div>
 </div>
 
-<Callout variant="info" title="Not at Alert: who ran it">
-The account the command ran as, whether it is a service or a person, and whether this person would run this command are <a href="/docs/subject/">Subject</a> questions. Read the user field as a data point here, and interpret it there.
-</Callout>
-
 <Reveal summary="Example: PowerShell under an Office chain">
 Outlook → Word → <DefineTerm term="PowerShell" /> signals a macro in an opened attachment: the macro runs inside Word (or Excel), which becomes PowerShell's parent, with Outlook one level above. That is less common now that Office blocks macros in internet-sourced files by default. PowerShell spawned directly by outlook.exe is rarer and high-signal: it points at Outlook-based persistence (a malicious rule, a custom form, a folder Home Page, or the Outlook VBA project; <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1137) or an exploit of Outlook itself.
 
 The same PowerShell command from Task Scheduler during a maintenance window is almost certainly legitimate. Same command, different parent, different reading.
-
-How the macro got permission to run, what the script downloaded, and who else received the email are Uncover questions.
 </Reveal>
-
----
 
 ## Beyond PowerShell and cmd
 
@@ -235,8 +224,6 @@ The same analysis transfers off Windows; only the vocabulary changes.
     </div>
   </div>
 </div>
-
----
 
 ## Pattern recognition
 
@@ -268,11 +255,11 @@ Build mental patterns for atypical use of common binaries. These are the shapes 
 An alert shows <code>powershell.exe /w 1 /enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA...</code> with <code>explorer.exe</code> as its parent. Read it before you open the answer: what do the flags mean, what does the start of the decoded blob tell you, and what does the parent tell you?
 
 <Reveal summary="One way to answer">
-<code>/w 1</code> is <code>-WindowStyle Hidden</code> (1 is the numeric value for Hidden) and <code>/enc</code> is <code>-EncodedCommand</code>, both with the <code>/</code> prefix a search for "-enc" would miss. If the alert does not carry the decoded script, decode the blob by hand (Base64, then UTF-16LE); the opening <code>IEX (New-Object</code> says a download cradle follows. Treat any URL inside as live infrastructure and do not browse it. An explorer.exe parent means a person launched it from the desktop or the Run dialog, which is the paste-and-run (ClickFix) shape. It can also be an administrator's own script. Which one it was, and whether it ran, are Uncover questions.
+<code>/w 1</code> is <code>-WindowStyle Hidden</code> (1 is the numeric value for Hidden) and <code>/enc</code> is <code>-EncodedCommand</code>, both with the <code>/</code> prefix a search for "-enc" would miss. If the alert does not carry the decoded script, decode the blob by hand (Base64, then UTF-16LE); the opening <code>IEX (New-Object</code> says a download cradle follows. Treat any URL inside as live infrastructure and do not browse it. An explorer.exe parent means a person launched it from the desktop or the Run dialog, which is the paste-and-run (ClickFix) shape. It can also be an administrator's own script. The alert cannot tell you which one it was, and whether the command ran is answered in <a href="/docs/uncover/">Uncover</a>.
 </Reveal>
 
 <KeyTakeaway>
-<DefineTerm term="Command Line Analysis" display="Command line analysis" /> at Alert is understanding what the command says. The decode turns an encoded blob into readable intent, the flag table keeps abbreviations from hiding it, and the 4688 gap reminds you to know what your <DefineTerm term="Telemetry" display="telemetry" /> actually captured. Who ran it is Subject. Whether it ran is Uncover.
+<DefineTerm term="Command Line Analysis" display="Command line analysis" /> at Alert is understanding what the command says. The decode turns an encoded blob into readable intent, the flag table keeps abbreviations from hiding it, and the 4688 gap reminds you to know what your <DefineTerm term="Telemetry" display="telemetry" /> actually captured.
 </KeyTakeaway>
 
 <ContinueCard

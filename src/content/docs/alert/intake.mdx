@@ -1,7 +1,7 @@
 ---
 title: "Intake beyond detections"
 description: "Alerts that no rule raised: user-reported phishing, external notifications, bug-bounty reports, hunt findings, provider escalations and internal referrals. What replaces detection logic, what to verify independently, and which clocks can start at receipt."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -16,7 +16,7 @@ import "@/styles/pages/alert.css";
 <SubPageHero
   phase="alert"
   pillarIndex="Other intake"
-  lede="Not every alert starts with a rule firing. A user reports a message, a vendor calls, a hunter finds something, a provider opens a ticket. The Alert phase still applies. Only the first question changes."
+  lede="Not every alert starts with a rule firing. A user reports a message, a vendor calls, a hunter finds something, a provider opens a ticket. The Alert phase still applies, and only the first question changes."
 />
 
 <PillNav chapter="alert" />
@@ -131,18 +131,18 @@ For a detection, Alert asks *what fired, and why?* For everything on this page i
 **What was reported, by whom, and what can we verify independently?**
 </Callout>
 
-Alert's work for a report is the same as for a detection, with one substitution each:
+Alert's work for a report is the same as for a detection, with one substitution at each step:
 
 1. **Understand the source.** Read the report in place of the rule: who sent it, how they know, and what exactly is claimed. Get the original artifact, not a summary of it.
-2. **Bring it up to the detail of an alert.** A report starts with less detail than an alert that fired. Ask the reporter follow-up questions until it reaches the same level: what they saw, when, what they did (clicked, typed a password, approved a prompt), and what they forwarded or deleted. For an outside notifier, verify who they are out of band (see [external notifications](#external-notifications)). A provider's ticket comes with its own evidence.
+2. **Bring it up to the detail of an alert.** A report starts with less detail than an alert that fired, so ask the reporter follow-up questions until it reaches the same level: what they saw, when, what they did (clicked, typed a password, approved a prompt), and what they forwarded or deleted. For an outside notifier, verify who they are out of band (see [external notifications](#external-notifications)). A provider's ticket comes with its own evidence.
 3. **Understand every data point.** Read the entities and times the same way as in any alert, plus the receipt: when the report or notice arrived, through which channel, and who received it.
-4. **Use what the business already knows.** Company sources (the app and asset registry, company documents) say whether the thing reported is normal here, such as a sanctioned newsletter or a known vendor.
+4. **Use what the business already knows.** Company sources such as the app and asset registry and company documents say whether the thing reported is normal here, for example a sanctioned newsletter or a known vendor.
 
 ### What can close at Alert
 
-When no rule fired, the report is the detection, and the same limits apply as for any alert. A report of legitimate mail as phishing, where the mail is plainly expected for this business, closes at Alert as a <DefineTerm term="False Positive" display="false positive" />. The feedback goes to the reporter and the awareness program, not to a <DefineTerm term="Tuning Request" display="tuning request" />, because no rule fired. A notice built on facts that are plainly wrong, such as an address your organization no longer held at the time, closes the same way.
+When no rule fired, the report plays the part of the detection. A report of legitimate mail as phishing, where the mail is plainly expected for this business, closes at Alert as a <DefineTerm term="False Positive" display="false positive" />. The feedback goes to the reporter and the awareness program rather than to a <DefineTerm term="Tuning Request" display="tuning request" />, because no rule fired. A notice built on facts that are plainly wrong, such as an address your organization no longer held at the time, closes the same way.
 
-A report that holds up, or one you cannot judge from the report alone, moves on to Subject. Alert cannot call a report a <DefineTerm term="True Positive" display="true positive" /> or the activity malicious; that takes the evidence Uncover gathers. Checking whether a report is a sanctioned simulation or test is deconfliction, which comes after Uncover.
+A report that holds up, or one you cannot judge from the report alone, moves on to Subject. A report cannot show by itself that activity was malicious, so a close at Alert is always a false positive.
 
 <Callout variant="warn" title="The receipt timestamp is evidence">
 Some clocks can start when a notice arrives, not when the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> confirms anything. The EDPB's examples treat a third party presenting evidence of a disclosure, or a criminal demanding a ransom once the controller has checked its systems, as the point of awareness under <DefineTerm term="General Data Protection Regulation (GDPR)" display="GDPR" /> Art. 33, and allow a short investigation after a report only if it starts at once and aims at reasonable certainty ([Guidelines 9/2022](https://www.edpb.europa.eu/our-work-tools/our-documents/guidelines/guidelines-92022-personal-data-breach-notification-under_en), paras. 33 and 34). California's 30-day notice runs from "discovery or notification of the breach" ([Cal. Civ. Code §1798.82(a)](https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CIV&sectionNum=1798.82), as amended by SB 446, in force since January 1, 2026). Record in UTC when the notice reached the organization (a general inbox or a sales rep can hold it for days), when it reached the SOC, and when the owner was engaged. The [regulatory boundaries](/docs/scope/regulatory/) page says whose clock each is; the analyst's job is the timestamp.
@@ -150,62 +150,48 @@ Some clocks can start when a notice arrives, not when the <DefineTerm term="Secu
 
 ### User-reported phishing
 
-At the Alert phase:
+Work a reported message in this order:
 
-- **Get the original.** Work from the reported message with its full headers, as the report button or an attachment delivers it. A forwarded copy has lost the headers you need.
-- **Read the message's own data points.** The sender and its domain, the authentication results in the headers, the link domains and any attachment. A passing <DefineTerm term="Sender Policy Framework (SPF)" display="SPF" /> check proves only which server sent the mail for that domain, not that the message is genuine.
-- **Attach duplicates.** Reports that share a sender, subject, link domain or attachment hash are one alert. Each later report is attached to the first, so forty reports of one lure are worked once.
-- **Check it against what the business expects.** Reported newsletters and sanctioned marketing are expected mail, and may close as a <DefineTerm term="False Positive" display="false positive" />. The test must use facts an attacker cannot cheaply copy: the exact sending domain on file, <DefineTerm term="Domain-based Message Authentication, Reporting, and Conformance (DMARC)" display="DMARC" /> passing in alignment with that domain, every link inside that domain's set, no attachment and no credential form. A familiar brand name or a passing SPF check is not enough, because attackers send from their own authenticated lookalike domains and from hijacked marketing-platform accounts.
-- **Close the loop with the reporter.** Tell every reporter the outcome, including "this one was legitimate, thank you." Users who clicked and then reported need to hear that reporting fast was the right call: the UK NCSC warns that people who fear blame "will not report mistakes promptly, if at all" ([NCSC phishing guidance](https://www.ncsc.gov.uk/guidance/phishing), reviewed February 2024). Defender for Office 365 can send the reporter a result notice when an admin marks the submission or when its automated investigation finishes ([Microsoft Learn, updated September 2026](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)). An automated "no threats found" sent to a reporter is a machine close, governed like one: see [governed automation](/docs/ai-triage/#governed-automation).
+1. **Get the original.** Use the reported message with its full headers, as the report button or an attachment delivers it. A forwarded copy has lost the headers you need.
+2. **Read the message's own data points.** These are the sender and its domain, the authentication results in the headers, the link domains, and any attachment. A passing <DefineTerm term="Sender Policy Framework (SPF)" display="SPF" /> check proves only which server sent the mail for that domain, not that the message is genuine.
+3. **Attach duplicates.** Reports that share a sender, subject, link domain or attachment hash are one alert, and each later report is attached to the first, so forty reports of one lure are worked once.
+4. **Check it against what the business expects.** Reported newsletters and sanctioned marketing are expected mail and may close as a <DefineTerm term="False Positive" display="false positive" />. The test must rest on facts an attacker cannot cheaply copy: the exact sending domain on file, <DefineTerm term="Domain-based Message Authentication, Reporting, and Conformance (DMARC)" display="DMARC" /> passing in alignment with that domain, every link inside that domain's set, no attachment, and no credential form. A familiar brand name or a passing SPF check is not enough, because attackers send from their own authenticated lookalike domains and from hijacked marketing-platform accounts.
+5. **Close the loop with the reporter.** Tell every reporter the outcome, including "this one was legitimate, thank you." Users who clicked and then reported need to hear that reporting fast was the right call, because the UK NCSC warns that people who fear blame "will not report mistakes promptly, if at all" ([NCSC phishing guidance](https://www.ncsc.gov.uk/guidance/phishing), reviewed February 2024). Defender for Office 365 can send the reporter a result notice when an admin marks the submission or when its automated investigation finishes ([Microsoft Learn, updated September 2026](https://learn.microsoft.com/en-us/defender-office-365/submissions-user-reported-messages-custom-mailbox)). An automated "no threats found" sent to a reporter is a machine close and is governed like one: see [governed automation](/docs/ai-triage/#governed-automation).
 
-After Alert:
-
-- **Subject** covers the reporter and who else received the message.
-- **Uncover** searches the whole tenant, because the reporters are a minority of the recipients. The <DefineTerm term="Message trace (concept)" display="message trace" /> gives every recipient, and the click, proxy, <DefineTerm term="Domain Name System (DNS)" display="DNS" /> and sign-in logs say who acted. Any user who reached the credential step of a phishing kit is <DefineTerm term="Credential-Exposed" display="credential-exposed" /> until the password is reset, sessions are revoked and <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> methods are reviewed; the [identity sweep](/docs/reference/identity-sweep/) lists each step.
-- **Response** comes after Uncover and Risk. Purging the lure from every mailbox is containment, and it removes evidence too, so the message is copied with its headers and the recipient list first. Prefer the reversible action: in Microsoft Defender for Office 365 Plan 2, a soft delete moves the message to the recoverable-items folder, a hard delete purges it, and a proposed remediation waits for a second person to approve it in the Action center ([Microsoft Learn, updated August 2026](https://learn.microsoft.com/en-us/defender-office-365/threat-explorer-threat-hunting)). Mailboxes under a <DefineTerm term="Legal Hold" display="legal hold" /> go to counsel.
+<p class="intro-after-list">Once the message is understood, the reporter and everyone else who received it become the next question, and the reporters are only a minority of the recipients. The <DefineTerm term="Message trace (concept)" display="message trace" /> lists every recipient, and the click, proxy, <DefineTerm term="Domain Name System (DNS)" display="DNS" /> and sign-in logs say who acted. Any user who reached the credential step of a phishing kit is <DefineTerm term="Credential-Exposed" display="credential-exposed" /> until the password is reset, sessions are revoked and <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> methods are reviewed; the [identity sweep](/docs/reference/identity-sweep/) lists each step. Purging the lure from every mailbox is containment, and it removes evidence too, so copy the message with its headers and the recipient list first, and prefer the reversible action. In Microsoft Defender for Office 365 Plan 2, a soft delete moves the message to the recoverable-items folder, a hard delete purges it, and a proposed remediation waits for a second person to approve it in the Action center ([Microsoft Learn, updated August 2026](https://learn.microsoft.com/en-us/defender-office-365/threat-explorer-threat-hunting)). Mailboxes under a <DefineTerm term="Legal Hold" display="legal hold" /> go to counsel.</p>
 
 ### External notifications
 
-At the Alert phase:
+Handle an outside notice in this order:
 
-- **Verify the notifier out of band.** <DefineTerm term="Call-Back Verification" display="Call back" /> on a number you found yourself (the agency's published line, the contact in the supplier's contract), never the one in the message. Sender authentication proves which server sent the mail, not that the claim is genuine: in November 2021, fake "urgent" threat warnings went out from a genuine FBI mail server after a misconfigured portal was abused ([FBI statement](https://www.fbi.gov/news/press-releases/fbi-statement-on-incident-involving-fake-emails), November 2021).
-- **Preserve the notice as evidence.** Keep the original message with headers, attachments with their hashes, and call notes with the time, the caller's name and the callback number, under the [chain-of-custody procedure](/docs/documentation/standards/#chain-of-custody). Honor any <DefineTerm term="Traffic Light Protocol (TLP)" display="TLP" /> marking on it.
-- **Record the receipt now.** See the [regulatory clock card](/docs/scope/clocks/) for which clocks run in hours. Record the receipt timestamps and engage privacy or counsel before verification finishes, not after it. A processor's notice of its own breach generally starts the controller's clock.
-- **Route to counsel when the notifier is law enforcement or an extortionist.** Engagement with law enforcement runs through counsel (see [protocols](/docs/escalation/protocols/#external-parties)), and so does any reply to an extortion demand. If a notifier asks you to hold off on visible containment, that is a decision for counsel and the IR lead, not the analyst.
+1. **Verify the notifier out of band.** <DefineTerm term="Call-Back Verification" display="Call back" /> on a number you found yourself, such as the agency's published line or the contact in the supplier's contract, never the one in the message. Sender authentication proves which server sent the mail, not that the claim is genuine: in November 2021, fake "urgent" threat warnings went out from a genuine FBI mail server after a misconfigured portal was abused ([FBI statement](https://www.fbi.gov/news/press-releases/fbi-statement-on-incident-involving-fake-emails), November 2021).
+2. **Preserve the notice as evidence.** Keep the original message with headers, attachments with their hashes, and call notes with the time, the caller's name and the callback number, under the [chain-of-custody procedure](/docs/documentation/standards/#chain-of-custody). Honor any <DefineTerm term="Traffic Light Protocol (TLP)" display="TLP" /> marking on it.
+3. **Record the receipt now.** See the [regulatory clock card](/docs/scope/clocks/) for which clocks run in hours. Record the receipt timestamps and engage privacy or counsel before verification finishes, not after it, because a processor's notice of its own breach generally starts the controller's clock.
+4. **Route to counsel when the notifier is law enforcement or an extortionist.** Engagement with law enforcement runs through counsel (see [protocols](/docs/escalation/protocols/#external-parties)), and so does any reply to an extortion demand. If a notifier asks you to hold off on visible containment, that is a decision for counsel and the IR lead, not the analyst.
 
-After Alert:
-
-- **Subject** is your accounts and data at that supplier or customer (see [external parties](/docs/escalation/protocols/#external-parties)).
-- **Uncover** finds the claim in your own <DefineTerm term="Telemetry" display="telemetry" />. The notice is a hypothesis about your environment. A government tip that <DefineTerm term="Ransomware" display="ransomware" /> actors are inside your network (the kind CISA's [pre-ransomware notifications](https://www.cisa.gov/news-events/news/getting-ahead-ransomware-epidemic-cisas-pre-ransomware-notifications-help-organizations-stop-attacks) deliver, announced March 2023) is a high-priority hypothesis, not a confirmation. A customer who received an invoice "from you" with new bank details is a question your outbound mail logs answer: did that message leave your tenant, or a lookalike domain's?
+<p class="intro-after-list">The notice is a hypothesis about your environment, and your own <DefineTerm term="Telemetry" display="telemetry" /> is where it gets tested. A government tip that <DefineTerm term="Ransomware" display="ransomware" /> actors are inside your network (the kind CISA's [pre-ransomware notifications](https://www.cisa.gov/news-events/news/getting-ahead-ransomware-epidemic-cisas-pre-ransomware-notifications-help-organizations-stop-attacks) deliver, announced March 2023) is a high-priority hypothesis, not a confirmation. A customer who received an invoice "from you" with new bank details is a question your outbound mail logs answer: did that message leave your tenant, or a lookalike domain's? For a notice from a supplier or customer, the next question is which of your accounts and data sit with that party (see [external parties](/docs/escalation/protocols/#external-parties)).</p>
 
 ### Bug-bounty and disclosure reports
 
-Researchers reach you through the bounty platform, a disclosure address, or the contact your `security.txt` file publishes ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116), 2022). Product security decides whether the bug is real. Triage asks the question product security cannot: did anyone else use it before the researcher did? Answering that means searching the vulnerable path across the full retention window for the same request pattern, which is Uncover work. The researcher's own test traffic, named in the report, is then told apart from anyone else's.
+Researchers reach you through the bounty platform, a disclosure address, or the contact your `security.txt` file publishes ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116), 2022). Product security decides whether the bug is real, so the question left for triage is whether anyone else used it before the researcher did. Answering that means searching the vulnerable path across the full retention window for the same request pattern, which also separates the researcher's own test traffic, named in the report, from anyone else's.
 
 ### Hunt findings
 
-A hunt finding arrives with its hypothesis already written. Record it as the first line of the [hypothesis ledger](/docs/uncover/correlation/#pivot-discipline-the-hypothesis-ledger) at intake, together with the query, the data source, the time range and the result count, and open a second line for the most plausible benign explanation. The person who wrote the hunt is invested in it: have the benign line tested by someone else's query where you can. No existing business knowledge covers activity that no detection covers, so a hunt finding does not close at Alert. If it is confirmed, the hunt query is the first draft of the missing rule (see [hunting with TTPs](/docs/uncover/threat-intelligence/#ttp-hunting)).
+A hunt finding arrives with its hypothesis already written. Record it as the first line of the [hypothesis ledger](/docs/uncover/correlation/#pivot-discipline-the-hypothesis-ledger) at intake, together with the query, the data source, the time range and the result count, and open a second line for the most plausible benign explanation. The person who wrote the hunt is invested in it, so have the benign line tested by someone else's query where you can. No existing business knowledge covers activity that no detection covers, which means a hunt finding moves on rather than closing here. If it is confirmed, the hunt query is the first draft of the missing rule (see [hunting with TTPs](/docs/uncover/threat-intelligence/#ttp-hunting)).
 
 ### Provider escalations
 
-An <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> or <DefineTerm term="Managed Security Service Provider (MSSP)" display="MSSP" /> ticket is an alert with someone else's triage attached. Treat the provider's verdict as a claim to check, not a finding, the way [Alert validation](/docs/alert/validation/#alert-provenance) treats a black-box detection. An escalation arriving from a provider is an intake channel only: your own escalation decision comes after Uncover and Risk.
+An <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> or <DefineTerm term="Managed Security Service Provider (MSSP)" display="MSSP" /> ticket is an alert with someone else's triage attached. Treat the provider's verdict as a claim to check, the way [Alert validation](/docs/alert/validation/#alert-provenance) treats a black-box detection.
 
-At the Alert phase:
+1. **Read what the provider sent.** Note its detection name and version, the raw event IDs, hosts, accounts and times it cites, and every action it has already taken. A provider that isolated a host or disabled an account has changed the evidence state, so record that too.
+2. **Map its labels.** Translate the provider's disposition labels with the [disposition mapping](/docs/operating-variants/#map-provider-dispositions-to-the-assured-values).
+3. **Start your clock at receipt.** The acknowledgment and decision clocks of the <DefineTerm term="Priority Band (P1-P4)" display="priority band" /> run from when the ticket arrived, not from when someone opened it.
 
-- **Read what the provider sent.** Its detection name and version, the raw event IDs, hosts, accounts and times it cites, and every action it has already taken. A provider that isolated a host or disabled an account has changed the evidence state, so note it.
-- **Map its labels.** Translate the provider's disposition labels with the [disposition mapping](/docs/operating-variants/#map-provider-dispositions-to-the-assured-values).
-- **Start your clock at receipt.** The acknowledgment and decision clocks of the <DefineTerm term="Priority Band (P1-P4)" display="priority band" /> run from when the ticket arrived, not from when someone opened it.
-
-After Alert:
-
-- **Subject and Scope** supply the context the provider cannot have: crown-jewel status, privilege, change tickets, regulated data.
-- **Uncover** checks each fact the verdict rests on against your own <DefineTerm term="Telemetry" display="telemetry" />, because the provider sees only the sources the contract feeds it.
-
-To measure the provider as a receiver would, see [Measuring triage](/docs/measuring-triage/#quality-were-the-decisions-right), which defines <DefineTerm term="Escalation Acceptance" display="escalation acceptance" /> and rework. <DefineTerm term="Tuning Request" display="Tuning requests" /> for the provider's detections have exactly one owner, never both parties.
+<p class="intro-after-list">The provider sees only the sources its contract feeds it, so each fact its verdict rests on still has to be checked against your own <DefineTerm term="Telemetry" display="telemetry" />, and the context it cannot have (crown-jewel status, privilege, change tickets, regulated data) comes from your side. To measure the provider as a receiver would, see [Measuring triage](/docs/measuring-triage/#quality-were-the-decisions-right), which defines <DefineTerm term="Escalation Acceptance" display="escalation acceptance" /> and rework. <DefineTerm term="Tuning Request" display="Tuning requests" /> for the provider's detections have exactly one owner, never both parties.</p>
 
 ### Internal referrals about a person
 
-A manager, HR or legal may ask the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> to "look at" an employee. Analysts record observable technical activity. HR-held context reaches triage only through the <DefineTerm term="Insider-Risk Route" display="insider-risk route" />, and never as analyst-collected notes. Take the scoped technical question the route sends (which accounts, which systems, which window), and see [insider analysis](/docs/subject/insider-analysis/#employee-privacy-is-a-hard-constraint) for the privacy constraints.
+A manager, HR or legal may ask the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> to "look at" an employee. Analysts record observable technical activity. HR-held context reaches triage only through the <DefineTerm term="Insider-Risk Route" display="insider-risk route" />, never as analyst-collected notes. Take the scoped technical question the route sends (which accounts, which systems, which window), and see [insider analysis](/docs/subject/insider-analysis/#employee-privacy-is-a-hard-constraint) for the privacy constraints.
 
 ---
 
@@ -219,15 +205,13 @@ From the original message and the company registry: the sender's domain is not t
 
 Nothing here is expected for this business, so the alert does not close at Alert. It moves on to Subject, with no claim yet about how many people clicked or whether anyone is exposed. The reporters are told that their reports were received.
 
-What Alert did not do: count the recipients, check clicks, decide on a purge, or call the message malicious. Subject, Scope and Uncover come next.
-
 </Reveal>
 
 ---
 
-## Where Alert ends for a report
+## What you know when Alert ends for a report
 
-There is no packet to fill in. When Alert is done for a report, you know:
+When Alert is done for a report, you can say:
 
 - What was reported, by whom, and what the original artifact says.
 - Whether the notifier is who they claim to be, where there is one.

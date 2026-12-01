@@ -51,11 +51,7 @@ export const acronyms: AcronymEntry[] = [
     "expansion": "Alerting and Detection Strategy",
     "href": "/docs/glossaries/clear/#A",
     "source": "clear",
-    "sourceTitle": "C.L.E.A.R. glossary",
-    "firstUse": {
-      "href": "/docs/alert/detection-mechanisms/#one-rule-three-ways",
-      "title": "How detections work"
-    }
+    "sourceTitle": "C.L.E.A.R. glossary"
   },
   {
     "acronym": "AI/ML",

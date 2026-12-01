@@ -1,7 +1,7 @@
 ---
 title: "Alert chapter quiz"
 description: "Check what you've learned. Twelve questions on detection mechanisms, reading an alert, what Alert closes, and moving on to Subject."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -24,12 +24,12 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     prompt="A rule fires on a nightly backup job. The alert shows a registered service account, the job's documented install path, and its usual schedule, and your company's app registry lists the job and what it does. What is the right way to end Alert?"
     options={[
       { value: "close", label: "Close it as a false positive, with a tuning request so the rule stops firing on this documented job." },
-      { value: "tp",    label: "Record it as a true positive, because the rule matched exactly the behavior it was written to describe.", why: "A true positive is not something the alert alone can show, and here the point is that the activity is expected for this business." },
+      { value: "tp",    label: "Record it as a true positive, because the rule matched exactly the behavior it was written to describe.", why: "Here the activity is expected for this business, which makes it a false positive. The alert alone does not show a true positive." },
       { value: "sub",   label: "Move on to Subject, because every alert needs a look at the user before it can be closed.", why: "Nothing requires that. When the alert and company records show the activity is expected, Alert can close it." },
-      { value: "esc",   label: "Escalate, because a job that reads every file in a share is exfiltration until proven otherwise.", why: "Alert never escalates, and nothing here is unexplained: the company's own records describe the job." },
+      { value: "esc",   label: "Escalate, because a job that reads every file in a share is exfiltration until proven otherwise.", why: "Nothing here is unexplained: the company's own records describe the job, so there is nothing to escalate." },
     ]}
     answer="close"
-    explanation="Alert closes an alert only when the alert, the detection, and company records show that the activity is expected for this business. That is a false positive, and the tuning request is what makes the close useful: the rule's owner can account for the documented job so it stops firing. Alert cannot call anything a true positive or malicious, because that takes evidence from Uncover, and it never escalates."
+    explanation="Alert closes an alert only when the alert, the detection, and company records show that the activity is expected for this business. That is a false positive, and the tuning request is what makes the close useful: the rule's owner can account for the documented job so it stops firing. Calling activity malicious takes evidence from Uncover, so a close at Alert is always a false positive: the activity is expected, and the company's records show it."
     hint="Which phase can show that activity was malicious? Which can only show that it is expected?"
     source={{ href: "/docs/alert/transition/#two-ways-alert-ends", label: "Transition to Subject: two ways Alert ends" }}
   />
@@ -148,9 +148,9 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     prompt="Which of these is a valid way to close an alert at the Alert phase?"
     options={[
       { value: "role",   label: "An alert on a developer's laptop, closed because developers are trusted to run unusual commands.", why: "A user's role is Subject, and trust in a role does not show that this activity is expected." },
-      { value: "decode", label: "An alert whose decoded command downloads a payload, closed as a true positive because the rule was right.", why: "Alert cannot call a true positive or malicious activity from the alert alone, and a decoded command does not show whether it ran." },
+      { value: "decode", label: "An alert whose decoded command downloads a payload, closed as a true positive because the rule was right.", why: "A decoded command shows what the command says, not whether it ran, so the alert alone does not support a true positive." },
       { value: "fp",     label: "An alert whose activity the alert and company records show is expected for this business, closed as a false positive with a tuning request." },
-      { value: "btp",    label: "An alert whose behavior matched the rule exactly, closed as a benign true positive because the rule worked.", why: "The benign true positive call needs more than the alert, and it is made in a later phase." },
+      { value: "btp",    label: "An alert whose behavior matched the rule exactly, closed as a benign true positive because the rule worked.", why: "The benign true positive call needs facts the alert does not carry." },
     ]}
     answer="fp"
     explanation="Alert closes an alert when its own data and company knowledge show that the activity is expected for this business, which is a false positive that earns a tuning request. A duplicate of an alert already being worked is attached to it instead of closed on its own. Everything else moves on: a role, a decoded command, or a rule that matched exactly are all reasons to keep going, not reasons to close, because only Uncover can show whether activity was malicious or benign."
@@ -173,13 +173,13 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   <QuizItem
     prompt="A draft Alert note for encoded PowerShell launched from Word reads: 'The rule looks for an Office process starting PowerShell with an encoded command and a connection to a new domain. Decoded: a download-and-run cradle. Recommendation: escalate to IR and isolate the host.' What is the main problem with it?"
     options={[
-      { value: "short",  label: "It is too short: an Alert note must also list leads, known gaps, depth, and confidence.", why: "Alert has no such fields. The alert already holds most of what a longer note would copy, and confidence is recorded only when an alert closes." },
+      { value: "short",  label: "It is too short: an Alert note must also list leads, known gaps, depth, and confidence.", why: "Alert has no such fields, and confidence is recorded only when an alert closes." },
       { value: "decode", label: "It records the decoded command, and decoding belongs to Uncover.", why: "Decoding with a tool is part of understanding the alert, and it is one of the two things worth writing down." },
-      { value: "logic",  label: "It restates what the rule looks for, which the alert already says.", why: "What the alert looks for and why it fired, in your own words, is the first thing worth writing down." },
-      { value: "esc",    label: "It recommends escalation and containment, which Alert never does." },
+      { value: "logic",  label: "It restates what the rule looks for instead of adding anything new.", why: "What the alert looks for and why it fired, in your own words, is the first thing worth writing down." },
+      { value: "esc",    label: "It recommends escalation and containment before anything has been investigated." },
     ]}
     answer="esc"
-    explanation="The first two sentences are exactly what an Alert note holds: what the rule looks for, and the decoded command. The recommendation does not belong. Alert never escalates and never contains: escalation is decided after Uncover and Risk, and containment belongs to incident response. Even a strong alert moves on to Subject."
+    explanation="The first two sentences are exactly what an Alert note holds: what the rule looks for, and the decoded command. The recommendation does not belong in an Alert note. Escalation is decided after Uncover and Risk, and containment belongs to incident response, so even a strong alert moves on to Subject."
     source={{ href: "/docs/alert/transition/#what-is-worth-writing-down", label: "Transition to Subject: what is worth writing down" }}
   />
 

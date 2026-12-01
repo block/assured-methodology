@@ -1,7 +1,7 @@
 ---
 title: "How detections work"
 description: "The five families of detection logic (signature, anomaly, rule, behavioral and ML classifier) organized by how each one fails: what it misses, what its false positive looks like, and the first question to ask when it fires. Plus black-box vendor alerts and trust calibration."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -11,8 +11,10 @@ import SubPageHero from "@/components/assured/SubPageHero.astro";
 import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import "@/styles/pages/alert.css";
 import "@/styles/pages/alert-b.css";
+import "@/styles/pages/alert-r2-b.css";
 
 <SubPageHero
   phase="alert"
@@ -29,101 +31,6 @@ When an alert arrives, ask which mechanisms produced it (plural on purpose): rea
 A high-confidence signature hit on a known <DefineTerm term="Command and Control (C2)" display="C2" /> binary is one alert. An anomaly alert flagging unusual <DefineTerm term="PowerShell" /> child processes is a different alert, even when the underlying activity is the same. The first deserves immediate attention. The second deserves a closer look at the baseline behind it before anyone trusts it.
 </Callout>
 
-## The five families at a glance
-
-Each family below opens to show what it models, what it evaluates, how much to trust it at first, what it misses, how to spot it in the alert, and the first question to ask.
-
-<div class="glance-list">
-
-<Reveal summary="Signature: known-bad artifacts" accent="alert">
-<dl class="glance-dl">
-  <dt>Models</dt>
-  <dd>Known-bad artifacts</dd>
-  <dt>Evaluates</dt>
-  <dd>One event or artifact</dd>
-  <dt>Starting trust</dt>
-  <dd>High on fresh, well-sourced indicators</dd>
-  <dt>Blind spot</dt>
-  <dd>Anything genuinely new; variants beyond what its similarity hashes and byte patterns cover</dd>
-  <dt>Tell-tale alert field</dt>
-  <dd>"Signature match", a hash or indicator name</dd>
-  <dt>First question</dt>
-  <dd>How fresh and well-sourced is the indicator?</dd>
-</dl>
-</Reveal>
-
-<Reveal summary="Anomaly: deviation from this environment's normal" accent="subject">
-<dl class="glance-dl">
-  <dt>Models</dt>
-  <dd>This environment's normal</dd>
-  <dt>Evaluates</dt>
-  <dd>One observation or one aggregate over a window</dd>
-  <dt>Starting trust</dt>
-  <dd>Low</dd>
-  <dt>Blind spot</dt>
-  <dd>Patient activity inside normal ranges</dd>
-  <dt>Tell-tale alert field</dt>
-  <dd>A baseline line (median, percentile)</dd>
-  <dt>First question</dt>
-  <dd>What explains the deviation?</dd>
-</dl>
-</Reveal>
-
-<Reveal summary="Rule: known-bad scenarios written by people" accent="scope">
-<dl class="glance-dl">
-  <dt>Models</dt>
-  <dd>Known-bad scenarios, authored by people</dd>
-  <dt>Evaluates</dt>
-  <dd>Several conditions, often within a short window</dd>
-  <dt>Starting trust</dt>
-  <dd>Depends on the rule's local record</dd>
-  <dt>Blind spot</dt>
-  <dd>Any variant the author did not anticipate</dd>
-  <dt>Tell-tale alert field</dt>
-  <dd>A rule name or ID</dd>
-  <dt>First question</dt>
-  <dd>What did each condition require?</dd>
-</dl>
-</Reveal>
-
-<Reveal summary="Behavioral: a progression of related events" accent="uncover">
-<dl class="glance-dl">
-  <dt>Models</dt>
-  <dd>A progression of related events</dd>
-  <dt>Evaluates</dt>
-  <dd>An ordered sequence across hours or days</dd>
-  <dt>Starting trust</dt>
-  <dd>Medium to high when the sequence is clear</dd>
-  <dt>Blind spot</dt>
-  <dd>Isolated single actions</dd>
-  <dt>Tell-tale alert field</dt>
-  <dd>A timeline of correlated events</dd>
-  <dt>First question</dt>
-  <dd>Is every step in the narrative what it claims to be?</dd>
-</dl>
-</Reveal>
-
-<Reveal summary="ML classifier: known-bad, learned from labeled examples" accent="risk">
-<dl class="glance-dl">
-  <dt>Models</dt>
-  <dd>Known-bad, learned from labeled examples</dd>
-  <dt>Evaluates</dt>
-  <dd>One event or artifact</dd>
-  <dt>Starting trust</dt>
-  <dd>The model's stated confidence, corroborated</dd>
-  <dt>Blind spot</dt>
-  <dd>Whatever its training data never saw</dd>
-  <dt>Tell-tale alert field</dt>
-  <dd>A vendor model verdict and score</dd>
-  <dt>First question</dt>
-  <dd>What evidence does the alert list for the verdict?</dd>
-</dl>
-</Reveal>
-
-</div>
-
-Every family here is <DefineTerm term="Detection Logic" display="detection logic" />. User reports, external notifications, hunt findings and <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> escalations reach the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> without a detection engine behind them; [Other intake](/docs/alert/intake/) covers how to read those.
-
 <Callout variant="info" title="Three questions behind the families">
 The families are overlapping labels, not exclusive boxes. Three questions place any detection:
 
@@ -134,82 +41,154 @@ The families are overlapping labels, not exclusive boxes. Three questions place 
 That is why Snort content matching sits under signature while a Sigma correlation rule sits under rule, even though both are "rules" in everyday speech. Real detections often answer these in more than one way: a hand-written rule whose conditions describe a behavior sequence (a LOLBin parent-child chain, say) is rule-based *and* behavioral. Name every answer that applies. The point of the label is to tell the next reader what kind of logic to inspect, not to win a classification argument.
 </Callout>
 
+Every family here is <DefineTerm term="Detection Logic" display="detection logic" />. User reports, external notifications, hunt findings and <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> escalations reach the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> without a detection engine behind them; [Other intake](/docs/alert/intake/) covers how to read those.
+
 ## The five families, by how they fail
 
-Each family is good at something specific and blind to something else. For triage the useful facts are the failure modes: what slips past the family (its <DefineTerm term="False Negative" display="false negatives" />), what its <DefineTerm term="False Positive" display="false positive" /> looks like when it fires on nothing, and the first check that tells the two apart. Open each family for the detail.
+Each family is good at something specific and blind to something else, so for triage the useful facts are its failure modes: what slips past it (its <DefineTerm term="False Negative" display="false negatives" />), what its <DefineTerm term="False Positive" display="false positive" /> looks like when it fires on nothing, and the first question that tells the two apart. Open a family to see, in order, what it models and how much to trust it at first, what it evaluates, its blind spot, what its false positive looks like, and the question to ask.
 
 <Reveal id="signature" summary="Signature-based detection" accent="alert">
 
-<dl class="family family--signature">
-  <dt>What it models</dt>
-  <dd><DefineTerm term="Signature-Based Detection" display="Known-bad artifacts" />: file hashes, import and similarity hashes, YARA byte patterns, domains, IP addresses, certificates, and network patterns such as Snort or Suricata content matches. The match is deterministic: the input matches the library or it does not.</dd>
-  <dt>What it misses</dt>
-  <dd>Anything genuinely new. Exact hashes and indicator lists miss altered variants too: a recompiled payload has a new hash, a fresh domain walks past a domain list, and <DefineTerm term="Living Off the Land (LOTL)" display="living-off-the-land" /> activity uses binaries no library flags. Similarity hashes and YARA byte patterns catch close variants of known families, not new code. It sits at the bottom of the <DefineTerm term="Pyramid of Pain" /> (below), so it is precise and fragile at once.</dd>
-  <dt>What its false positive looks like</dt>
-  <dd>A correct match on the wrong meaning: a stale indicator on an address that has since been reassigned, shared infrastructure (a CDN, a cloud provider, a sinkhole), a dual-use tool's hash, or a generic heuristic AV name. A deterministic match is not a deterministic verdict.</dd>
-  <dt>First questions</dt>
-  <dd>The indicator's first-seen date and source feed (IP addresses and domains age fastest), and how often this signature has fired here before: a hash that has matched on hundreds of hosts for months is more likely a tool or a bad signature than a fresh intrusion. Hunting for a recompiled sibling in <DefineTerm term="Telemetry" display="telemetry" /> is Uncover work.</dd>
-</dl>
+<div class="family-card family-card--signature">
+  <div class="family-card__top">
+    <div class="family-card__model">
+      <p class="family-card__label">What it models</p>
+      <p><DefineTerm term="Signature-Based Detection" display="Known-bad artifacts" />: file hashes, import and similarity hashes, YARA byte patterns, domains, IP addresses, certificates, and network patterns such as Snort or Suricata content matches. The match is deterministic: the input matches the library or it does not.</p>
+    </div>
+    <div class="family-card__trust">
+      <p class="family-card__label">Starting trust</p>
+      <p class="family-card__level">Moderate to high</p>
+      <span class="tmeter tmeter--sm tm-3-4" role="img" aria-label="Starting trust: moderate to high"><span class="tmeter__band"></span></span>
+      <p>High on fresh, well-sourced indicators, and lower as they age.</p>
+    </div>
+  </div>
+  <dl class="family-card__rest">
+    <dt>What it evaluates</dt>
+    <dd>One event or artifact, checked against the library of known-bad items.</dd>
+    <dt>Blind spot</dt>
+    <dd>Anything genuinely new. Exact hashes and indicator lists miss altered variants too: a recompiled payload has a new hash, a fresh domain walks past a domain list, and <DefineTerm term="Living Off the Land (LOTL)" display="living-off-the-land" /> activity uses binaries no library flags. Similarity hashes and YARA byte patterns catch close variants of known families, not new code. It sits at the bottom of the <DefineTerm term="Pyramid of Pain" /> (see below), so it is precise and fragile at once.</dd>
+    <dt>What its false positive looks like</dt>
+    <dd>A correct match on the wrong meaning: a stale indicator on an address that has since been reassigned, shared infrastructure (a CDN, a cloud provider, a sinkhole), a dual-use tool's hash, or a generic heuristic AV name. A deterministic match is not a deterministic verdict.</dd>
+    <dt>The question to ask</dt>
+    <dd>How fresh and well sourced is the indicator? Look at its first-seen date and source feed (IP addresses and domains age fastest), and at how often this signature has fired here before: a hash that has matched on hundreds of hosts for months is more likely a tool or a bad signature than a fresh intrusion.</dd>
+  </dl>
+</div>
 
 </Reveal>
 
 <Reveal id="anomaly" summary="Anomaly-based detection" accent="subject">
 
-<dl class="family family--anomaly">
-  <dt>What it models</dt>
-  <dd><DefineTerm term="Anomaly-Based Detection" display="This environment's normal" />: one observation, or one metric aggregated over a window, compared with a baseline for the entity, its peer group, or the fleet.</dd>
-  <dt>What it misses</dt>
-  <dd>Patience. Activity kept inside normal ranges (low and slow) never deviates, and activity present while the model was learning becomes part of the baseline. A baseline is only as clean as its learning window; the <a href="/docs/subject/behavioral-framework/">Subject chapter's behavioral framework</a> covers cold starts, peer groups and poisoned baselines.</dd>
-  <dt>What its false positive looks like</dt>
-  <dd>A real deviation with a benign cause: travel, a new tool rollout, a migration or merger, a role change, or a timezone error that makes ordinary work look off-hours. Most anomaly alerts are true deviations; the question is what explains them.</dd>
-  <dt>First questions</dt>
-  <dd>The baseline's age and window (a brand-new entity has no history; treat that as unknown, not normal), and the alert's time converted to UTC and to the entity's business timezone. Whether the entity's own history explains the deviation is a Subject and Uncover question.</dd>
-</dl>
+<div class="family-card family-card--anomaly">
+  <div class="family-card__top">
+    <div class="family-card__model">
+      <p class="family-card__label">What it models</p>
+      <p><DefineTerm term="Anomaly-Based Detection" display="This environment's normal" />: a baseline of ordinary behavior for the entity, its peer group, or the whole fleet, with deviations from that baseline flagged.</p>
+    </div>
+    <div class="family-card__trust">
+      <p class="family-card__label">Starting trust</p>
+      <p class="family-card__level">Low</p>
+      <span class="tmeter tmeter--sm tm-2-2" role="img" aria-label="Starting trust: low"><span class="tmeter__band"></span></span>
+      <p>Most anomaly alerts are real deviations, so the low trust is about what the deviation means, not whether it happened.</p>
+    </div>
+  </div>
+  <dl class="family-card__rest">
+    <dt>What it evaluates</dt>
+    <dd>One observation, or one metric aggregated over a window, compared with the baseline.</dd>
+    <dt>Blind spot</dt>
+    <dd>Patience. Activity kept inside normal ranges (low and slow) never deviates, and activity present while the model was learning becomes part of the baseline. A baseline is only as clean as its learning window, so a baseline learned during an intrusion treats that intrusion as normal.</dd>
+    <dt>What its false positive looks like</dt>
+    <dd>A real deviation with a benign cause: travel, a new tool rollout, a migration or merger, a role change, or a timezone error that makes ordinary work look off-hours.</dd>
+    <dt>The question to ask</dt>
+    <dd>What explains the deviation? Start with the baseline's age and window (a brand-new entity has no history; treat that as unknown, not normal), and convert the alert's time to UTC and to the entity's business timezone.</dd>
+  </dl>
+</div>
 
 </Reveal>
 
 <Reveal id="rule" summary="Rule-based detection" accent="scope">
 
-<dl class="family family--rule">
-  <dt>What it models</dt>
-  <dd><DefineTerm term="Rule-Based Detection" display="Known-bad scenarios written by people" />: several conditions, often within a short window, expressed as Sigma, KQL, SPL, YARA-L or EQL. It is the team's institutional knowledge made executable.</dd>
-  <dt>What it misses</dt>
-  <dd>Every variant the author did not anticipate: an intermediate parent process, a renamed binary, a different log source, or a host where the <DefineTerm term="Telemetry" display="telemetry" /> the rule needs is missing or late. The rule's "blind spots and assumptions" record says what it is known to miss.</dd>
-  <dt>What its false positive looks like</dt>
-  <dd>Two kinds, and they need different fixes. A logic false positive matches benign activity the author did not exclude (a signed internal add-in calling <DefineTerm term="PowerShell" />). A stale benign hit fires correctly on activity the business has since made normal, so it is cleared by business context (a scoped, expiring exception) while the rule stays as written. Only the first is a logic fix; say which one it was in the <DefineTerm term="Tuning Request" display="tuning request" />.</dd>
-  <dt>First questions</dt>
-  <dd>Open the rule before the evidence: its conditions, its documented false positives, when it was last tested and changed, and whether a suppression or exception is active. Then read each condition against the fields in the alert and ask whether every one matched. A rule with no recorded test, or one edited last week, earns less trust than one proven against a known-bad sample last month.</dd>
-</dl>
+<div class="family-card family-card--rule">
+  <div class="family-card__top">
+    <div class="family-card__model">
+      <p class="family-card__label">What it models</p>
+      <p><DefineTerm term="Rule-Based Detection" display="Known-bad scenarios written by people" />, expressed as Sigma, KQL, SPL, YARA-L or EQL. A rule is the team's institutional knowledge made executable.</p>
+    </div>
+    <div class="family-card__trust">
+      <p class="family-card__label">Starting trust</p>
+      <p class="family-card__level">Low to high</p>
+      <span class="tmeter tmeter--sm tm-2-4" role="img" aria-label="Starting trust: low to high"><span class="tmeter__band"></span></span>
+      <p>It depends on the rule's local record: a rule proven against a known-bad sample last month earns more than one edited last week.</p>
+    </div>
+  </div>
+  <dl class="family-card__rest">
+    <dt>What it evaluates</dt>
+    <dd>Several conditions, often within a short window, all of which have to hold for the rule to fire.</dd>
+    <dt>Blind spot</dt>
+    <dd>Every variant the author did not anticipate: an intermediate parent process, a renamed binary, a different log source, or a host where the <DefineTerm term="Telemetry" display="telemetry" /> the rule needs is missing or late. The rule's "blind spots and assumptions" record says what it is known to miss.</dd>
+    <dt>What its false positive looks like</dt>
+    <dd>Two kinds, and they need different fixes. A logic false positive matches benign activity the author did not exclude (a signed internal add-in calling <DefineTerm term="PowerShell" />). A stale benign hit fires correctly on activity the business has since made normal, so it is cleared by business context (a scoped, expiring exception) while the rule stays as written. Only the first is a logic fix; say which one it was in the <DefineTerm term="Tuning Request" display="tuning request" />.</dd>
+    <dt>The question to ask</dt>
+    <dd>What did each condition require? Open the rule before the evidence: its conditions, its documented false positives, when it was last tested and changed, and whether a suppression or exception is active. Then read each condition against the fields in the alert and check that every one matched.</dd>
+  </dl>
+</div>
 
 </Reveal>
 
 <Reveal id="behavioral" summary="Behavioral analytics" accent="uncover">
 
-<dl class="family family--behavioral">
-  <dt>What it models</dt>
-  <dd>A progression of related events: an ordered sequence across users, hosts and hours or days, learned by a <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" /> model or hand-written as a correlation. Anomaly asks whether one observation is unusual; behavioral asks whether several observations together describe an adversary's progression.</dd>
-  <dt>What it misses</dt>
-  <dd>Isolated critical actions that do not fit a multi-event pattern, and every step outside the model's window or data sources. A model that is never revalidated drifts quietly.</dd>
-  <dt>What its false positive looks like</dt>
-  <dd>A manufactured story: one misattributed event (a shared host, a reused process ID, a <DefineTerm term="Service Account" display="service account" /> acting for many people) stitched into a sequence, or a legitimate admin workflow that happens to follow an attack's shape.</dd>
-  <dt>First questions</dt>
-  <dd>Read every step the alert lists, not just the narrative: each should show its own source and timestamp. Note which data sources and time window the model covers, because it only links what it sees. Rebuilding anything beyond what the alert shows is Uncover work.</dd>
-</dl>
+<div class="family-card family-card--behavioral">
+  <div class="family-card__top">
+    <div class="family-card__model">
+      <p class="family-card__label">What it models</p>
+      <p>A progression of related events, learned by a <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" /> model or hand-written as a correlation. Anomaly asks whether one observation is unusual; behavioral asks whether several observations together describe an adversary's progression.</p>
+    </div>
+    <div class="family-card__trust">
+      <p class="family-card__label">Starting trust</p>
+      <p class="family-card__level">Moderate to high</p>
+      <span class="tmeter tmeter--sm tm-3-4" role="img" aria-label="Starting trust: moderate to high"><span class="tmeter__band"></span></span>
+      <p>Highest when the sequence is clear and every step carries its own source and timestamp.</p>
+    </div>
+  </div>
+  <dl class="family-card__rest">
+    <dt>What it evaluates</dt>
+    <dd>An ordered sequence of related events across users, hosts, and hours or days.</dd>
+    <dt>Blind spot</dt>
+    <dd>Isolated critical actions that do not fit a multi-event pattern, and every step outside the model's window or data sources. A model that is never revalidated drifts quietly.</dd>
+    <dt>What its false positive looks like</dt>
+    <dd>A manufactured story: one misattributed event (a shared host, a reused process ID, a <DefineTerm term="Service Account" display="service account" /> acting for many people) stitched into a sequence, or a legitimate admin workflow that happens to follow an attack's shape.</dd>
+    <dt>The question to ask</dt>
+    <dd>Is every step in the narrative what it claims to be? Read every step the alert lists, not just the narrative: each should show its own source and timestamp. Note which data sources and time window the model covers, because it can only link what it sees.</dd>
+  </dl>
+</div>
 
 </Reveal>
 
 <Reveal id="ml-classifier" summary="ML classifier" accent="risk">
 
-<dl class="family family--ml">
-  <dt>What it models</dt>
-  <dd>Known-bad, learned from labeled examples: a supervised model scores one event or artifact, and the alert carries a verdict and a score ("malicious, 87%"). It works like a signature that was learned instead of written, so it is probabilistic.</dd>
-  <dt>What it misses</dt>
-  <dd>Whatever its training data never saw: new malware families, and samples altered just enough to land on the benign side of the model's threshold. A vendor can retrain the model overnight, so the same file can score differently next week.</dd>
-  <dt>What its false positive looks like</dt>
-  <dd>A confident score on a benign but unusual artifact: a rare internal tool, a packed installer, or a new build of legitimate software. The score is a probability, not a verdict.</dd>
-  <dt>First questions</dt>
-  <dd>What score and threshold produced the alert, which model or content version scored it, what evidence the alert lists for the verdict, and how this verdict title has performed here before. Looking behind the verdict at the raw <DefineTerm term="Telemetry" display="telemetry" /> is Uncover work.</dd>
-</dl>
+<div class="family-card family-card--ml">
+  <div class="family-card__top">
+    <div class="family-card__model">
+      <p class="family-card__label">What it models</p>
+      <p>Known-bad, learned from labeled examples. A supervised model scores the artifact and the alert carries a verdict and a score ("malicious, 87%"). It works like a signature that was learned instead of written, so it is probabilistic.</p>
+    </div>
+    <div class="family-card__trust">
+      <p class="family-card__label">Starting trust</p>
+      <p class="family-card__level">Moderate</p>
+      <span class="tmeter tmeter--sm tm-3-3" role="img" aria-label="Starting trust: moderate"><span class="tmeter__band"></span></span>
+      <p>The model's stated confidence, once the evidence the alert lists backs it up.</p>
+    </div>
+  </div>
+  <dl class="family-card__rest">
+    <dt>What it evaluates</dt>
+    <dd>One event or artifact, scored by the model.</dd>
+    <dt>Blind spot</dt>
+    <dd>Whatever its training data never saw: new malware families, and samples altered just enough to land on the benign side of the model's threshold. A vendor can retrain the model overnight, so the same file can score differently next week.</dd>
+    <dt>What its false positive looks like</dt>
+    <dd>A confident score on a benign but unusual artifact: a rare internal tool, a packed installer, or a new build of legitimate software. The score is a probability, not a verdict.</dd>
+    <dt>The question to ask</dt>
+    <dd>What evidence does the alert list for the verdict? Also note the score and threshold that produced the alert, which model or content version scored it, and how this verdict title has performed here before.</dd>
+  </dl>
+</div>
 
 </Reveal>
 
@@ -219,11 +198,11 @@ Deception alerts (a honeytoken used, a canary file opened, a decoy host touched)
 
 ## When you cannot read the rule
 
-Much of a modern queue is vendor-managed cloud, identity, and SaaS detections (AWS GuardDuty, Microsoft Entra ID Protection, Okta ThreatInsight, Microsoft Defender for Cloud Apps) and proprietary <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> content. These alerts show a title, a severity, and evidence entities, not the logic. "Read the rule" still applies; it just changes shape:
+Much of a modern queue is vendor-managed cloud, identity, and SaaS detections (AWS GuardDuty, Microsoft Entra ID Protection, Okta ThreatInsight, Microsoft Defender for Cloud Apps) and proprietary <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> content. These alerts show a title, a severity, and evidence entities (the users, hosts, addresses and files the detection flagged) but not the logic behind them, so the rule cannot be read directly. You can still get close to it in four steps:
 
 1. **Look up the detection by name.** Find the provider's documented detection name, its published description and its known <DefineTerm term="False Positive" display="false-positive" /> conditions.
 2. **Judge it by its local history.** The provider's risk level is the provider's guess, not a measurement of how often this alert is real here. How often this alert title has fired in your environment, and how those alerts were closed, tells you more than the label does.
-3. **Read the evidence entities as the rule.** The alert's own fields show what the detection saw. Pulling the events behind it (CloudTrail, Entra sign-in logs, the Okta System Log, the process tree) happens in Uncover.
+3. **Treat the evidence entities as your view of the rule.** When the logic is hidden, the entities and fields the alert reports show what the detection actually matched on, so they are the closest thing to the rule you can read. Compare them with the provider's description of the detection, and note any entity the description does not explain.
 4. **Note that the logic is not inspectable.** Repeated ambiguity from one detection title goes to the vendor, or to <DefineTerm term="Detection Engineering" display="detection engineering" /> for a wrapper rule you can read (see [detection feedback](/docs/detection-feedback/)).
 
 <div class="set-apart-example">
@@ -239,29 +218,123 @@ Sign-in: 2026-10-06 07:42 UTC, new ASN, new browser, MFA satisfied
 Detection logic: vendor-managed (not inspectable)
 ```
 
-What you can read in this alert:
+Here is how each of the four steps applies to this alert.
 
-- The title, the Medium risk level, the user and the time.
-- The two properties that triggered it (a new <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> and a new browser) and that <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> was satisfied.
+1. **Look up the detection.** "Unfamiliar sign-in properties" is a named Entra ID Protection risk detection. The provider's documentation describes it as comparing a sign-in's properties (such as address, <DefineTerm term="Autonomous System Number (ASN)" display="ASN" />, location, device and browser) with the user's earlier sign-ins, and the benign causes it lists are things like a new device, a new network or travel.
+2. **Judge it by local history.** Medium is the provider's estimate. What helps more is how many alerts with this title have fired here and how they were closed: if nearly all were new laptops on new networks, this alert starts with low trust, and if some were session replays, it earns more.
+3. **Treat the evidence entities as the rule.** The alert names a new ASN and a new browser, so those two properties are what the detection matched on. It also reports that <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> was satisfied. That did not trigger the detection, but it narrows the stories: a user on a new laptop passes MFA, and so does an attacker replaying a stolen session that already carries the MFA claim.
+4. **Note what cannot be read.** The alert does not say how "unfamiliar" was decided, how much sign-in history this user has, or why the level is Medium and not Low or High. Record that the logic is not inspectable, and if this title keeps leaving the same question open, send it to the vendor or to detection engineering.
 
-What you cannot read:
-
-- How "unfamiliar" was decided, or how much sign-in history this user has.
-- Why the level is Medium and not Low or High.
-
-That gap is the ambiguity. The family is probably anomaly (new properties compared with this user's history), but two different stories fit the same fields: a user on a new laptop and network, or a stolen session replayed with a satisfied MFA claim. With the logic hidden, the alert itself cannot tell them apart. Which story holds is answered after Alert, from the sign-in records and the user's context.
+<p class="intro-after-list">Put together, the family is probably anomaly (new properties compared with this user's history), and two stories fit the same fields: a user on a new laptop and network, or a stolen session replayed with a satisfied MFA claim. With the logic hidden, the alert cannot tell them apart, and that open question is the result to carry forward. The sign-in records are where it gets answered, in <a href="/docs/uncover/">Uncover</a>.</p>
 
 </div>
 
----
-
 ## Trust calibration
 
-Each family carries a different starting level of trust: a first impression, useful for the first thirty seconds and no longer. The mechanism label alone never determines confidence. That comes from the actual rule logic, the <DefineTerm term="Telemetry" display="telemetry" /> behind it, and the rule's measured performance in your environment. Before translating any label into trust, check the local calibration facts: the rule's version and last review, its precision here (what fraction of recent fires matched the behavior the rule describes) and its <DefineTerm term="Actionability" display="actionability" /> (what fraction needed action), what it is known to miss, how common the matched artifact is in this environment, and whether suppressions or exceptions are currently active on it.
+Each family, and each kind of alert, carries a different starting level of trust. That level is a first impression, useful for the first thirty seconds and no longer, because the label alone never decides confidence: the rule's actual logic, the <DefineTerm term="Telemetry" display="telemetry" /> behind it and its measured record in your environment do. The chart below puts the five families beside the three kinds of alert that cut across them.
 
-Where to find them: the rule's metadata or its detection documentation record, the detection catalog, the tuning history, and how this rule's alerts were closed over the last 30 to 90 days. For expected telemetry and known gaps by technique, <DefineTerm term="MITRE ATT&CK" display="ATT&CK" />'s Detection Strategies and Analytics (added in v18) are the public reference. The base rate matters more than the family: a rule that fired 200 times last month with 2 malicious <DefineTerm term="True Positive" display="true positives" /> has 1% local precision for malicious activity, so start skeptical, whatever the family. Rare events are mostly false alarms even from good models, because the benign population is so much larger.
+<figure class="trust-viz" aria-labelledby="trust-viz-caption">
+  <div class="trust-viz__panels">
+    <div class="trust-viz__panel" role="group" aria-labelledby="trust-viz-families">
+      <p class="trust-viz__title" id="trust-viz-families">The five detection families</p>
+      <p class="trust-viz__sub">Starting trust in each family's alerts.</p>
+      <ul class="trust-viz__rows">
+        <li class="trust-viz__row trust-row--signature">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Signature</span>
+            <span class="trust-viz__level">Moderate to high</span>
+          </div>
+          <span class="tmeter tm-3-4" role="img" aria-label="Signature: moderate to high"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">High on fresh, well-sourced indicators, lower as they age.</p>
+        </li>
+        <li class="trust-viz__row trust-row--anomaly">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Anomaly</span>
+            <span class="trust-viz__level">Low</span>
+          </div>
+          <span class="tmeter tm-2-2" role="img" aria-label="Anomaly: low"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">A real deviation, but the cause is often benign.</p>
+        </li>
+        <li class="trust-viz__row trust-row--rule">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Rule</span>
+            <span class="trust-viz__level">Low to high</span>
+          </div>
+          <span class="tmeter tm-2-4" role="img" aria-label="Rule: low to high"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">Set by the rule's version, testing and local record.</p>
+        </li>
+        <li class="trust-viz__row trust-row--behavioral">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Behavioral</span>
+            <span class="trust-viz__level">Moderate to high</span>
+          </div>
+          <span class="tmeter tm-3-4" role="img" aria-label="Behavioral: moderate to high"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">Highest when the sequence is clear and each step has its own source.</p>
+        </li>
+        <li class="trust-viz__row trust-row--ml">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">ML classifier</span>
+            <span class="trust-viz__level">Moderate</span>
+          </div>
+          <span class="tmeter tm-3-3" role="img" aria-label="ML classifier: moderate"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">The model's stated confidence, once the listed evidence backs it up.</p>
+        </li>
+      </ul>
+      <p class="trust-viz__scale" aria-hidden="true"><span>Very low</span><span>Moderate</span><span>Very high</span></p>
+    </div>
+    <div class="trust-viz__panel" role="group" aria-labelledby="trust-viz-kinds">
+      <p class="trust-viz__title" id="trust-viz-kinds">Three more kinds of alert</p>
+      <p class="trust-viz__sub">Starting trust by how the alert came to exist.</p>
+      <ul class="trust-viz__rows">
+        <li class="trust-viz__row trust-row--intel">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Threat-intel indicator match</span>
+            <span class="trust-viz__level">Low to high</span>
+          </div>
+          <span class="tmeter tm-2-4" role="img" aria-label="Threat-intel indicator match: low to high"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">A fresh, attributed indicator is strong. A months-old IP address is a lead.</p>
+        </li>
+        <li class="trust-viz__row trust-row--vendor">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Vendor-managed (black box)</span>
+            <span class="trust-viz__level">Low to moderate</span>
+          </div>
+          <span class="tmeter tm-2-3" role="img" aria-label="Vendor-managed: low to moderate"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">Rises with the evidence the alert lists and the title's local record, not with the provider's risk level.</p>
+        </li>
+        <li class="trust-viz__row trust-row--risk">
+          <div class="trust-viz__head">
+            <span class="trust-viz__name">Risk-based notable</span>
+            <span class="trust-viz__level">Moderate to high</span>
+          </div>
+          <span class="tmeter tm-3-4" role="img" aria-label="Risk-based notable: moderate to high"><span class="tmeter__band"></span></span>
+          <p class="trust-viz__note">Trust that something is off, only as strong as the observations behind the score.</p>
+        </li>
+      </ul>
+      <p class="trust-viz__scale" aria-hidden="true"><span>Very low</span><span>Moderate</span><span>Very high</span></p>
+    </div>
+  </div>
+  <figcaption id="trust-viz-caption" class="trust-viz__caption">Starting trust on a five-step scale from very low to very high. The filled part of each bar shows where that trust usually sits, and a wider band means the answer depends on what you check, so the level is also written beside every bar.</figcaption>
+</figure>
 
-Three more kinds of alert each need their own starting trust. They are not additional families: each cuts across the five above (an indicator match is signature-based, a vendor black box can be any family, and a risk-based notable bundles alerts from several). Alerts that have no <DefineTerm term="Detection Logic" display="detection logic" /> at all, such as user reports and external notices, are intake sources, not families; [Intake beyond detections](/docs/alert/intake/) covers them.
+### Local facts to check first
+
+Before translating any label into trust, check what is known about this rule in your own environment:
+
+- The rule's version and when it was last reviewed.
+- Its precision here: the fraction of recent fires that matched the behavior the rule describes.
+- Its <DefineTerm term="Actionability" display="actionability" />: the fraction of recent fires that needed action.
+- What it is known to miss.
+- How common the matched artifact is in this environment.
+- Whether suppressions or exceptions are currently active on it.
+
+<p class="intro-after-list">These facts live in the rule's metadata or detection documentation record, the detection catalog, the tuning history, and the way this rule's alerts were closed over the last 30 to 90 days. For expected telemetry and known gaps by technique, <DefineTerm term="MITRE ATT&CK" display="ATT&CK" />'s Detection Strategies and Analytics (added in v18) are the public reference.</p>
+
+The base rate matters more than the family. A rule that fired 200 times last month with 2 malicious <DefineTerm term="True Positive" display="true positives" /> has 1% local precision for malicious activity, so start skeptical whatever the family, because rare events are mostly false alarms even from good models: the benign population is so much larger.
+
+### Three more kinds of alert
+
+Three kinds of alert each need their own starting trust. They are not additional families, because each cuts across the five above: an indicator match is signature-based, a vendor black box can be any family, and a risk-based notable bundles alerts from several.
 
 <div class="trust-list">
   <div class="trust-item trust-item--intel">
@@ -270,7 +343,7 @@ Three more kinds of alert each need their own starting trust. They are not addit
   </div>
   <div class="trust-item trust-item--vendor">
     <div class="trust-item__label">Vendor-managed (black box)</div>
-    <div class="trust-item__body">Trust the evidence the alert lists, not the provider's risk level. See <a href="#when-you-cannot-read-the-rule">When you cannot read the rule</a>.</div>
+    <div class="trust-item__body">Start with low to moderate trust and let the evidence the alert lists, together with the title's local record, move it, rather than the provider's risk level. See <a href="#when-you-cannot-read-the-rule">When you cannot read the rule</a>.</div>
   </div>
   <div class="trust-item">
     <div class="trust-item__label">Risk-based (entity risk) notable</div>
@@ -296,67 +369,97 @@ One more lens cuts across the families: what the detection keys on. David Bianco
 
 Hash and indicator signatures sit at the bottom, which is why a hit there is precise and also fragile: a recompiled payload or a new domain walks past it. Rules and behavioral sequences that key on artifacts and techniques sit higher and outlast the indicator. For triage, the level tells you what a miss looks like: a bottom-of-pyramid match says this exact artifact is back, and says nothing about the variant the adversary built next.
 
-## Reading a rule the way detection engineers keep it
+## Reading a detection rule
 
-<h3 id="one-rule-three-ways">One rule, three ways</h3>
+Detection engineers keep a rule in more than one form: the rule itself, a query in a particular SIEM's language, and a documentation record that explains why the rule exists and where it fails. The sections below show all three for one rule, "an Office application starts <DefineTerm term="PowerShell" />, and that PowerShell then reaches the network", and point out what each part tells you when an alert from that rule lands in front of you.
 
-Here is one rule, "an Office application spawns <DefineTerm term="PowerShell" /> that then reaches the network", written the way detection engineers actually keep it: first as a <DefineTerm term="Sigma">A vendor-neutral, open standard for describing SIEM detection rules. Sigma rules can be translated into the query languages of multiple SIEMs, which makes them portable across detection platforms.</DefineTerm> rule. The Sigma rule below covers only the first part of that sentence, an Office application starting PowerShell. The second part, that PowerShell then connects out within 60 seconds, would be a separate Sigma correlation rule that is not shown here. The KQL query further down covers both parts in one query.
+### One rule, three ways
 
-```yaml
-title: Office application spawns PowerShell
-id: 0f2c7f43-6a1e-4f7e-9d0b-3c5a2b8e1d77
-status: stable
-description: Detects Word, Excel or PowerPoint launching PowerShell, a common initial-access chain.
-logsource:
-  category: process_creation
-  product: windows
-detection:
-  selection:
-    ParentImage|endswith: ['\winword.exe', '\excel.exe', '\powerpnt.exe']
-    Image|endswith: ['\powershell.exe', '\pwsh.exe']
-  condition: selection
-falsepositives:
-  - Signed internal add-ins that call PowerShell (document them as exceptions)
-level: high
-tags:
-  - attack.execution
-  - attack.t1059.001
-```
+The first form is a <DefineTerm term="Sigma" /> rule, an open, vendor-neutral way of writing detection logic that can be translated into the query language of most SIEMs. This Sigma rule covers only the first half of the sentence above, an Office application starting PowerShell. The second half, PowerShell connecting out within 60 seconds, would be a separate Sigma correlation rule that is not shown here, while the KQL query in the next section covers both halves in one.
 
-How to read it during triage:
+<CodeAnnotate
+  title="Sigma rule"
+  code={[
+    `title: Office application spawns PowerShell`,
+    `id: 0f2c7f43-6a1e-4f7e-9d0b-3c5a2b8e1d77`,
+    `status: stable`,
+    `description: Detects Word, Excel or PowerPoint launching PowerShell, a common initial-access chain.`,
+    `logsource:`,
+    `  category: process_creation`,
+    `  product: windows`,
+    `detection:`,
+    `  selection:`,
+    `    ParentImage|endswith: ['\\winword.exe', '\\excel.exe', '\\powerpnt.exe']`,
+    `    Image|endswith: ['\\powershell.exe', '\\pwsh.exe']`,
+    `  condition: selection`,
+    `falsepositives:`,
+    `  - Signed internal add-ins that call PowerShell (document them as exceptions)`,
+    `level: high`,
+    `tags:`,
+    `  - attack.execution`,
+    `  - attack.t1059.001`,
+  ].join("\n")}
+  notes={[
+    { find: "title: Office application spawns PowerShell", label: "Rule title", note: "The name that shows up on the alert. Different rules can describe the same behavior, so the title alone does not tell you which logic ran." },
+    { find: "id: 0f2c7f43-6a1e-4f7e-9d0b-3c5a2b8e1d77", label: "Rule ID", note: "A unique identifier for this rule. Use it to look up exactly which rule fired, to search its alert history, and to name it in a tuning request." },
+    { find: "status: stable", label: "Status", note: "How much field testing the rule has had: experimental, test or stable. A hit from a stable rule has a better track record behind it than one from an experimental rule." },
+    { find: "category: process_creation", label: "Log source", note: "The telemetry the rule reads: process-start events. If that telemetry is missing or late on the host in the alert, the rule could not have fired correctly." },
+    { find: "product: windows", label: "Product", note: "Limits the rule to Windows hosts. A process that starts on a Linux or macOS machine is never evaluated by this rule." },
+    { find: "ParentImage|endswith: ['\\winword.exe', '\\excel.exe', '\\powerpnt.exe']", label: "Parent process condition", note: "The process that started the child must have a path ending in winword.exe, excel.exe or powerpnt.exe. The endswith modifier means the path must end with that text, and listing three values means any one of them is enough." },
+    { find: "Image|endswith: ['\\powershell.exe', '\\pwsh.exe']", label: "Child process condition", note: "The new process must be powershell.exe or pwsh.exe, which are Windows PowerShell and PowerShell 7. Both this line and the parent line sit in the same block, so both had to match for the alert to fire." },
+    { find: "condition: selection", label: "Condition", note: "How the named blocks combine into the final decision. Here the single block called selection has to match, which means every field inside it had to match." },
+    { find: "Signed internal add-ins that call PowerShell (document them as exceptions)", label: "Known false positives", note: "The author's list of known benign triggers. Check it before treating a hit as suspicious, because a signed internal add-in that calls PowerShell would fire this rule legitimately." },
+    { find: "level: high", label: "Level", note: "The author's severity: a guess at how bad a hit is when it is real, not a verdict about this particular alert." },
+    { find: "attack.execution", label: "ATT&CK tactic", note: "The tactic the author thinks this activity serves, here Execution." },
+    { find: "attack.t1059.001", label: "ATT&CK technique", note: "T1059.001, PowerShell. It tells you which technique the author thought they were catching." },
+  ]}
+/>
 
-- `logsource`: which <DefineTerm term="Telemetry" display="telemetry" /> the rule needs. If that telemetry is missing or late on this host, the rule could not have fired correctly.
-- `detection` and `condition`: the actual logic. Every field named here had to match.
-- `falsepositives`: the author's list of known benign triggers. Check it before you go further.
-- `level`: the author's severity, a guess at how bad a hit is and not a verdict.
-- `status` (experimental, test, stable): how much field testing the rule has had.
-- `tags`: the rule's <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> mapping (here T1059.001, PowerShell), which tells you what the author thought they were catching.
+### The same rule as a KQL query
 
----
+The same detection can also be written in a SIEM's own query language. This version is <DefineTerm term="KQL" /> for Microsoft Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> advanced hunting, and unlike the Sigma rule it includes the network half: it joins each Office-spawned PowerShell start to an outbound connection from that same process within 60 seconds.
 
-**The same rule as a <DefineTerm term="KQL" /> query.** This version, for Microsoft Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> advanced hunting, includes the network leg that the Sigma rule above leaves out:
+<CodeAnnotate
+  title="KQL query"
+  code={[
+    `// Office spawns PowerShell, and that PowerShell connects out within 60 seconds`,
+    `let OfficeApps = dynamic(["winword.exe", "excel.exe", "powerpnt.exe"]);`,
+    `let PowerShell = dynamic(["powershell.exe", "pwsh.exe"]);`,
+    `DeviceProcessEvents`,
+    `| where Timestamp > ago(1d)`,
+    `| where InitiatingProcessFileName in~ (OfficeApps) and FileName in~ (PowerShell)`,
+    `| project DeviceId, DeviceName, AccountName, ProcessId,`,
+    `          ProcessStarted = Timestamp, ProcessCommandLine`,
+    `| join kind=inner (`,
+    `    DeviceNetworkEvents`,
+    `    | where Timestamp > ago(1d)`,
+    `    | where InitiatingProcessFileName in~ (PowerShell) and ActionType == "ConnectionSuccess"`,
+    `    | project DeviceId, InitiatingProcessId, ConnectedAt = Timestamp, RemoteUrl, RemoteIP`,
+    `  ) on $left.DeviceId == $right.DeviceId, $left.ProcessId == $right.InitiatingProcessId`,
+    `| where ConnectedAt between (ProcessStarted .. ProcessStarted + 60s)`,
+  ].join("\n")}
+  notes={[
+    { find: "let OfficeApps = dynamic([\"winword.exe\", \"excel.exe\", \"powerpnt.exe\"]);", label: "Parent list", note: "A named list of the Office process names, defined once and reused below. It plays the same role as the list of parent file names in the Sigma rule." },
+    { find: "let PowerShell = dynamic([\"powershell.exe\", \"pwsh.exe\"]);", label: "Child list", note: "A named list of the PowerShell process names. It is used twice, once for the process that started and once for the process that made the connection." },
+    { find: "DeviceProcessEvents", label: "Process log source", note: "The table of process-start events. It only has data for hosts where Defender for Endpoint reports, so a host without the sensor can never trigger this half of the query." },
+    { find: "Timestamp > ago(1d)", label: "Time window", note: "Looks only at the last day of events. A rule that runs on a schedule uses a window like this to avoid re-reading old data." },
+    { find: "InitiatingProcessFileName in~ (OfficeApps) and FileName in~ (PowerShell)", label: "Parent and child condition", note: "The parent (the initiating process) must be an Office application and the new process must be PowerShell. The in~ operator ignores letter case, which is the same condition the Sigma rule expresses with ParentImage and Image." },
+    { find: "ProcessStarted = Timestamp", label: "Process start time", note: "Renames the event time to ProcessStarted so it can be told apart from the connection time later. The 60-second window at the end of the query is measured from this moment." },
+    { find: "join kind=inner (", label: "Correlation", note: "Pairs each matching process start with a network event from the second table, and drops process starts that have no match. This join is the correlation the Sigma process rule leaves to a second rule." },
+    { find: "DeviceNetworkEvents", label: "Network log source", note: "The table of network connections, which only exists for hosts where Defender for Endpoint reports." },
+    { find: "ActionType == \"ConnectionSuccess\"", label: "Connection succeeded", note: "Counts only connections that completed, so a blocked or failed attempt does not fire the rule." },
+    { find: "$left.DeviceId == $right.DeviceId, $left.ProcessId == $right.InitiatingProcessId", label: "Join keys", note: "Ties the connection to the very process that started under the Office parent: same host, and the connection's initiating process ID equals the PowerShell process ID. Process IDs get reused over time, so production versions of this query also compare the process start time." },
+    { find: "ConnectedAt between (ProcessStarted .. ProcessStarted + 60s)", label: "60-second window", note: "Keeps only connections that happened within 60 seconds after PowerShell started, which is what turns two separate events into one suspicious chain." },
+  ]}
+/>
 
-```kql
-// Office spawns PowerShell, and that PowerShell connects out within 60 seconds
-let OfficeApps = dynamic(["winword.exe", "excel.exe", "powerpnt.exe"]);
-let PowerShell = dynamic(["powershell.exe", "pwsh.exe"]);
-DeviceProcessEvents
-| where Timestamp > ago(1d)
-| where InitiatingProcessFileName in~ (OfficeApps) and FileName in~ (PowerShell)
-| project DeviceId, DeviceName, AccountName, ProcessId,
-          ProcessStarted = Timestamp, ProcessCommandLine
-| join kind=inner (
-    DeviceNetworkEvents
-    | where Timestamp > ago(1d)
-    | where InitiatingProcessFileName in~ (PowerShell) and ActionType == "ConnectionSuccess"
-    | project DeviceId, InitiatingProcessId, ConnectedAt = Timestamp, RemoteUrl, RemoteIP
-  ) on $left.DeviceId == $right.DeviceId, $left.ProcessId == $right.InitiatingProcessId
-| where ConnectedAt between (ProcessStarted .. ProcessStarted + 60s)
-```
+Read this the way you read the Sigma rule: the two tables are the log source, the `where` lines are the conditions, and the `join` is the correlation that the Sigma process rule left to a second rule.
 
-Read it the same way. The two tables are the log source: they exist only for hosts where Defender for Endpoint reports. The `where` lines are the conditions, and the `join` is the correlation the Sigma process rule left to a second rule. Process IDs are reused, so production versions also match on the process start time.
+### The ADS record behind the rule
 
-Well-run teams document each detection with an Alerting and Detection Strategy (ADS) record. These fields are typically (or at least should be) documented in the alert itself, in its description or metadata, so the analyst reads them when the alert fires instead of looking them up. Here is this rule's, in summary:
+A rule on its own does not say why it exists, what it is known to miss, or how to prove it still works. For that, well-run teams document each detection with an Alerting and Detection Strategy (<DefineTerm term="Alerting and Detection Strategy (ADS)" display="ADS" />) record, a framework Palantir published for describing a single detection in nine fixed sections: goal, categorization, strategy abstract, technical context, blind spots and assumptions, false positives, validation, priority and response.
+
+Teams that follow it attach the record, or a link to it, to the alert's description or metadata, so an analyst can read it when the alert fires. Here is the record for the rule above, in summary:
 
 <div class="ads-table">
 

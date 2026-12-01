@@ -1,12 +1,13 @@
 ---
 title: "Cloud and identity logs"
 description: "Read the control plane: CloudTrail record anatomy, the IMDS credential-theft pattern, IdP sign-in logs, and identity attacks at protocol depth, cloud and Kerberos."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -29,68 +30,52 @@ The four endpoint surfaces share an assumption: there is a host, and the host re
 
 Every <DefineTerm term="Application Programming Interface (API)" display="API" /> call CloudTrail records becomes one JSON event. Management events (who changed the environment) are logged by default; data events (who read or wrote the data: S3 objects, Lambda invocations) are not, unless someone configured them. Before you record "no object reads", confirm data events were on for that bucket. GCP Data Access logs and Azure resource logs have the same default-off trap.
 
-Most fields are noise for triage; these are the ones that decide verdicts:
+Most fields in a record are noise for triage. The record below is trimmed to the ones that explain what an alert is about.
 
-```json
-{
-  "eventTime": "2026-07-08T03:12:44Z",
-  "eventSource": "s3.amazonaws.com",
-  "eventName": "ListBuckets",
-  "awsRegion": "us-east-1",
-  "readOnly": true,
-  "recipientAccountId": "111122223333",
-  "userIdentity": {
-    "type": "AssumedRole",
-    "arn": "arn:aws:sts::111122223333:assumed-role/ci-deploy/build-runner",
-    "accessKeyId": "ASIA...",
-    "sessionContext": {
-      "sessionIssuer": { "userName": "ci-deploy" },
-      "attributes": { "mfaAuthenticated": "false" }
-    }
-  },
-  "sourceIPAddress": "203.0.113.50",
-  "userAgent": "aws-cli/2.17.0 ...",
-  "requestParameters": { "Host": "s3.amazonaws.com" },
-  "errorCode": "AccessDenied"
-}
-```
+<CodeAnnotate
+  title="A CloudTrail record, trimmed"
+  code={[
+    `{`,
+    `  "eventTime": "2026-07-08T03:12:44Z",`,
+    `  "eventSource": "s3.amazonaws.com",`,
+    `  "eventName": "ListBuckets",`,
+    `  "awsRegion": "us-east-1",`,
+    `  "readOnly": true,`,
+    `  "recipientAccountId": "111122223333",`,
+    `  "userIdentity": {`,
+    `    "type": "AssumedRole",`,
+    `    "arn": "arn:aws:sts::111122223333:assumed-role/ci-deploy/build-runner",`,
+    `    "accessKeyId": "ASIA...",`,
+    `    "sessionContext": {`,
+    `      "sessionIssuer": { "userName": "ci-deploy" },`,
+    `      "attributes": { "mfaAuthenticated": "false" }`,
+    `    }`,
+    `  },`,
+    `  "sourceIPAddress": "203.0.113.50",`,
+    `  "userAgent": "aws-cli/2.17.0 ...",`,
+    `  "requestParameters": { "Host": "s3.amazonaws.com" },`,
+    `  "errorCode": "AccessDenied"`,
+    `}`,
+  ].join("\n")}
+  notes={[
+    { find: "\"eventSource\"", label: "Service", note: "The service that received the call. Together with the event name it forms the verb of the record." },
+    { find: "\"eventName\"", label: "API call", note: "The verb. Reads (List*, Describe*, Get*) look like reconnaissance but also like every inventory scanner, cost tool and monitoring agent in the account, which produce most of them. Writes (Create*, Put*, Attach*, Update*) change the environment, and a burst of reads followed by a policy write from an identity with no history of either is the cloud shape of recon then privilege escalation: a hypothesis, not a verdict." },
+    { find: "\"awsRegion\"", label: "Region", note: "Where the call landed. Activity in a region your organization never uses is high-signal, because attackers spin up resources where nobody looks." },
+    { find: "\"readOnly\"", label: "Read or write", note: "Separates looking from changing, so it sorts the reads from the writes for you." },
+    { find: "\"recipientAccountId\"", label: "Receiving account", note: "The account that received the call, which matters once a chain crosses accounts." },
+    { find: "\"type\"", label: "Principal type", note: "The kind of principal that acted, and the field juniors misread most. IAMUser is a long-lived user, AssumedRole is a temporary role session, and Root, AWSService, AWSAccount, FederatedUser and IdentityCenterUser cover the rest." },
+    { find: "\"arn\"", label: "Session ARN", note: "For an AssumedRole, the ARN names both the role (ci-deploy) and the session (build-runner)." },
+    { find: "\"accessKeyId\"", label: "Key prefix", note: "AKIA means long-term IAM user credentials, and ASIA means temporary credentials issued by AWS Security Token Service. Long-term keys showing up in new places (valid cloud accounts in attacker hands, ATT&CK T1078.004) are a bigger deal than short-lived ones, and stolen ASIA credentials carry a built-in expiry clock that shapes the attacker's tempo." },
+    { find: "\"sessionIssuer\"", label: "Session issuer", note: "Names where the session came from, here the ci-deploy role. If the organization enforces sts:SourceIdentity, sessionContext.sourceIdentity names the original human or workload." },
+    { find: "\"mfaAuthenticated\"", label: "MFA flag", note: "Whether this session was backed by multi-factor authentication as far as AWS saw it. Federated sessions report false even when the upstream identity provider enforced MFA, because the challenge happened outside AWS, so treat \"no MFA\" as a lead until the identity provider's sign-in log confirms it." },
+    { find: "\"sourceIPAddress\"", label: "Source address", note: "Usually an IP address, but an AWS service's DNS name (for example ec2.amazonaws.com) when a service acted on your behalf, or AWS Internal for AWS-originated events. Check vpcEndpointId for calls routed through a VPC endpoint." },
+    { find: "\"userAgent\"", label: "User agent", note: "Set by the client and trivially spoofed, so use it to corroborate, never to clear. A role that normally acts from a VPC range via an SDK and suddenly acts from a residential IP via aws-cli is a story in two fields." },
+    { find: "\"requestParameters\"", label: "Request parameters", note: "The object of the verb: which bucket, which policy or which user the call touched. For a write, these name the objects the change touched, which later become the list of things to check or roll back." },
+    { find: "\"errorCode\"", label: "Error code", note: "Failures are telemetry. A spray of AccessDenied across many services from one identity has the shape of permission enumeration, someone mapping what a credential can do. A misconfigured scanner or a role whose policy just shrank sprays the same way every day, so what is normal for that identity decides which this is." },
+  ]}
+/>
 
-<div class="field-cards">
-  <div class="field-card">
-    <h3><code>eventSource</code> + <code>eventName</code></h3>
-    <p>The verb. Which service, which <DefineTerm term="Application Programming Interface (API)" display="API" /> call. Reads (<code>List*</code>, <code>Describe*</code>, <code>Get*</code>) have the shape of reconnaissance. They also have the shape of every inventory scanner, cost tool, and monitoring agent in the account, which produce most of them. Writes (<code>Create*</code>, <code>Put*</code>, <code>Attach*</code>, <code>Update*</code>) change the environment. A burst of reads followed by a policy write, from an identity with no history of either, is the cloud shape of recon-then-privilege-escalation: a hypothesis, not a verdict. The <code>readOnly</code> flag sorts the two for you.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>userIdentity</code></h3>
-    <p>The actor, and the field juniors misread most. <code>type</code> tells you what kind of principal acted: <code>IAMUser</code> (long-lived user), <code>AssumedRole</code> (temporary role session), <code>Root</code>, <code>AWSService</code> or <code>AWSAccount</code> (a service, or another account, assuming a role you own), <code>FederatedUser</code> (<code>GetFederationToken</code> credentials), or <code>IdentityCenterUser</code>. That last one appears on IAM Identity Center sign-in, portal and CLI-login events. It carries no ARN: the person is an opaque <code>onBehalfOf.userId</code> GUID that you resolve with <code>aws identitystore describe-user</code>, and AWS warns the same events can also arrive as <code>Unknown</code>. What an Identity Center user then does inside an account logs as <code>AssumedRole</code> on the permission-set role. For <code>AssumedRole</code>, the ARN names both the role and the session; <code>sessionContext.sessionIssuer</code> names where the session came from. If the organization enforces <code>sts:SourceIdentity</code>, <code>sessionContext.sourceIdentity</code> names the original human or workload.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>accessKeyId</code> prefix</h3>
-    <p><code>AKIA</code> means long-term IAM user credentials; <code>ASIA</code> means temporary credentials issued by <DefineTerm term="STS">AWS Security Token Service. The AWS service that issues temporary credentials when an identity assumes a role. STS credentials expire on a schedule (minutes to hours) and carry an ASIA key prefix, distinguishing them from long-term AKIA user keys.</DefineTerm>. Long-term keys showing up in new places (valid cloud accounts in attacker hands, <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1078.004) are a bigger deal than short-lived ones, and stolen <code>ASIA</code> creds have a built-in expiry clock that shapes the attacker's tempo.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>sourceIPAddress</code> + <code>userAgent</code></h3>
-    <p>Where the call came from and what tool claims to have made it. <code>sourceIPAddress</code> is usually an IP address, but it shows an AWS service's <DefineTerm term="Domain Name System (DNS)" display="DNS" /> name (for example <code>ec2.amazonaws.com</code>) when a service acted on your behalf, or <code>AWS Internal</code> for AWS-originated events; check <code>vpcEndpointId</code> for calls routed through a VPC endpoint. <code>userAgent</code> is set by the client and trivially spoofed: use it to corroborate, never to clear. A role that normally acts from a VPC CIDR via an SDK suddenly acting from a residential IP via <code>aws-cli</code> is a story in two fields. Console sessions, SDKs, and Terraform all have recognizable agent strings.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>errorCode</code></h3>
-    <p>Failures are <DefineTerm term="Telemetry" display="telemetry" />. A spray of <code>AccessDenied</code> across many services from one identity has the shape of permission enumeration: someone mapping what a credential can do. A misconfigured scanner or a role whose policy just shrank sprays the same way every day, and the identity's baseline (a Subject question) says which this is. What succeeded after the spray is an Uncover question, and silence itself proves nothing.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>requestParameters</code> + <code>readOnly</code></h3>
-    <p>The object of the verb: which bucket, which policy, which user the call touched. <code>readOnly</code> separates looking from changing. A write's <code>requestParameters</code> names the objects the change touched, which later become the list of things to check or roll back.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>awsRegion</code> + <code>recipientAccountId</code></h3>
-    <p>Where the call landed. Activity in a region your organization never uses is high-signal, because attackers spin up resources where nobody looks. <code>recipientAccountId</code> names the account that received the call, which matters once a chain crosses accounts.</p>
-  </div>
-  <div class="field-card">
-    <h3><code>mfaAuthenticated</code></h3>
-    <p>Inside <code>sessionContext.attributes</code>. Whether this session was backed by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> <em>as far as AWS saw it</em>. Federated sessions report <code>false</code> even when the upstream <DefineTerm term="Identity Provider (IdP)" display="IdP" /> enforced MFA, because the challenge happened outside AWS. Sensitive actions from non-MFA sessions deserve a harder look, but "no MFA" is not a fact until the IdP's sign-in log (an Uncover lookup) says so.</p>
-  </div>
-</div>
-
----
+Two details about <code>userIdentity.type</code> are easy to miss. <code>AWSService</code> and <code>AWSAccount</code> mean a service, or another account, assuming a role you own. <code>IdentityCenterUser</code> appears on IAM Identity Center sign-in, portal and CLI-login events and carries no ARN: the person is an opaque <code>onBehalfOf.userId</code> GUID that you resolve with <code>aws identitystore describe-user</code>, and AWS warns that the same events can also arrive as <code>Unknown</code>. What an Identity Center user then does inside an account logs as <code>AssumedRole</code> on the permission-set role.
 
 ## The IMDS pattern
 
@@ -110,8 +95,6 @@ The instance metadata service (IMDS) at `169.254.169.254` hands every EC2 worklo
     <p>IMDSv2 requires a session token first, which kills most SSRF variants of the theft. If the fleet enforces IMDSv2 and you still see off-box credential use, think on-host compromise rather than SSRF. You can check rather than assume: <code>sessionContext.ec2RoleDelivery</code> reads <code>1.0</code> when the credentials came from IMDSv1 and <code>2.0</code> for IMDSv2. Containers get role credentials from their own endpoints (ECS at <code>169.254.170.2</code>, EKS Pod Identity), with the same theft pattern. Off-box use from another AWS account looks like cloud-internal traffic, so key on the credential's source account and VPC, not just the IP.</p>
   </div>
 </div>
-
----
 
 ## IdP sign-in logs
 
@@ -135,23 +118,29 @@ Entra writes non-interactive sign-ins (token refreshes, client apps acting for a
 
 Trimmed and fictional; the field names are those of the Entra sign-in log.
 
-```json
-{
-  "createdDateTime": "2026-03-10T10:41:07Z",
-  "userPrincipalName": "mlopez@corp.example",
-  "appDisplayName": "Office 365 Exchange Online",
-  "isInteractive": false,
-  "ipAddress": "198.51.100.140",
-  "autonomousSystemNumber": 64510,
-  "sessionId": "5c1e0a7d-93b2-4f6e-a1d8-2b7c40e9f311",
-  "conditionalAccessStatus": "success",
-  "status": { "errorCode": 0 }
-}
-```
-
-- <code>isInteractive</code> <code>false</code> means this row lives in the non-interactive log (<code>AADNonInteractiveUserSignInLogs</code> in Sentinel), not in <code>SigninLogs</code>. It records a token being used, not a person signing in.
-- <code>errorCode</code> 0 is success, and <code>conditionalAccessStatus</code> <code>success</code> says policy passed. Neither says the right person is holding the token.
-- <code>sessionId</code> identifies the session across both logs. If the same ID also appears on an interactive sign-in from the user's managed device this morning, and this row comes from a hosting ASN in another country, the session has moved, which is the replay pattern described below. Making that comparison is a search across both logs, so it belongs to Uncover.
+<CodeAnnotate
+  title="A non-interactive Entra sign-in"
+  code={[
+    `{`,
+    `  "createdDateTime": "2026-03-10T10:41:07Z",`,
+    `  "userPrincipalName": "mlopez@corp.example",`,
+    `  "appDisplayName": "Office 365 Exchange Online",`,
+    `  "isInteractive": false,`,
+    `  "ipAddress": "198.51.100.140",`,
+    `  "autonomousSystemNumber": 64510,`,
+    `  "sessionId": "5c1e0a7d-93b2-4f6e-a1d8-2b7c40e9f311",`,
+    `  "conditionalAccessStatus": "success",`,
+    `  "status": { "errorCode": 0 }`,
+    `}`,
+  ].join("\n")}
+  notes={[
+    { find: "\"isInteractive\"", label: "Sign-in type", note: "False means this row lives in the non-interactive log (AADNonInteractiveUserSignInLogs in Sentinel), not in SigninLogs. It records a token being used, not a person signing in." },
+    { find: "\"autonomousSystemNumber\"", label: "Network", note: "The network the token was presented from. Compare it with the networks the user's interactive sign-ins come from." },
+    { find: "\"sessionId\"", label: "Session ID", note: "Identifies the session across both logs. If the same ID also appears on an interactive sign-in from the user's managed device this morning, and this row comes from a hosting ASN in another country, the session has moved, which is the replay pattern described below." },
+    { find: "\"conditionalAccessStatus\"", label: "Policy result", note: "Success says the conditional access policy passed. It does not say the right person is holding the token." },
+    { find: "\"errorCode\"", label: "Error code", note: "Zero is success. Like the policy result, it says the sign-in completed, not who completed it." },
+  ]}
+/>
 
 </Reveal>
 
@@ -159,7 +148,7 @@ Trimmed and fictional; the field names are those of the Entra sign-in log.
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Outcome plus MFA result, read against sign-in type.</strong> A success with no new MFA event is routine for non-interactive sign-ins (token refreshes, service flows, sessions whose earlier MFA claim still satisfies policy), and providers log those separately from interactive ones. A session with no authentication event behind it at all is the pattern of session-token replay. With <DefineTerm term="Adversary-in-the-Middle (AiTM)" display="adversary-in-the-middle" /> phishing, the session was born minutes earlier in an interactive, MFA-satisfied sign-in from the proxy's hosting IP; with an infostealer, it was born in the victim's own sign-in on their own device. Microsoft Entra ID Protection can also raise an offline "Attacker in the Middle" user-risk detection (it needs E5-tier licensing), but it arrives after the fact. Either way the replay stays a hypothesis until the same session ID surfaces from a new device or <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> mid-life, and that comparison is Uncover work. <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> files the theft as T1539 and the replay as T1550.004.
+      <strong>Outcome plus MFA result, read against sign-in type.</strong> A success with no new MFA event is routine for non-interactive sign-ins (token refreshes, service flows, sessions whose earlier MFA claim still satisfies policy), and providers log those separately from interactive ones. A session with no authentication event behind it at all is the pattern of session-token replay. With <DefineTerm term="Adversary-in-the-Middle (AiTM)" display="adversary-in-the-middle" /> phishing, the session was born minutes earlier in an interactive, MFA-satisfied sign-in from the proxy's hosting IP; with an infostealer, it was born in the victim's own sign-in on their own device. Microsoft Entra ID Protection can also raise an offline "Attacker in the Middle" user-risk detection (it needs E5-tier licensing), but it arrives after the fact. Either way the replay stays a hypothesis until the same session ID surfaces from a new device or <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> mid-life, and that comparison is the one that settles it. <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> files the theft as T1539 and the replay as T1550.004.
     </div>
   </div>
   <div class="idp-item">
@@ -171,13 +160,13 @@ Trimmed and fictional; the field names are those of the Entra sign-in log.
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Client, device, and network novelty.</strong> New device fingerprint, new OS, new ASN, or geography inconsistent with the user's last sign-in. Any one alone is weak (<DefineTerm term="Virtual Private Network (VPN)" display="VPNs" /> and travel exist); novelty across several fields at once is what earns a closer look. Judging it against the user's own baseline is a Subject question.
+      <strong>Client, device, and network novelty.</strong> New device fingerprint, new OS, new ASN, or geography inconsistent with the user's last sign-in. Any one alone is weak (<DefineTerm term="Virtual Private Network (VPN)" display="VPNs" /> and travel exist); novelty across several fields at once is what earns a closer look.
     </div>
   </div>
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Factor changes before a new device.</strong> The other route around number matching is the help desk: an attacker posing as the user calls to have MFA reset or a new method added. <DefineTerm term="Scattered Spider" display="Scattered Spider" /> made this its signature move, often with personal details gathered beforehand to pass the help desk's identity checks. An MFA method registered or reset shortly before the first sign-in from a new device is the pattern (ATT&CK T1098.005). The help-desk records behind a reset are where it is confirmed, and that is Uncover work.
+      <strong>Factor changes before a new device.</strong> The other route around number matching is the help desk: an attacker posing as the user calls to have MFA reset or a new method added. <DefineTerm term="Scattered Spider" display="Scattered Spider" /> made this its signature move, often with personal details gathered beforehand to pass the help desk's identity checks. An MFA method registered or reset shortly before the first sign-in from a new device is the pattern (ATT&CK T1098.005).
     </div>
   </div>
   <div class="idp-item">
@@ -187,8 +176,6 @@ Trimmed and fictional; the field names are those of the Entra sign-in log.
     </div>
   </div>
 </div>
-
----
 
 ## Identity attacks at protocol depth
 
@@ -242,12 +229,12 @@ Two worked examples run this surface end to end. Example C, the replayed session
 A web server's instance role, <code>web-app-role</code>, shows up in CloudTrail calling <code>GetCallerIdentity</code> and then <code>ListBuckets</code>. The session ARN ends in the instance ID, <code>accessKeyId</code> starts with <code>ASIA</code>, <code>sourceIPAddress</code> is <code>198.51.100.77</code>, and <code>userAgent</code> is a current <code>aws-cli</code> string. Parse it before you open the answer: what does each field tell you, and which questions does the alert leave open?
 
 <Reveal summary="One way to answer">
-The session name ending in an instance ID and the <code>ASIA</code> prefix say these are the instance role's temporary credentials, which should only ever be used from that instance. A public IP that is not the instance's is the IMDS tell, the same comparison GuardDuty's <code>InstanceCredentialExfiltration</code> findings make. <code>GetCallerIdentity</code> then <code>ListBuckets</code> is the classic "what am I, what can I reach" opening. The <code>aws-cli</code> agent proves nothing either way, because the client sets it. If the record carries <code>sessionContext.ec2RoleDelivery</code>, it says whether the credentials came from IMDSv1 or v2. Left open, and Uncover work: the web app's logs for SSRF, whether the IP belongs to another AWS account, and every call made with that <code>accessKeyId</code> across all regions.
+The session name ending in an instance ID and the <code>ASIA</code> prefix say these are the instance role's temporary credentials, which should only ever be used from that instance. A public IP that is not the instance's is the IMDS tell, the same comparison GuardDuty's <code>InstanceCredentialExfiltration</code> findings make. <code>GetCallerIdentity</code> then <code>ListBuckets</code> is the classic "what am I, what can I reach" opening. The <code>aws-cli</code> agent proves nothing either way, because the client sets it. If the record carries <code>sessionContext.ec2RoleDelivery</code>, it says whether the credentials came from IMDSv1 or v2. The record leaves open whether the web app was exploited through SSRF, whether the IP belongs to another AWS account, and which other calls were made with that <code>accessKeyId</code> across all regions.
 </Reveal>
 
-## When you reach Uncover
+## Following a role chain to its source
 
-An alert shows one hop of an identity chain. Role chaining means an identity assumes a role, that session assumes another role, and each hop is a separate <code>AssumeRole</code> event in the trail. Walking the chain back to a human, a long-term key or a workload answers who is actually acting, and it is Uncover work.
+An alert shows one hop of an identity chain. Role chaining means an identity assumes a role, that session assumes another role, and each hop is a separate <code>AssumeRole</code> event in the trail. Walking the chain back to a human, a long-term key or a workload answers who is actually acting, and the steps below are carried out in <a href="/docs/uncover/">Uncover</a>.
 
 <span id="follow-the-identity-chain-not-the-process-tree"></span>
 
@@ -255,7 +242,7 @@ An alert shows one hop of an identity chain. Role chaining means an identity ass
 2. Search the trail, in every region, for the <code>AssumeRole</code> call that created the session. Join on the stable key: the temporary <code>accessKeyId</code> in your event equals the <code>accessKeyId</code> in the call's <code>responseElements.credentials</code>. The session name is attacker-chosen and nonunique, so it is never a join key. When <code>accessKeyId</code> is missing, fall back to the role ARN, source IP and time window, and record the join as weaker.
 3. That event's own <code>userIdentity</code> is the previous link. Repeat until you reach a human, a long-term key, or a workload.
 
-Each account's local trail can be silenced by anyone with admin in that account. The organization-level trail aggregates every member account into storage the compromised account cannot touch, so run the same search against it before trusting an absence. Silencing leaves fingerprints: <code>StopLogging</code>, <code>DeleteTrail</code>, <code>UpdateTrail</code> and <code>PutEventSelectors</code> are logged events, and the account's 90-day Event history keeps management events even after a trail is stopped. For Entra <DefineTerm term="Service Principal" display="service principals" />, GCP impersonation and federated workloads, see [Non-human identities](/docs/subject/non-human-identities/#answering-who-is-behind-this). After a sign-in, the follow-on events (consent granted, a mail rule, an <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> change, a device registered) are listed in order in the [identity sweep](/docs/reference/identity-sweep/).
+<p class="intro-after-list">Each account's local trail can be silenced by anyone with admin in that account. The organization-level trail aggregates every member account into storage the compromised account cannot touch, so run the same search against it before trusting an absence. Silencing leaves fingerprints: <code>StopLogging</code>, <code>DeleteTrail</code>, <code>UpdateTrail</code> and <code>PutEventSelectors</code> are logged events, and the account's 90-day Event history keeps management events even after a trail is stopped. For Entra <DefineTerm term="Service Principal" display="service principals" />, GCP impersonation and federated workloads, see <a href="/docs/subject/non-human-identities/#answering-who-is-behind-this">Non-human identities</a>. After a sign-in, the follow-on events (consent granted, a mail rule, an <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> change, a device registered) are listed in order in the <a href="/docs/reference/identity-sweep/">identity sweep</a>.</p>
 
 A starting query in Microsoft Sentinel for that search: every sign-in for one account over 30 days, grouped by where and how. A source, app or <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> with a first-seen date inside the alert window is the row to read first.
 
@@ -269,7 +256,7 @@ union SigninLogs, AADNonInteractiveUserSignInLogs
 ```
 
 <KeyTakeaway>
-The control plane is a first-class reading surface. Read the verb (<code>eventName</code>), identify the actor (<code>userIdentity</code>), compare where the call came from against where it should come from, and treat failures and missing MFA events as signals read against the provider's semantics, not as verdicts. Following the role chain and checking baselines is later work. No process tree will come to save you here; the log is all there is.
+The control plane is a first-class reading surface. Read the verb (<code>eventName</code>), identify the actor (<code>userIdentity</code>), compare where the call came from against where it should come from, and treat failures and missing MFA events as signals read against the provider's semantics, not as verdicts. With no process tree to fall back on, the log is the whole picture.
 </KeyTakeaway>
 
 <ContinueCard

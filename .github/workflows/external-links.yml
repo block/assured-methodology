@@ -38,7 +38,11 @@ jobs:
       # several standards bodies and vendors refuse automated clients, and a
       # rate limit is not a dead link. ftc.gov answers automated clients with
       # 404 and sophos.com with an HTTP/2 protocol error even for live pages,
-      # so neither result is a signal.
+      # so neither result is a signal. github.com intermittently answers
+      # automated requests for file pages (/blob/) with 503 even when the
+      # file exists, so those links are checked against the same file on
+      # raw.githubusercontent.com, which answers reliably and still returns
+      # 404 for a file that was removed or renamed.
       - name: Check external links
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -56,6 +60,7 @@ jobs:
             --accept '200..=299,403,429,444'
             --scheme https --scheme http
             --base-url https://assured-methodology.vercel.app/
+            --remap '^https://github\.com/([^/]+)/([^/]+)/blob/(.+)$ https://raw.githubusercontent.com/$1/$2/$3'
             --exclude-all-private
             --exclude '\.example([/:?#]|$)'
             --exclude '(^|[/.@])example\.(com|net|org)([/:?#]|$)'

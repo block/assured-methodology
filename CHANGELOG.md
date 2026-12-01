@@ -7,6 +7,19 @@ stamped in the site footer.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-11-30
+
+The alert release. The maintainer's phase review found that the method
+asked for investigation and paperwork before the analyst had understood the
+alert, and that it ran a second process (the depth ladder and the pattern
+library) beside ASSURED. Triage is now on the alert, every alert runs ASSURED
+in order and stops where the answer is clear, and escalation comes only
+after Uncover and Risk. Statuses, templates, schemas and URLs change, so a
+team that built runbooks, training or tooling on 2.0.0 has rework to do.
+Under the rules in [GOVERNANCE.md](GOVERNANCE.md) these changes make this a
+major version; the decisions and their reasoning are recorded in the linked
+GOVERNANCE issue.
+
 ### Breaking for adopters
 
 - **Alert is understanding the alert, not investigating it.** The
@@ -974,7 +987,8 @@ example, a quiz, and a transition; three glossaries (B.A.D., C.A.T.,
 C.L.E.A.R.); two threaded cases; site search.
 
 [Unreleased]: https://github.com/block/assured-methodology/compare/main...HEAD
-[2.0.0]: https://github.com/block/assured-methodology/compare/cb33bbb...main
+[3.0.0]: https://github.com/block/assured-methodology/compare/4fad63d...main
+[2.0.0]: https://github.com/block/assured-methodology/compare/cb33bbb...4fad63d
 [1.2.0]: https://github.com/block/assured-methodology/commit/cb33bbb
 [1.1.0]: https://github.com/block/assured-methodology/commit/5222895
 [1.0.0]: https://github.com/block/assured-methodology/commit/c55f486

@@ -70,7 +70,7 @@ ASSURED retained the parts that held up and reorganized the parts that did not:
 
 The result was not a relabeling of the first acronym. It was a change from a collection of activities to seven linked decision phases. The first three establish what is being examined. Uncover and Risk form an investigative loop. Escalation and Documentation turn the analysis into an accountable decision and a reusable record.
 
-ASSURED began as a short personal write-up and expanded as the teaching and operational questions became clearer. The public site launched as version 1.0.0 in May 2026, with 1.1.0 and 1.2.0 following in July 2026; the changelog records each release. The current site adds phase deliverables, transition rules, worked examples, quizzes, a depth ladder for different queue conditions, templates, and adoption guidance. Those additions make the method more testable because a reviewer can inspect what each phase claims to produce.
+ASSURED began as a short personal write-up and expanded as the teaching and operational questions became clearer. The public site launched as version 1.0.0 in May 2026, with 1.1.0 and 1.2.0 following in July 2026; the changelog records each release. The current site adds phase deliverables, transition rules, worked examples, quizzes, rules for closing an alert early, templates, and adoption guidance. Those additions make the method more testable because a reviewer can inspect what each phase claims to produce.
 
 ## The development method
 

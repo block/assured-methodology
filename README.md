@@ -2,7 +2,7 @@
 
 > **A structured methodology designed to help security analysts triage, investigate, and document events with clarity, context, and confidence.**
 
-[![Version](https://img.shields.io/badge/Version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.0.0-blue.svg)](CHANGELOG.md)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Content License: CC BY 4.0](https://img.shields.io/badge/Content-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
 [![Documentation](https://img.shields.io/badge/Documentation-Live-blue.svg)](https://assured-methodology.vercel.app)
@@ -146,7 +146,7 @@ This repository uses a dual license:
 
 ## Versioning & Citation
 
-The methodology is versioned: the current version is stamped in the site footer, releases are recorded in [CHANGELOG.md](CHANGELOG.md), and the bump rules (what counts as a major vs. minor change) live in [GOVERNANCE.md](GOVERNANCE.md). To cite ASSURED in training material, research, or documentation, use [CITATION.cff](CITATION.cff) (GitHub renders it as APA/BibTeX under "Cite this repository").
+The methodology is versioned: the current version is stamped in the site footer, releases are recorded in [CHANGELOG.md](CHANGELOG.md), and the bump rules (what counts as a major vs. minor change) live in [GOVERNANCE.md](GOVERNANCE.md). The current version is 3.0.0 (November 2026), a major version: triage is on the alert (there is no case), every alert runs ASSURED in order and can close early at Alert, Subject or Scope, escalation comes only after Uncover and Risk, and recurring expected activity goes to detection engineering as a tuning request. Teams that built on 2.0.0 should read the [3.0.0 changelog entry](CHANGELOG.md) before upgrading their runbooks, templates or tooling. To cite ASSURED in training material, research, or documentation, use [CITATION.cff](CITATION.cff) (GitHub renders it as APA/BibTeX under "Cite this repository").
 
 ## Development and evidence
 

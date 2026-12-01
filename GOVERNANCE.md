@@ -24,7 +24,7 @@ what, how the methodology is versioned, and what a release involves.
   ([open-source-governance@block.xyz](mailto:open-source-governance@block.xyz)),
   which has final authority.
 - **Methodology-substance changes** (the seven-phase structure, phase
-  doctrine, the depth ladder, escalation criteria) start as an issue for
+  doctrine, where an alert may close early, escalation criteria) start as an issue for
   discussion before any pull request. The maintainer decides after
   discussion; the reasoning is recorded in the issue.
 - **Everything else** (corrections, copy, site code) goes straight to a pull
@@ -42,7 +42,7 @@ in [CHANGELOG.md](CHANGELOG.md):
   Adopters who built training or tooling on the previous major version
   should expect rework.
 - **Minor** versions add or improve content without changing existing
-  doctrine: new pages, new patterns, new worked examples, expanded rules.
+  doctrine: new pages, new worked examples, new templates, expanded rules.
 - **Patch** versions (1.2.x) cover corrections and copy edits. They are cut
   at least monthly when `main` has unreleased changes, so the live site never
   drifts far from a citable version.

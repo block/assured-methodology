@@ -173,8 +173,8 @@ const chapters: NavItem[] = [
           "The four checks, the strategies that feed them, and black-box alerts.",
       },
       {
-        title: "Reading any alert",
-        shortTitle: "Reading any alert",
+        title: "A checklist for reading an alert",
+        shortTitle: "Alert-reading checklist",
         href: "/docs/alert/parsing/",
         kind: "pillar",
         description:

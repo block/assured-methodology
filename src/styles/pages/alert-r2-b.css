@@ -1,0 +1,283 @@
+/*
+ * Alert chapter, review round 2, group B (detection-mechanisms.mdx).
+ * Loaded after alert.css and alert-b.css. Colors come from the --assured-*
+ * tokens in src/styles/assured.css.
+ *
+ * Contents:
+ *   - .tmeter: a five-step trust meter (very low .. very high). The filled
+ *     band shows where a detection's starting trust usually sits; a wide band
+ *     means the answer depends on what the analyst checks. The level is always
+ *     also written out in words beside the meter.
+ *   - .family-card: one detection family, with its descriptive model on the
+ *     left and its starting trust on the right, then evaluates, blind spot,
+ *     false positive and the question to ask.
+ *   - .trust-viz: two panels (the five families, the three other kinds of
+ *     alert) that stack on a phone.
+ */
+
+/* ---------------------------------------------------------------- */
+/* Trust meter                                                       */
+/* ---------------------------------------------------------------- */
+
+.tmeter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 0.6rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  /* Cut the track into five equal steps with small gaps. */
+  -webkit-mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(20% - 3px),
+    transparent calc(20% - 3px),
+    transparent 20%
+  );
+  mask-image: repeating-linear-gradient(
+    90deg,
+    #000 0,
+    #000 calc(20% - 3px),
+    transparent calc(20% - 3px),
+    transparent 20%
+  );
+}
+
+.tmeter__band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--tm-lo) - 1) * 20%);
+  width: calc((var(--tm-hi) - var(--tm-lo) + 1) * 20%);
+  background: var(--tm-color, var(--assured-accent));
+}
+
+.tmeter--sm {
+  max-width: 14rem;
+}
+
+/* Bands, as first step and last step on the five-step scale. */
+.tm-2-2 { --tm-lo: 2; --tm-hi: 2; }
+.tm-2-3 { --tm-lo: 2; --tm-hi: 3; }
+.tm-2-4 { --tm-lo: 2; --tm-hi: 4; }
+.tm-3-3 { --tm-lo: 3; --tm-hi: 3; }
+.tm-3-4 { --tm-lo: 3; --tm-hi: 4; }
+
+/* ---------------------------------------------------------------- */
+/* Family card                                                       */
+/* ---------------------------------------------------------------- */
+
+.family-card {
+  margin: 0;
+}
+
+.family-card__top {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .family-card__top {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.25rem;
+  }
+}
+
+.family-card__model,
+.family-card__trust {
+  padding: 0.9rem 1.1rem;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.6rem;
+}
+
+.family-card__model {
+  border-left: 3px solid var(--fc-color, var(--assured-accent));
+}
+
+.family-card__label {
+  margin: 0 0 0.35rem;
+  color: var(--assured-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.family-card__model p:not(.family-card__label),
+.family-card__trust p:not(.family-card__label) {
+  margin: 0;
+  color: var(--assured-text-muted);
+  line-height: 1.6;
+}
+
+.family-card__level {
+  margin: 0 0 0.6rem !important;
+  color: var(--assured-text) !important;
+  font-weight: 600;
+}
+
+.family-card__rest {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+  margin: 1.25rem 0 0;
+}
+
+@media (min-width: 720px) {
+  .family-card__rest {
+    grid-template-columns: minmax(9rem, 12rem) 1fr;
+    gap: 0 1.5rem;
+  }
+}
+
+.family-card__rest dt {
+  margin: 0;
+  padding-top: 0.75rem;
+  color: var(--assured-text);
+  font-weight: 700;
+}
+
+.family-card__rest dd {
+  margin: 0;
+  padding: 0.25rem 0 0.75rem;
+  color: var(--assured-text-muted);
+  line-height: 1.6;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+@media (min-width: 720px) {
+  .family-card__rest dt {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .family-card__rest dd {
+    padding: 0.75rem 0;
+  }
+}
+
+.family-card__rest dt:last-of-type,
+.family-card__rest dd:last-of-type {
+  border-bottom: 0;
+}
+
+.family-card--signature  { --fc-color: var(--assured-phase-alert);   --tm-color: var(--assured-phase-alert); }
+.family-card--anomaly    { --fc-color: var(--assured-phase-subject); --tm-color: var(--assured-phase-subject); }
+.family-card--rule       { --fc-color: var(--assured-phase-scope);   --tm-color: var(--assured-phase-scope); }
+.family-card--behavioral { --fc-color: var(--assured-phase-uncover); --tm-color: var(--assured-phase-uncover); }
+.family-card--ml         { --fc-color: var(--assured-phase-risk);    --tm-color: var(--assured-phase-risk); }
+
+/* ---------------------------------------------------------------- */
+/* Trust visualization: families on the left, kinds of alert right   */
+/* ---------------------------------------------------------------- */
+
+.trust-viz {
+  margin: 1.75rem 0 2rem;
+}
+
+.trust-viz__panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 860px) {
+  .trust-viz__panels {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.trust-viz__panel {
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 0.7rem;
+}
+
+.trust-viz__title {
+  margin: 0 0 0.2rem;
+  color: var(--assured-text);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.trust-viz__sub {
+  margin: 0 0 1rem;
+  color: var(--assured-text-dim);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.trust-viz__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.trust-viz__row {
+  margin: 0;
+  padding: 0;
+}
+
+.trust-viz__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.15rem 0.75rem;
+  margin-bottom: 0.35rem;
+}
+
+.trust-viz__name {
+  color: var(--assured-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.trust-viz__level {
+  color: var(--assured-text-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.trust-viz__note {
+  margin: 0.35rem 0 0;
+  color: var(--assured-text-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.trust-viz__scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 1.1rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  color: var(--assured-text-dim);
+  font-size: 0.78rem;
+}
+
+.trust-viz__caption {
+  margin: 0.9rem 0 0;
+  color: var(--assured-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.trust-row--signature  { --tm-color: var(--assured-phase-alert); }
+.trust-row--anomaly    { --tm-color: var(--assured-phase-subject); }
+.trust-row--rule       { --tm-color: var(--assured-phase-scope); }
+.trust-row--behavioral { --tm-color: var(--assured-phase-uncover); }
+.trust-row--ml         { --tm-color: var(--assured-phase-risk); }
+.trust-row--intel      { --tm-color: var(--assured-warn); }
+.trust-row--vendor     { --tm-color: var(--assured-text-dim); }
+.trust-row--risk       { --tm-color: var(--assured-accent); }
+
+@media (max-width: 480px) {
+  .trust-viz__panel { padding: 1rem; }
+  .tmeter--sm { max-width: none; }
+}

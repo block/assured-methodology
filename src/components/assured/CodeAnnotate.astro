@@ -1,0 +1,353 @@
+---
+/**
+ * A code block with hover notes. Each note marks a span of the code with a
+ * red box; hovering, focusing or tapping the box shows what that part means.
+ * The code itself stays exactly as written, so the reader sees the real
+ * rule, query or log record, not a rewritten list of its fields.
+ *
+ * Usage (MDX):
+ *   <CodeAnnotate
+ *     title="Sigma rule"
+ *     code={`detection:
+ *   selection:
+ *     ParentImage|endswith: '\\winword.exe'`}
+ *     notes={[
+ *       { find: "ParentImage|endswith", label: "Parent process", note: "..." },
+ *     ]}
+ *   />
+ *
+ * Indented code: pass `code` as an array of lines (code={[`a:`, `  b: 1`]}),
+ * because MDX strips leading spaces from a multi-line template literal.
+ *
+ * `find` is matched literally and cannot span lines; `nth` (1-based, default 1) picks a later
+ * occurrence. Notes may not overlap, and a `find` that is not in the code
+ * fails the build, so a note can never silently point at nothing.
+ *
+ * The tooltip is position: fixed and placed by script, because a code block
+ * scrolls sideways and would clip an absolutely positioned panel. Without
+ * script, each box still carries a native title. Screen readers get the
+ * note through aria-describedby, and print shows the numbered notes under
+ * the code instead of the boxes' tooltips.
+ */
+import { stableId } from "@/lib/stable-id";
+
+interface Note {
+  find: string;
+  note: string;
+  label?: string;
+  nth?: number;
+}
+
+interface Props {
+  /** The code. Pass an array of lines when lines are indented: MDX strips
+   *  leading spaces from the lines of a multi-line template literal, while
+   *  each array item keeps its own. */
+  code: string | string[];
+  notes: Note[];
+  title?: string;
+  /** Shown above the code. Defaults to a short how-to line. */
+  hint?: string;
+}
+
+const { notes, title, hint } = Astro.props;
+const code = Array.isArray(Astro.props.code)
+  ? Astro.props.code.join("\n")
+  : Astro.props.code;
+const base = stableId("code-note", Astro.url.pathname);
+
+const located = notes.map((n, i) => {
+  let from = -1;
+  let at = -1;
+  for (let k = 0; k < (n.nth ?? 1); k++) {
+    at = code.indexOf(n.find, from + 1);
+    if (at === -1) break;
+    from = at;
+  }
+  if (at === -1) {
+    throw new Error(
+      `CodeAnnotate${title ? ` "${title}"` : ""}: note ${i + 1} looks for "${n.find}" (occurrence ${n.nth ?? 1}), which is not in the code.`,
+    );
+  }
+  return { ...n, index: i, start: at, end: at + n.find.length };
+});
+
+const ordered = [...located].sort((a, b) => a.start - b.start);
+for (let i = 1; i < ordered.length; i++) {
+  if (ordered[i].start < ordered[i - 1].end) {
+    throw new Error(
+      `CodeAnnotate${title ? ` "${title}"` : ""}: notes "${ordered[i - 1].find}" and "${ordered[i].find}" overlap.`,
+    );
+  }
+}
+
+type Segment = { text: string; note?: (typeof located)[number] };
+const segments: Segment[] = [];
+let cursor = 0;
+for (const n of ordered) {
+  if (n.start > cursor) segments.push({ text: code.slice(cursor, n.start) });
+  segments.push({ text: code.slice(n.start, n.end), note: n });
+  cursor = n.end;
+}
+if (cursor < code.length) segments.push({ text: code.slice(cursor) });
+
+const noteId = (i: number) => `${base}-n${i + 1}`;
+const plain = (n: Note) => (n.label ? `${n.label}: ${n.note}` : n.note);
+---
+
+<figure class="code-note" data-code-note>
+  {title && <figcaption class="code-note__title">{title}</figcaption>}
+  <p class="code-note__hint" data-pagefind-ignore>
+    {hint ?? "Hover over, focus or tap a red box to see what that part means."}
+  </p>
+  <pre class="code-note__pre" tabindex="0"><code>{segments.map((s) =>
+    s.note ? (
+      <span
+        class="code-note__mark"
+        tabindex="0"
+        role="button"
+        aria-expanded="false"
+        aria-describedby={noteId(s.note.index)}
+        title={plain(s.note)}
+        data-label={s.note.label ?? ""}
+        data-note={s.note.note}
+      >{s.text}</span>
+    ) : (
+      s.text
+    ),
+  )}</code></pre>
+  <ol class="code-note__legend">
+    {located.map((n, i) => (
+      <li id={noteId(i)}>
+        {n.label && <strong>{n.label}: </strong>}
+        <code>{n.find}</code> {n.note}
+      </li>
+    ))}
+  </ol>
+  <div class="code-note__tip" role="tooltip" hidden data-pagefind-ignore>
+    <strong class="code-note__tip-label"></strong>
+    <span class="code-note__tip-body"></span>
+  </div>
+</figure>
+
+<style>
+  .code-note {
+    margin: 1.5rem 0 2rem;
+  }
+
+  .code-note__title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--assured-text-soft);
+    margin-bottom: 0.35rem;
+  }
+
+  .code-note__hint {
+    margin: 0 0 0.5rem;
+    font-size: 0.82rem;
+    color: #a8b3c4;
+  }
+
+  .code-note__pre {
+    margin: 0;
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    background: rgba(2, 6, 23, 0.7);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: var(--assured-radius-sm, 0.5rem);
+    font-size: 0.84rem;
+    line-height: 1.85;
+    color: var(--assured-text-soft);
+  }
+
+  .code-note__pre code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    white-space: pre;
+  }
+
+  .code-note__mark {
+    outline: 1.5px solid rgba(248, 113, 113, 0.85);
+    outline-offset: 1px;
+    border-radius: 3px;
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--assured-text);
+    cursor: help;
+    transition: background 0.12s ease;
+  }
+
+  .code-note__mark:hover,
+  .code-note__mark:focus-visible,
+  .code-note__mark[aria-expanded="true"] {
+    background: rgba(239, 68, 68, 0.28);
+    outline-color: #fca5a5;
+  }
+
+  .code-note__mark:focus-visible {
+    outline-width: 2px;
+  }
+
+  /* On screen the notes live in the tooltip; the list stays in the DOM as
+     the aria-describedby target and for print. */
+  .code-note__legend {
+    display: none;
+  }
+
+  .code-note__tip {
+    position: fixed;
+    z-index: 50;
+    max-width: min(24rem, calc(100vw - 1rem));
+    padding: 0.8rem 1rem;
+    background: rgba(15, 23, 42, 0.98);
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    border-radius: 0.6rem;
+    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
+    color: var(--assured-text-soft);
+    font-size: 0.85rem;
+    line-height: 1.55;
+  }
+
+  .code-note__tip[hidden] {
+    display: none;
+  }
+
+  .code-note__tip-label {
+    display: block;
+    margin-bottom: 0.2rem;
+    color: #fca5a5;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .code-note__tip-label:empty {
+    display: none;
+  }
+
+  @media print {
+    .code-note__hint,
+    .code-note__tip {
+      display: none !important;
+    }
+    .code-note__mark {
+      outline: 1px solid #b91c1c;
+      background: none;
+    }
+    .code-note__legend {
+      display: block;
+      font-size: 0.85em;
+    }
+  }
+</style>
+
+<script>
+  import { onPageReady } from "@/lib/dom";
+
+  /*
+   * One tooltip per block, placed with position: fixed beside the hovered or
+   * focused mark. Pointer: shows on enter, hides shortly after leave unless
+   * the pointer moved onto the tooltip (WCAG 1.4.13 hoverable). Keyboard:
+   * shows on focus, hides on blur. Tap or Enter toggles it (aria-expanded).
+   * Escape dismisses. Scrolling hides it, since a fixed panel would drift.
+   */
+  function place(tip: HTMLElement, mark: HTMLElement) {
+    const r = mark.getBoundingClientRect();
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    const t = tip.getBoundingClientRect();
+    const gap = 8;
+    let top = r.top - t.height - gap;
+    if (top < 8) top = r.bottom + gap;
+    let left = r.left + r.width / 2 - t.width / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - t.width - 8));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+  }
+
+  function bind() {
+    document
+      .querySelectorAll<HTMLElement>("[data-code-note]:not([data-bound])")
+      .forEach((block) => {
+        block.dataset.bound = "true";
+        const tip = block.querySelector<HTMLElement>(".code-note__tip");
+        const tipLabel = block.querySelector<HTMLElement>(".code-note__tip-label");
+        const tipBody = block.querySelector<HTMLElement>(".code-note__tip-body");
+        if (!tip || !tipLabel || !tipBody) return;
+        const marks = Array.from(block.querySelectorAll<HTMLElement>(".code-note__mark"));
+        let current: HTMLElement | null = null;
+        let hideTimer: number | undefined;
+
+        // The native title would double up with the tooltip once script runs.
+        marks.forEach((m) => m.removeAttribute("title"));
+
+        const show = (mark: HTMLElement) => {
+          window.clearTimeout(hideTimer);
+          if (current && current !== mark) current.setAttribute("aria-expanded", "false");
+          current = mark;
+          tipLabel.textContent = mark.dataset.label ?? "";
+          tipBody.textContent = mark.dataset.note ?? "";
+          tip.hidden = false;
+          place(tip, mark);
+        };
+        const hide = () => {
+          tip.hidden = true;
+          if (current) current.setAttribute("aria-expanded", "false");
+          current = null;
+        };
+        const hideSoon = () => {
+          window.clearTimeout(hideTimer);
+          hideTimer = window.setTimeout(() => {
+            if (current?.getAttribute("aria-expanded") !== "true") hide();
+          }, 150);
+        };
+
+        marks.forEach((mark) => {
+          mark.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "mouse") show(mark);
+          });
+          mark.addEventListener("pointerleave", (e) => {
+            if (e.pointerType === "mouse") hideSoon();
+          });
+          mark.addEventListener("focus", () => show(mark));
+          mark.addEventListener("blur", () => {
+            mark.setAttribute("aria-expanded", "false");
+            hideSoon();
+          });
+          const toggle = () => {
+            const open = mark.getAttribute("aria-expanded") === "true";
+            if (open) {
+              hide();
+            } else {
+              show(mark);
+              mark.setAttribute("aria-expanded", "true");
+            }
+          };
+          mark.addEventListener("click", toggle);
+          mark.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggle();
+            } else if (e.key === "Escape") {
+              hide();
+            }
+          });
+        });
+
+        tip.addEventListener("pointerenter", () => window.clearTimeout(hideTimer));
+        tip.addEventListener("pointerleave", hideSoon);
+        block.querySelector(".code-note__pre")?.addEventListener("scroll", hide, { passive: true });
+        window.addEventListener("scroll", () => !tip.hidden && hide(), { passive: true });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !tip.hidden) hide();
+        });
+        document.addEventListener("click", (e) => {
+          if (!tip.hidden && !block.contains(e.target as Node)) hide();
+        });
+      });
+  }
+
+  onPageReady(bind);
+</script>

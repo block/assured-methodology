@@ -276,7 +276,7 @@ const articleSchema = JSON.stringify({
           {/* Below 1024px the sidebar TOC is hidden; a collapsed disclosure
               takes its place at the top of the page. */}
           {hasToc && headings && (
-            <details class="content-page__toc-mobile" data-pagefind-ignore>
+            <details class="content-page__toc-mobile" data-toc-autoclose data-pagefind-ignore>
               <summary>On this page</summary>
               <SimpleTableOfContents headings={headings} id="table-of-contents-mobile" />
             </details>
@@ -346,10 +346,15 @@ const articleSchema = JSON.stringify({
                 phase={listPhase?.phase}
               />
             )}
+            {/* Collapsed by default; the reader's choice is remembered
+                (assured-toc-open in localStorage). */}
             {hasToc && headings && (
-              <div class="content-page__toc-scroll">
-                <SimpleTableOfContents headings={headings} />
-              </div>
+              <details class="content-page__toc-panel" data-toc-panel>
+                <summary>On this page</summary>
+                <div class="content-page__toc-scroll">
+                  <SimpleTableOfContents headings={headings} />
+                </div>
+              </details>
             )}
           </div>
         </aside>
@@ -357,6 +362,28 @@ const articleSchema = JSON.stringify({
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  import { onPageReady } from "@/lib/dom";
+
+  // The sidebar's "On this page" panel starts collapsed and remembers the
+  // reader's choice. Storage can throw (private windows), so every access
+  // is guarded and the panel simply stays collapsed without it.
+  const TOC_KEY = "assured-toc-open";
+  onPageReady(() => {
+    const panel = document.querySelector<HTMLDetailsElement>("details[data-toc-panel]");
+    if (!panel || panel.dataset.bound) return;
+    panel.dataset.bound = "true";
+    try {
+      panel.open = localStorage.getItem(TOC_KEY) === "1";
+    } catch {}
+    panel.addEventListener("toggle", () => {
+      try {
+        localStorage.setItem(TOC_KEY, panel.open ? "1" : "0");
+      } catch {}
+    });
+  });
+</script>
 
 <style>
   .content-page {
@@ -400,6 +427,46 @@ const articleSchema = JSON.stringify({
     overflow-y: auto;
   }
 
+  .content-page__toc-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 1rem;
+  }
+
+  .content-page__toc-panel > summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a8b3c4;
+  }
+
+  .content-page__toc-panel > summary::-webkit-details-marker { display: none; }
+
+  .content-page__toc-panel > summary::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .content-page__toc-panel[open] > summary::before { transform: rotate(45deg); }
+
+  .content-page__toc-panel > summary:hover { color: var(--assured-text); }
+
+  /* The summary already says "On this page". */
+  .content-page__toc-panel :global(.toc__title) { display: none; }
+
   @media (max-height: 720px) {
     .content-page__toc-inner { overflow-y: auto; }
     .content-page__toc-scroll { overflow-y: visible; flex-shrink: 0; }
@@ -421,13 +488,10 @@ const articleSchema = JSON.stringify({
     max-width: 96rem;
   }
 
-  /* Keep running prose near 75 characters a line in every mode, so reading
-     stays comfortable on normal and wide pages alike. Cards, tables,
-     figures and callouts keep the full column: callouts are left out on
-     purpose so they line up with the cards and phase blocks around them.
-     The children are slotted MDX, which never carries this component's
-     scope attribute, so they must be :global(); a scoped version of this
-     rule would compile to `p[data-astro-cid-*]` and match nothing. */
+  /* Running prose takes --assured-content-max, which is now none: text
+     runs the full column like the cards and tables. Kept as a hook in case
+     a measure comes back. The children are slotted MDX, which never
+     carries this component's scope attribute, so they must be :global(). */
   .content-page__main-inner > :global(p),
   .content-page__main-inner > :global(ul),
   .content-page__main-inner > :global(ol),

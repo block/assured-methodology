@@ -1,7 +1,7 @@
 ---
 title: "Formats and normalization"
-description: "Recognize the format an alert's data arrives in, find its fields by log source, and know what normalization (ECS, OCSF and similar schemas) does to the names you see in the console."
-techVerified: "2026-11-30"
+description: "What raw records look like in the common formats an alert can carry, with hover notes on real fields, and how normalization schemas (ECS, OCSF and similar) rename the same fact in the console."
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -11,6 +11,7 @@ import SubPageHero from "@/components/assured/SubPageHero.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import PillNav from "@/components/assured/PillNav.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import "@/styles/pages/alert-parsing.css";
 
 <SubPageHero
@@ -18,12 +19,14 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="An alert's data arrives in whatever format its source writes. Recognizing the format tells you where each field is and how to read it. Normalization, explained once near the end of this page, is the common naming a platform applies on top."
+  lede="The raw record behind an alert comes in whatever format its source writes, and a normalization schema may rename its fields on the way into your console. This page shows what the common formats look like, with hover notes on each field, so you can read any record an alert shows you."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
 
-This page has one job for the Alert phase: when you open the raw record behind an alert, you should be able to say what format it is in, find the fields you need, and know which name in the console matches which name in the record. It does not teach investigation. Lining one source up against another is Uncover.
+Every alert is built from a raw record: an event written by a Windows host, a firewall, a cloud platform or a Linux server, in whatever format that source uses. Your console then shows a parsed view of that record, often with the fields renamed, so the same fact can appear as `User` in one record, `suser` in another and `user.name` in the console.
+
+This page shows what the common formats look like, with the real fields of sample records explained one by one, and how normalization schemas such as ECS and OCSF map the same fact to different field names. With that, you can read any record an alert shows you and recognize the field you are after under whichever name it carries.
 
 ## Recognize the format
 
@@ -120,67 +123,113 @@ Formats are only the container. The same format can carry very different fields 
   </div>
 </div>
 
-### What the raw records look like
+## What the raw records look like
 
-A console shows you its parsed view of a record. Before you trust that view, read one raw record per source and find the fields you rely on. The samples below are trimmed and fictional; the field names are real. Raw records carry what the parsed view hides, including passwords, tokens and session cookies in command lines, URLs and headers. Redact secrets before you paste a raw record into a chat, a note or an AI assistant.
+A console shows you its own parsed view of a record, and the raw record is what settles any question about that view. The four samples below are trimmed and fictional, but their field names are real, and each red box explains one field. Raw records also carry what the parsed view hides, such as passwords, tokens and session cookies in command lines, URLs and headers, so redact secrets before you paste a raw record into a chat, a note or an AI assistant.
 
-<Reveal summary="Annotated samples: Sysmon, syslog, CEF, auditd" variant="deep-dive">
+### Sysmon process creation, as XML event data
 
-**Sysmon Event ID 1 (process creation), XML event data:**
+<DefineTerm term="Sysmon" /> Event ID 1 records a process starting, and it is one of the richest records a Windows host produces. This one shows PowerShell launched from Word with an encoded command; <a href="/docs/alert/parsing/command-line/">Command line analysis</a> shows how to decode it.
 
-```xml
-<EventData>
-  <Data Name="UtcTime">2026-03-10 14:22:04.871</Data>
-  <Data Name="ProcessGuid">{6a1f0c3e-2b7d-65f0-4c1a-000000001a00}</Data>
-  <Data Name="ProcessId">8128</Data>
-  <Data Name="Image">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
-  <Data Name="CommandLine">powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA...</Data>
-  <Data Name="User">CORP\jdoe</Data>
-  <Data Name="LogonId">0x3e7a21</Data>
-  <Data Name="IntegrityLevel">Medium</Data>
-  <Data Name="ParentProcessGuid">{6a1f0c3e-2b7c-65f0-3b19-000000001a00}</Data>
-  <Data Name="ParentImage">C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE</Data>
-  <Data Name="ParentCommandLine">"WINWORD.EXE" /n "C:\Users\jdoe\Downloads\remittance.docm"</Data>
-</EventData>
-```
+<CodeAnnotate
+  title="Sysmon Event ID 1"
+  code={[
+    `<EventData>`,
+    `  <Data Name="UtcTime">2026-03-10 14:22:04.871</Data>`,
+    `  <Data Name="ProcessGuid">{6a1f0c3e-2b7d-65f0-4c1a-000000001a00}</Data>`,
+    `  <Data Name="ProcessId">8128</Data>`,
+    `  <Data Name="Image">C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe</Data>`,
+    `  <Data Name="CommandLine">powershell.exe -nop -w hidden -enc SQBFAFgAIAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQA...</Data>`,
+    `  <Data Name="User">CORP\\jdoe</Data>`,
+    `  <Data Name="LogonId">0x3e7a21</Data>`,
+    `  <Data Name="IntegrityLevel">Medium</Data>`,
+    `  <Data Name="ParentProcessGuid">{6a1f0c3e-2b7c-65f0-3b19-000000001a00}</Data>`,
+    `  <Data Name="ParentImage">C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE</Data>`,
+    `  <Data Name="ParentCommandLine">"WINWORD.EXE" /n "C:\\Users\\jdoe\\Downloads\\remittance.docm"</Data>`,
+    `</EventData>`,
+  ].join("\n")}
+  notes={[
+    { find: `Name="UtcTime"`, label: "Event time", note: "When the process started, in UTC. Sysmon always writes UTC here, so no time zone conversion is needed. Security 4688 keeps its time in the record header instead." },
+    { find: `Name="ProcessGuid"`, label: "Process GUID", note: "A unique ID Sysmon gives this process when it starts. Windows reuses process IDs, so a PID alone can point at the wrong process, while the GUID stays unique to this one." },
+    { find: `Name="ProcessId"`, label: "Process ID", note: "The PID, the number Task Manager shows for the process. Windows reuses these numbers after a process ends, so use it as a label and rely on the GUID for identity." },
+    { find: `Name="Image"`, label: "Program path", note: "The full path of the program that started. The path matters as much as the name: powershell.exe under System32 is the real binary, and the same name elsewhere would be a lookalike. Security 4688 calls this field NewProcessName." },
+    { find: `Name="CommandLine"`, label: "Command line", note: "Exactly what was passed to the program, which is where intent shows. Here -nop -w hidden -enc means no profile, a hidden window and an encoded payload. Security 4688 has a CommandLine field only if the audit policy that records command lines is turned on." },
+    { find: `Name="User"`, label: "User", note: "The account the process ran as, written DOMAIN\\name. Other sources name this field differently (SubjectUserName in Security 4688, suser in CEF), which the normalization section below covers." },
+    { find: `Name="LogonId"`, label: "Logon session", note: "Identifies the logon session the process belongs to. It matches the logon ID in the Security 4624 event that created the session, so it ties the process to a specific sign-in. Security 4688 calls it SubjectLogonId." },
+    { find: `Name="IntegrityLevel"`, label: "Integrity level", note: "How much privilege the process token carries: Medium is a standard user, High is an elevated administrator, and System is the operating system itself. Security 4688 expresses the same fact as TokenElevationType and MandatoryLabel." },
+    { find: `Name="ParentProcessGuid"`, label: "Parent process GUID", note: "The unique ID of the process that launched this one. Like the process GUID, it stays unique when PIDs are reused." },
+    { find: `Name="ParentImage"`, label: "Parent program path", note: "The program that launched this process. Here Word launched PowerShell, a pairing many detection rules watch for, because documents do not normally start script hosts. Security 4688 calls this ParentProcessName." },
+    { find: `Name="ParentCommandLine"`, label: "Parent command line", note: "How the parent was started. It shows Word opening a macro-enabled document named remittance.docm from the Downloads folder, which is the file that began this chain." },
+  ]}
+/>
 
-- <code>ProcessGuid</code> and <code>ParentProcessGuid</code> are the unique IDs of the process and its parent. Windows reuses PIDs, so a PID alone can point at the wrong process.
-- <code>CommandLine</code> and <code>ParentCommandLine</code> carry intent. <a href="/docs/alert/parsing/command-line/">Command line analysis</a> decodes the first one.
-- <code>LogonId</code> names the logon session the process belongs to (the matching 4624). <code>IntegrityLevel</code> says whether the token was elevated.
-- <code>UtcTime</code> is UTC. Security 4688 carries the same facts under other names (<code>NewProcessName</code>, <code>ParentProcessName</code>, <code>SubjectLogonId</code>, <code>TokenElevationType</code>, <code>MandatoryLabel</code>), and its <code>CommandLine</code> field exists only if the policy is on.
+### Firewall traffic in syslog
 
-**Syslog, the same firewall event in both framings:**
+<DefineTerm term="Syslog" /> comes in two framings, and most pipelines carry both. The two lines below are the same firewall event, the first in the modern RFC 5424 framing and the second in the older RFC 3164 framing, so you can see what the older one leaves out.
 
-```text
-<134>1 2026-03-10T14:22:05.003Z fw01.corp.example filterlog 2211 - - pass out tcp 10.20.4.17:51544 -> 198.51.100.23:443
-<134>Mar 10 14:22:05 fw01 filterlog[2211]: pass out tcp 10.20.4.17:51544 -> 198.51.100.23:443
-```
+<CodeAnnotate
+  title="One firewall event, two syslog framings"
+  code={`<134>1 2026-03-10T14:22:05.003Z fw01.corp.example filterlog 2211 - - pass out tcp 10.20.4.17:51544 -> 198.51.100.23:443
+<134>Mar 10 14:22:05 fw01 filterlog[2211]: pass out tcp 10.20.4.17:51544 -> 198.51.100.23:443`}
+  notes={[
+    { find: `<134>`, label: "Priority", note: "Facility 16 (local0) times 8, plus severity 6 (informational), which gives 134. It says which part of the device wrote the message and how urgent the device thought it was." },
+    { find: `1 2026-03-10T14:22:05.003Z`, label: "Version and timestamp", note: "The 1 is the RFC 5424 version. The timestamp that follows is complete: date, time to the millisecond, and a zone (Z means UTC)." },
+    { find: `fw01.corp.example filterlog 2211`, label: "Host, app and process ID", note: "The device that wrote the message, the program on it that produced the line, and that program's process ID." },
+    { find: `- -`, label: "Empty fields", note: "RFC 5424 reserves two more fields, a message ID and structured data. A dash means the device left that field empty." },
+    { find: `pass out tcp 10.20.4.17:51544 -> 198.51.100.23:443`, label: "Message", note: "The firewall's own description of the event: it let an outbound TCP connection pass from an internal address and port to an external address on port 443. The text after the header is free-form, so its layout differs by vendor." },
+    { find: `<134>`, nth: 2, label: "Priority", note: "The same priority value, written in the older framing." },
+    { find: `Mar 10 14:22:05`, label: "Timestamp without year or zone", note: "RFC 3164 timestamps carry no year and no time zone. Whatever time your console shows for a record like this, the collector decided it, so check how the collector is configured before you rely on it." },
+    { find: `fw01 filterlog[2211]:`, label: "Host, app and process ID", note: "The same three facts as in the first line, packed into the older layout. The host is the short name here, not the full domain name." },
+  ]}
+/>
 
-- <code>&lt;134&gt;</code> is the priority: facility 16 (local0) times 8, plus severity 6 (informational).
-- The RFC 5424 line (first) carries a version, a full timestamp with a zone, the host, app name and process ID, then empty message-ID and structured-data fields (<code>-</code>).
-- The RFC 3164 line (second) carries no year and no zone. Whatever time your <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> shows for it, the collector decided.
+### Secure web gateway events in CEF
 
-**CEF, a secure web gateway record:**
+<DefineTerm term="Common Event Format (CEF)" display="CEF" /> puts a fixed pipe-delimited header in front of space-separated key=value extensions, which is why so many security products can emit it. This record shows a secure web gateway allowing a request to a newly registered domain.
 
-```text
-CEF:0|ExampleVendor|SecureGateway|5.2|url-allowed|URL allowed|3|rt=1773152525003 suser=jdoe src=10.20.4.17 dst=198.51.100.23 request=https://cdn-relay.example/upd cat=Newly Registered Domain act=allowed
-```
+<CodeAnnotate
+  title="CEF record"
+  code={`CEF:0|ExampleVendor|SecureGateway|5.2|url-allowed|URL allowed|3|rt=1773152525003 suser=jdoe src=10.20.4.17 dst=198.51.100.23 request=https://cdn-relay.example/upd cat=Newly Registered Domain act=allowed`}
+  notes={[
+    { find: `CEF:0`, label: "Format and version", note: "Marks the line as CEF and gives the CEF version, 0. It is the first of seven pipe-delimited header fields." },
+    { find: `ExampleVendor`, label: "Vendor", note: "The company that makes the product that wrote the record." },
+    { find: `SecureGateway`, label: "Product", note: "The product itself, so you know which device or service the record came from." },
+    { find: `5.2`, label: "Product version", note: "The version of the product. Field meanings can change between versions, so the version matters when a field looks wrong." },
+    { find: `url-allowed`, label: "Signature ID", note: "The vendor's machine-readable identifier for this kind of event. It is stable, so it is the safest thing to match on." },
+    { find: `URL allowed`, label: "Event name", note: "The same event in words a person can read." },
+    { find: `|3`, label: "Severity", note: "A number the vendor assigns to the event, on a scale from 0 to 10. It reflects the vendor's judgment of the event type, not this particular activity." },
+    { find: `rt=1773152525003`, label: "Receipt time", note: "When the device received the event, in epoch milliseconds (UTC). Some devices write a formatted date here instead." },
+    { find: `suser=jdoe`, label: "Source user", note: "The user the event is attributed to. The same person is User in Sysmon and SubjectUserName in Security 4688, which is the naming difference normalization reconciles." },
+    { find: `src=10.20.4.17`, label: "Source address", note: "The IP address the request came from." },
+    { find: `dst=198.51.100.23`, label: "Destination address", note: "The IP address the request went to." },
+    { find: `request=https://cdn-relay.example/upd`, label: "Request URL", note: "The full URL that was requested. URLs can carry tokens and session identifiers, so redact them before sharing." },
+    { find: `cat=Newly Registered Domain`, label: "Category", note: "The gateway's classification of the destination. A value can contain spaces, and it runs until the next key begins." },
+    { find: `act=allowed`, label: "Action", note: "What the gateway did with the request. Here it allowed it, so the connection went through." },
+  ]}
+/>
 
-- Seven pipe-delimited header fields: <DefineTerm term="Common Event Format (CEF)" display="CEF" /> version, vendor, product, product version, signature ID, event name, severity.
-- Then space-separated <code>key=value</code> extensions. <code>rt</code> is the receipt time in epoch milliseconds (UTC). <code>suser</code>, <code>src</code>, <code>dst</code> and <code>request</code> are the user, source address, destination address and URL.
+### Linux process execution in auditd
 
-**auditd, a process execution on a Linux build server:**
+The Linux audit framework (<code>auditd</code>) writes key=value text, and one event is spread across several records that share a timestamp. This sample is a command run in bash on a build server: the first record says who ran which binary, and the second carries the arguments.
 
-```text
-type=SYSCALL msg=audit(1773152530.412:8812): arch=c000003e syscall=59 success=yes exit=0 ppid=2140 pid=2187 auid=1003 uid=1003 comm="bash" exe="/usr/bin/bash" key="exec"
-type=EXECVE msg=audit(1773152530.412:8812): argc=3 a0="bash" a1="-c" a2=69643B20756E616D65202D61
-```
-
-- One event spans several records that share the <code>msg=audit(...)</code> stamp: epoch seconds (UTC) plus a serial number. The <code>SYSCALL</code> record says who and which binary; the <code>EXECVE</code> record says the arguments.
-- The arguments arrive split across <code>a0</code> to <code>aN</code>. <code>a2</code> has no quotes because it is hex: auditd hex-encodes any argument that contains a space, a quote or a control character. It decodes to <code>id; uname -a</code>, which are the first discovery commands of a hands-on intruder, or of an administrator. A search for "uname" in the raw log misses it.
-- <code>auid</code> is the login user ID, which survives <code>sudo</code> and <code>su</code>. <code>uid</code> is the user the process ran as. When they differ, the person behind the process is the <code>auid</code>.
-
-</Reveal>
+<CodeAnnotate
+  title="auditd records for one event"
+  code={`type=SYSCALL msg=audit(1773152530.412:8812): arch=c000003e syscall=59 success=yes exit=0 ppid=2140 pid=2187 auid=1003 uid=1003 comm="bash" exe="/usr/bin/bash" key="exec"
+type=EXECVE msg=audit(1773152530.412:8812): argc=3 a0="bash" a1="-c" a2=69643B20756E616D65202D61`}
+  notes={[
+    { find: `type=SYSCALL`, label: "Record type", note: "A SYSCALL record says which program made a system call and who it ran as. Other record types in the same event, such as EXECVE below, add more detail." },
+    { find: `msg=audit(1773152530.412:8812)`, label: "Event stamp", note: "Epoch seconds (UTC) followed by a serial number. Records that share this stamp belong to one event, which is how you reassemble it." },
+    { find: `syscall=59`, label: "System call", note: "The number of the system call. On 64-bit x86, 59 is execve, which means a program was executed." },
+    { find: `ppid=2140 pid=2187`, label: "Parent and process ID", note: "The process ID of the new process and of the one that started it. Like Windows, Linux reuses these numbers." },
+    { find: `auid=1003`, label: "Login user ID", note: "The audit user ID, set when the person logged in. It survives sudo and su, so when it differs from uid, the person behind the process is the auid." },
+    { find: `uid=1003`, nth: 2, label: "User ID", note: "The user the process ran as. Here it matches the login user ID, so no account switch shows here." },
+    { find: `comm="bash" exe="/usr/bin/bash"`, label: "Program", note: "The short name of the command and the full path of the binary that ran. The path is the one to trust, because the short name can be set by the process itself." },
+    { find: `type=EXECVE`, label: "Arguments record", note: "The record that carries the command's arguments, joined to the SYSCALL record above by the shared stamp." },
+    { find: `msg=audit(1773152530.412:8812)`, nth: 2, label: "Same event stamp", note: "Identical to the stamp on the first record, which is what ties the two records into one event." },
+    { find: `argc=3 a0="bash" a1="-c"`, label: "Argument count and first arguments", note: "The command had three arguments, arriving split across a0, a1 and a2. These two are readable: the program name and the -c flag, which tells bash to run the next argument as a command." },
+    { find: `a2=69643B20756E616D65202D61`, label: "Hex-encoded argument", note: "It has no quotes because it is hex: auditd hex-encodes any argument that contains a space, a quote or a control character. It decodes to id; uname -a, which are the first discovery commands of a hands-on intruder, or of an administrator. A search for the word uname in the raw log would miss it." },
+  ]}
+/>
 
 ## Timestamps differ by format
 
@@ -193,13 +242,13 @@ Each format keeps its time in a different place and with different rules, so rea
 | <DefineTerm term="Common Event Format (CEF)" display="CEF" /> | <code>rt=</code> | Epoch milliseconds or <code>MMM dd yyyy HH:mm:ss</code>, depending on the device |
 | JSON (CloudTrail <code>eventTime</code>) | A named field | ISO 8601, UTC |
 
-Write times in UTC and in RFC 3339 form with an explicit offset (<code>2026-03-10T14:22:05Z</code>), so nobody downstream has to guess the zone. Note whether each timestamp is event time (when it happened) or ingest time (when the platform received it).
+When you write a time down, use UTC and the RFC 3339 form with an explicit offset (<code>2026-03-10T14:22:05Z</code>), so nobody who reads it later has to guess the zone. It also helps to note whether a timestamp is event time, when the activity happened, or ingest time, when the platform received it, because the two can differ by minutes.
 
 ## Normalization: one name for each field
 
 Each source names the same thing differently. The user is <code>User</code> in Sysmon, <code>SubjectUserName</code> in Security 4688, and <code>suser</code> in <DefineTerm term="Common Event Format (CEF)" display="CEF" />. <DefineTerm term="Normalization" display="Normalization" /> maps every source's vendor-specific fields onto a common schema, so the same concept has the same name no matter which source it came from. That is what lets one detection, one dashboard or one playbook work across sources.
 
-For you at Alert, there is one practical consequence. The name in the console is often the schema's name, not the name in the raw record, so know which is which. A few examples:
+In practice, this means the name you see in the console is often the schema's name rather than the name in the raw record, so it helps to know which is which. A few examples:
 
 | Concept | Windows raw | CEF | ECS | OCSF |
 |---|---|---|---|---|
@@ -208,7 +257,7 @@ For you at Alert, there is one practical consequence. The name in the console is
 | Command line | Sysmon 1 and Security 4688 <code>CommandLine</code> | A vendor extension; no standard key | <code>process.command_line</code> | <code>process.cmd_line</code> |
 | Event time | Sysmon <code>UtcTime</code> | <code>rt</code> | <code>@timestamp</code> | <code>time</code> |
 
-Your console almost certainly speaks one of the schemas below. Learn its field names for user, host, process and source IP first.
+Your console almost certainly uses one of the schemas below, and the field names for user, host, process and source IP are the ones worth learning first.
 
 <div class="schema-grid">
   <div class="schema-card">
@@ -268,15 +317,22 @@ Whatever schema your platform uses, normalization sorts fields into the same fou
 Normalization also flattens nested structures and harmonizes identifiers, such as turning <code>CORP\jdoe</code> and <code>jdoe</code> into one user. When a normalized field looks wrong, the raw record is the tiebreaker.
 
 <Callout variant="info" title="Data quality is half the work">
-Alerts often arrive without full metadata. Parent process missing, asset identifier truncated, <DefineTerm term="Command Line" display="command line" /> cut off at a byte boundary. Enrichment from <DefineTerm term="Configuration Management Database (CMDB)" display="CMDBs" />, identity directories (Active Directory, <DefineTerm term="Microsoft Entra ID (formerly Azure AD)" display="Microsoft Entra ID" />, <DefineTerm term="Okta" />), and <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> feeds (Google Threat Intelligence, which now carries Mandiant's research; CrowdStrike; <DefineTerm term="Recorded Future" />) is meant to fill those in before the alert reaches you. When it did not, name the gap, and take missing company context from the asset or app registry or company docs rather than from logs.
+Alerts often arrive without full metadata: the parent process may be missing, an asset identifier truncated, or the <DefineTerm term="Command Line" display="command line" /> cut off at a byte boundary. Enrichment from <DefineTerm term="Configuration Management Database (CMDB)" display="CMDBs" />, identity directories (Active Directory, <DefineTerm term="Microsoft Entra ID (formerly Azure AD)" display="Microsoft Entra ID" />, <DefineTerm term="Okta" />), and <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> feeds (Google Threat Intelligence, which now carries Mandiant's research; CrowdStrike; <DefineTerm term="Recorded Future" />) is meant to fill those gaps before the alert reaches you. When it has not, name the gap, and take missing company context from the asset or app registry or from company docs.
 </Callout>
 
 <Callout variant="info" title="Severity and confidence are two different fields">
-The detection-metadata kind carries two fields that read alike and mean different things. <strong>Severity</strong> is the detection engineer's estimate of how bad the activity would be if real, set when the rule was written, before your environment entered the picture. <strong>Confidence</strong> is the detector's estimate of how likely the match is to be what it claims: a statement about the rule's precision, not about the threat. A critical-severity, low-confidence alert and a medium-severity, high-confidence alert say different things about the same queue.
+The detection-metadata kind carries two fields that read alike and mean different things.
+
+<ul>
+  <li><strong>Severity</strong> is the detection engineer's estimate of how bad the activity would be if it were real. It is set when the rule is written, before your environment enters the picture.</li>
+  <li><strong>Confidence</strong> is the detector's estimate of how likely the match is to be what it claims. It is a statement about the rule's precision, not about the threat.</li>
+</ul>
+
+<p class="intro-after-list">A critical-severity, low-confidence alert and a medium-severity, high-confidence alert therefore say different things: the first describes a serious outcome that may well be a false match, and the second a milder outcome that is probably real.</p>
 </Callout>
 
-<Callout variant="info" title="For platform owners, not the triage queue">
-Maintaining the normalization layer is engineering work, not triage work. If you own the pipeline rather than the queue: document and version the mapping logic, test mappings against representative payloads before rollout, review on a cadence so vendor format drift gets caught early, and share ownership across <DefineTerm term="Security Operations" display="security operations" />, data engineering, and tool owners. Tools that help: <DefineTerm term="Cribl" />, <DefineTerm term="Logstash" />, <DefineTerm term="Fluentd" /> and Fluent Bit, Vector, the OpenTelemetry Collector, and the native normalization in modern <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEMs" />. The analyst's job is narrower: know which schema your console speaks and what got dropped on the way in.
+<Callout variant="info" title="If you maintain the normalization pipeline">
+Maintaining the normalization layer is engineering work. If you own the pipeline, document and version the mapping logic, test mappings against representative payloads before rollout, review on a cadence so vendor format drift gets caught early, and share ownership across <DefineTerm term="Security Operations" display="security operations" />, data engineering, and tool owners. Tools that help: <DefineTerm term="Cribl" />, <DefineTerm term="Logstash" />, <DefineTerm term="Fluentd" /> and Fluent Bit, Vector, the OpenTelemetry Collector, and the native normalization in modern <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEMs" />. If you only read alerts, it is enough to know which schema your console uses and what got dropped on the way in.
 </Callout>
 
 ## Check yourself
@@ -287,7 +343,7 @@ Look at the Sysmon record and the <DefineTerm term="Common Event Format (CEF)" d
 The Sysmon record is XML event data. Its time is <code>UtcTime</code>, which is UTC, and its user is <code>User</code>, written as <code>CORP\jdoe</code> with a domain prefix. The CEF record is a pipe-delimited header followed by key=value extensions. Its time is <code>rt</code>, epoch milliseconds in UTC, and its user is <code>suser</code>, written as <code>jdoe</code>. Those two names for one person are what normalization exists to reconcile. The firewall lines are <DefineTerm term="Syslog" display="syslog" />: the first is RFC 5424 with a full timestamp and zone, and the second is RFC 3164 with no zone, so the collector decided its time and you should not trust it until you know the collector's configuration.
 </Reveal>
 
-For practice reading a full record, <a href="/docs/labs/#lab-1">Lab 1</a> starts from a scheduled-task event. Its later steps go beyond Alert into Uncover.
+For practice reading a full record, <a href="/docs/labs/#lab-1">Lab 1</a> starts from a scheduled-task event.
 
 <KeyTakeaway>
 Recognize the format, find the field, and know which name in the console matches which name in the raw record. <DefineTerm term="Schema Normalization" display="Schema normalization" /> (OCSF, ECS, Splunk CIM, ASIM, UDM) is why those names differ, and the raw record is what settles a disagreement.

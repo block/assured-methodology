@@ -1,13 +1,14 @@
 ---
 title: "Process relationships"
 description: "Read the parent lineage an alert gives you. Recognize expected and suspicious chains, macOS signature signals, and the evasions that make a process tree lie."
-techVerified: "2026-11-30"
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import CaseStudy from "@/components/assured/CaseStudy.astro";
 import Reveal from "@/components/assured/Reveal.astro";
+import CodeAnnotate from "@/components/assured/CodeAnnotate.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -19,7 +20,7 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="Operating systems have predictable process lineages, and deviations from them are informative. An alert that shows a parent and grandparent gives you enough to judge whether the chain is expected. Rebuilding the tree beyond what the alert shows is Uncover."
+  lede="Operating systems have predictable process lineages, and deviations from them are informative. An alert that shows a parent and grandparent gives you enough to judge whether the chain is expected."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
@@ -66,8 +67,6 @@ And on macOS, where <a href="/docs/alert/example/#example-b">Example B</a> in th
   </div>
 </div>
 
----
-
 ## Reading a macOS tree: signatures and notarization
 
 Example B hands you this tree. Here is how to read it:
@@ -101,22 +100,18 @@ On macOS the tree gives you two extra parse targets that Windows lineage does no
 
 Where does this <DefineTerm term="Telemetry" display="telemetry" /> come from? <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> agents on macOS consume the Endpoint Security framework for process and signing events; the [formats and normalization page](/docs/alert/parsing/multi-format/) covers the per-platform sources. The tells transfer directly: a hollowed-svchost equivalent does not exist on macOS, but "helper whose ancestry leads outside its app," "signed binary in the wrong path," and "unsigned process in a signed tree" are the same lineage-plus-trust reasoning this page teaches for Windows.
 
----
-
 ## What to flag
 
 <Callout variant="info" title="Suspicious lineage signals">
 - **Unexpected origins.** `notepad.exe` spawning `cmd.exe` or `powershell.exe`. Notepad should not be spawning anything.
 - **Compressed timing.** Multiple processes launching within sub-second intervals suggests scripted automation. Installers and build systems produce the same burst legitimately, so weigh the parent process before reading the burst as hostile.
 - **Office spawning shells.** `winword.exe → cmd.exe → powershell.exe` is the classic macro-execution chain (rarer since Office began blocking macros in internet-sourced files by default in 2022).
-- **Paste-and-run (ClickFix).** `explorer.exe → powershell.exe` or `mshta.exe` (or Windows Terminal → <DefineTerm term="PowerShell" /> in newer variants), with flags such as `-w h` and `iex(irm ...)`. The user ran it themselves, so no exploit or attachment appears in the tree. Confirming that is Uncover.
+- **Paste-and-run (ClickFix).** `explorer.exe → powershell.exe` or `mshta.exe` (or Windows Terminal → <DefineTerm term="PowerShell" /> in newer variants), with flags such as `-w h` and `iex(irm ...)`. The user ran it themselves, so no exploit or attachment appears in the tree.
 - **Other post-macro delivery.** A shortcut (`.lnk`) or script launched from a mounted ISO or an extracted archive (`wscript.exe`, `mshta.exe`, `cmd.exe` under explorer.exe), or `msiexec.exe` installing a package straight from a browser download.
 - **System binaries in the wrong context.** A <DefineTerm term="System Binary" display="system binary" /> (lsass.exe, services.exe, svchost.exe) running as a standard user, or from outside System32, or with an unexpected parent.
 </Callout>
 
 A direct spawn of `msdt.exe` by `winword.exe` strongly suggests exploitation of <DefineTerm term="Follina">CVE-2022-30190. A vulnerability in the Microsoft Support Diagnostic Tool that allowed a malicious Office document to trigger remote code execution via a crafted URL handler.</DefineTerm>, where a malicious document triggers the Microsoft Support Diagnostic Tool to run attacker-controlled code. (Microsoft patched <DefineTerm term="Follina (CVE-2022-30190)" display="Follina" /> in the June 2022 cumulative updates and has deprecated MSDT itself, so on a patched host the chain is rare. Any Office process spawning msdt.exe is still a strong signal on its own.)
-
----
 
 ## Common malicious chains
 
@@ -285,12 +280,7 @@ winword.exe (PID 6120)
 ```
 
 The chain alone is enough to recognize the pattern: macro execution from a document, shell launch, scripted download cradle, <DefineTerm term="Command and Control (C2)" display="command-and-control" /> establishment. The exact IP is not the point. The shape of the chain is. <a href="/docs/alert/example/#example-a">Example A</a> reaches the same cradle with no document at all: the user pastes a command into the Run dialog, so the whole tree is explorer.exe → powershell.exe.
-
-The email, its other recipients, the network and file activity, and how the macro got permission to run are all Uncover questions. The alert does not answer them, and Alert does not go looking.
-
 </CaseStudy>
-
----
 
 <span id="reconstructing-the-tree"></span>
 
@@ -301,37 +291,35 @@ A tree in a console is a reconstruction, stitched together from individual proce
 1. **Creator versus parent.** They are usually the same process. They differ when a broker launches something for another process (<code>wmiprvse.exe</code> for WMI, <code>services.exe</code> for a service, a COM server, the Secondary Logon service for runas) and when the parent was deliberately forged (see <DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" /> below). When the parent shown is a broker, the process that asked is one hop further back.
 2. **Missing links.** A parent with no creation event of its own is a visibility gap. Name it as one rather than filling it with the most likely story.
 3. **Exited parents.** A child keeps its parent's PID after the parent exits, so a tree can show no parent at all, or a new process that inherited the number. Treat that as a gap too.
-4. **Unique IDs.** A correct tree is built on a unique process ID (<code>ProcessGuid</code> or the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />'s own), never on PID alone. Doing that join yourself is Uncover.
+4. **Unique IDs.** A correct tree is built on a unique process ID (<code>ProcessGuid</code> or the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />'s own), never on PID alone. The sample below shows why.
 
-<Reveal summary="In Uncover: why a PID join goes wrong (annotated sample)" variant="deep-dive">
+<Reveal summary="Annotated sample: why a PID alone is not a safe key" variant="deep-dive">
 
-This is here so you can see what the unique ID in an alert is for. Doing the join is <a href="/docs/uncover/">Uncover</a> work. Three Sysmon Event ID 1 records from one laptop on one day, trimmed to the join fields. The samples are fictional; the field names are real.
+Three Sysmon Event ID 1 records from one laptop on one day, trimmed to the join fields. They show why an alert carries a unique process ID and not just a PID. The samples are fictional; the field names are real.
 
-```text
-UtcTime                  ProcessGuid                             ProcessId  Image
-2026-03-10 09:02:17.114  {6a1f0c3e-1a02-65f0-2210-000000001a00}  7500       OneDrive.exe     (exited 09:40)
-2026-03-10 14:20:51.302  {6a1f0c3e-2b7c-65f0-3b19-000000001a00}  7500       WINWORD.EXE
-2026-03-10 14:22:04.871  {6a1f0c3e-2b7d-65f0-4c1a-000000001a00}  8128       powershell.exe
-                         ParentProcessGuid={6a1f0c3e-2b7c-65f0-3b19-000000001a00}  ParentProcessId=7500
-```
+<CodeAnnotate
+  title="Three process-creation records"
+  code={[
+    `UtcTime                  ProcessGuid                             ProcessId  Image`,
+    `2026-03-10 09:02:17.114  {6a1f0c3e-1a02-65f0-2210-000000001a00}  7500       OneDrive.exe     (exited 09:40)`,
+    `2026-03-10 14:20:51.302  {6a1f0c3e-2b7c-65f0-3b19-000000001a00}  7500       WINWORD.EXE`,
+    `2026-03-10 14:22:04.871  {6a1f0c3e-2b7d-65f0-4c1a-000000001a00}  8128       powershell.exe`,
+    `                         ParentProcessGuid={6a1f0c3e-2b7c-65f0-3b19-000000001a00}  ParentProcessId=7500`,
+  ].join("\n")}
+  notes={[
+    { find: "OneDrive.exe", label: "First use of PID 7500", note: "OneDrive held PID 7500 until 09:40. A join on ParentProcessId alone returns this record as a candidate parent, and a query that keeps the first match puts PowerShell under OneDrive." },
+    { find: "WINWORD.EXE", label: "PID 7500 reused", note: "Word started later the same day and was given the same PID, so PID 7500 was used twice." },
+    { find: "ParentProcessGuid", label: "Unique parent ID", note: "This GUID matches exactly one record, Word's. It is unique per process start, which is the whole point of it." },
+  ]}
+/>
 
-- PID 7500 was used twice that day. A join on <code>ParentProcessId</code> alone returns both OneDrive and Word as candidate parents, and a query that keeps the first match puts <DefineTerm term="PowerShell" /> under OneDrive.
-- <code>ParentProcessGuid</code> matches exactly one record, Word's. The GUID is unique per process start, which is the whole point of it.
-- Without Sysmon, use the EDR's own unique process ID, or join on host plus PID plus a start time that falls inside the parent's lifetime, and treat the join as weaker.
+Without Sysmon, use the EDR's own unique process ID, or join on host plus PID plus a start time that falls inside the parent's lifetime, and treat the join as weaker.
 
 </Reveal>
-
----
 
 ## Visualization tools
 
 Tree visualization makes anomalies obvious. At Alert, the tree comes from the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> console's view of the alert (CrowdStrike Falcon, SentinelOne, Microsoft Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" />), which shows the tree as it was when the alert fired. That is the one you want, because a process that has since exited is gone from anything that shows the host as it is now.
-
-<Callout variant="info" title="In Uncover">
-Live host inspection (Sysinternals Process Explorer, System Informer) and fleet collection (Velociraptor, osquery) are <a href="/docs/uncover/">Uncover</a> tools. So is rebuilding a tree from Sysmon events in your <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />. The first shows current state only, and the second asks every host the same question at once. Neither is part of reading an alert.
-</Callout>
-
----
 
 ## Evasion to know about
 
@@ -391,11 +379,11 @@ Under all of these sits one more layer: if the EDR agent itself is silenced (for
 An <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> alert on a finance workstation shows <code>rundll32.exe</code> with <code>explorer.exe</code> as its parent. Its command line loads a <DefineTerm term="Dynamic Link Library (DLL)" display="DLL" /> from <code>%LOCALAPPDATA%\Temp</code>. That is everything the alert says. Read it before you open the answer: is the lineage expected, what stands out, and what can this alert not tell you?
 
 <Reveal summary="One way to answer">
-<code>explorer.exe → rundll32.exe</code> is plausible on its own, because a user can open control-panel applets that way, so the lineage does not settle it. What stands out is the DLL path: a user-writable temp directory, which makes this a LOLBin chain (a trusted <DefineTerm term="System Binary" display="system binary" /> loading content it should not) and puts the DLL in the position of the payload. What the alert cannot tell you is whether <code>explorer.exe</code> really created <code>rundll32.exe</code>. Sysmon and Security 4688 record only the reported parent, so a forged parent (<DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" />, above) looks identical here. Comparing the reported parent with the creator the EDR recorded is an Uncover question.
+<code>explorer.exe → rundll32.exe</code> is plausible on its own, because a user can open control-panel applets that way, so the lineage does not settle it. What stands out is the DLL path: a user-writable temp directory, which makes this a LOLBin chain (a trusted <DefineTerm term="System Binary" display="system binary" /> loading content it should not) and puts the DLL in the position of the payload. What the alert cannot tell you is whether <code>explorer.exe</code> really created <code>rundll32.exe</code>. Sysmon and Security 4688 record only the reported parent, so a forged parent (<DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" />, above) looks identical here. Comparing the reported parent with the creator the EDR recorded is done in <a href="/docs/uncover/">Uncover</a>.
 </Reveal>
 
 <KeyTakeaway>
-Reading the lineage the alert gives you tells you whether the chain is expected and which links are missing. Rebuilding the tree beyond that, by joining on unique IDs or inspecting hosts, is Uncover.
+Reading the lineage the alert gives you tells you whether the chain is expected and which links are missing.
 </KeyTakeaway>
 
 <ContinueCard

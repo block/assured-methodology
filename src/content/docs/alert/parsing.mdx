@@ -1,29 +1,25 @@
 ---
-title: "Reading any alert"
-description: "A short checklist for understanding every data point in an alert, and the field-reference pages behind it."
-techVerified: "2026-11-30"
+title: "A checklist for reading an alert"
+description: "A step-by-step checklist for understanding every data point in an alert, and the field-reference pages behind it."
+techVerified: "2026-12-01"
 ---
 
-import Callout from "@/components/assured/Callout.astro";
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import ContinueCard from "@/components/assured/ContinueCard.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
 import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import "@/styles/pages/alert.css";
+import "@/styles/pages/alert-r2-a.css";
 
 <SubPageHero
   phase="alert"
-  lede="Reading an alert means understanding every data point in it: names, timestamps, paths, command lines, IPs. The checklist on this page works for any alert from any source. It stays inside the alert and what your company already documents. Queries and log pulls belong to Uncover."
+  lede="Reading an alert means understanding every data point in it: names, timestamps, paths, command lines, IP addresses. The checklist on this page works for any alert from any source, and the field-reference pages behind it go deeper on each kind of data."
 />
 
 <PillNav chapter="alert" />
 
-<Callout variant="info" title="Where this fits in Alert">
-The detection pages explain why the alert fired. This page explains what the data in it means. <DefineTerm term="Parsing" /> here means reading each field until you can say what it is, where its value came from, and whether it is populated. Without that, you are working from the alert's title alone.
-</Callout>
-
-This matters because adversaries hide their intent inside the very fields you read. An <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> alert might report `powershell.exe` executing with an encoded command parameter. Until you decode it, the attacker's intent stays obscured.
+The detection pages explain why the alert fired. This page explains what the data in it means. <DefineTerm term="Parsing" /> here means reading each field until you can say what it is, where its value came from, and whether it is populated. That matters because adversaries hide their intent inside the very fields you read: an <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> alert might report `powershell.exe` running with an encoded command parameter, and until you decode it the attacker's intent stays obscured.
 
 ## What parsing has to handle
 
@@ -48,19 +44,18 @@ Modern <DefineTerm term="Security Operations Center (SOC)" display="SOCs" /> ing
   </div>
 </div>
 
-Good reading decodes what the alert contains, notes what the alert does not have, and takes missing context from company sources (the asset or app registry, company docs) rather than from logs.
+Good reading decodes what the alert contains, notes what the alert does not have, and fills gaps in context from company sources such as the asset or app registry and company docs.
 
 ---
 
 ## The checklist
 
-Seven steps, in order, for any alert. Not every alert needs every step: skip the ones the alert has no data for. Where a field-reference page teaches a step in depth, the step links to it.
+Work through these steps in order for any alert, skipping any step the alert has no data for. Where a field-reference page teaches a step in depth, the step links to it.
 
 <ol class="checklist-steps">
   <li class="checklist-step">
-    <p class="checklist-step__title">Read every field in the alert's own record.</p>
-    <p>Note which <DefineTerm term="Telemetry" display="telemetry" /> source and format produced it. Fields the console's parsed view dropped or renamed are still in the raw record.</p>
-    <p>For each field, know what it means, where its value came from, and whether it is populated. A field you cannot explain is a question to answer before you move on.</p>
+    <p class="checklist-step__title">Identify the source and the format of the record.</p>
+    <p>Note which <DefineTerm term="Telemetry" display="telemetry" /> source produced the alert and what format its record is in. Fields that the console's parsed view dropped or renamed are still in the raw record, so open the raw record when anything looks missing.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/multi-format/">Go deeper: Formats and normalization →</a>
   </li>
   <li class="checklist-step">
@@ -68,35 +63,29 @@ Seven steps, in order, for any alert. Not every alert needs every step: skip the
     <p>Convert every timestamp to UTC in RFC 3339 form, and note whether it is event time or ingest time. An RFC 3164 <DefineTerm term="Syslog" display="syslog" /> line carries no zone and no year, so the collector decided its time.</p>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Name what the alert does not contain.</p>
-    <p>An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding; "no command line" is a guess. Naming the gap keeps you from reading absence as evidence.</p>
+    <p class="checklist-step__title">Read each field for what it means.</p>
+    <p>For every field, know what it is, where its value came from, and whether it is populated. A field you cannot explain is a question to answer before you move on. Which fields matter depends on the kind of alert:</p>
+    <ul>
+      <li>For a process alert, the command line, the parent and grandparent process as the alert lists them, and whether that chain is expected. On macOS, add the signature, Team ID, notarization and install path, which say who published the binary rather than what it did.</li>
+      <li>For a network alert, the destination, port, owning process, bytes sent, domain and TLS details.</li>
+      <li>For a file alert, the path, name, hash, size, signer, creating process and timestamps.</li>
+      <li>For a cloud or identity alert, the <DefineTerm term="Application Programming Interface (API)" display="API" /> call and the identity behind it, as the record names them. For a sign-in, add whether it was interactive or non-interactive, and the session ID.</li>
+    </ul>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Decode the command the alert contains.</p>
-    <p>If the alert carries an obfuscated or encoded command, use a deobfuscation tool to decode it (Base64, then UTF-16LE for <DefineTerm term="PowerShell" />). Normalize flag prefixes before you match on them. Checking whether the decoded command actually ran is Uncover.</p>
+    <p class="checklist-step__title">Decode anything that is encoded.</p>
+    <p>If the alert carries an obfuscated or encoded command, decode it with a deobfuscation tool (Base64, then UTF-16LE for <DefineTerm term="PowerShell" />), and normalize flag prefixes before you match on them.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/command-line/">Go deeper: Command line analysis →</a>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Read the lineage the alert gives you.</p>
-    <p>Read the parent and grandparent process as the alert lists them, and decide whether that chain is expected. On macOS, read the signature, Team ID, notarization and install path as evidence about who published the binary, not about what it did. Rebuilding the tree beyond what the alert shows is Uncover.</p>
-    <a class="checklist-step__more" href="/docs/alert/parsing/process-relationships/">Go deeper: Process relationships →</a>
-  </li>
-  <li class="checklist-step">
-    <p class="checklist-step__title">For cloud and identity alerts, read the verb and the actor.</p>
-    <p>The <DefineTerm term="Application Programming Interface (API)" display="API" /> call and the identity behind it, as the record names them; for sign-ins, interactive or non-interactive, and the session ID.</p>
-    <a class="checklist-step__more" href="/docs/alert/parsing/cloud-identity/">Go deeper: Cloud and identity logs →</a>
+    <p class="checklist-step__title">Note what the alert does not contain.</p>
+    <p>An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding, while "no command line" is a guess. Naming the gap keeps you from reading absence as evidence.</p>
   </li>
   <li class="checklist-step">
     <p class="checklist-step__title">Redact before you share.</p>
-    <p>Strip passwords, tokens and session cookies before anything goes into a chat, a note or an AI assistant, and keep the raw original where it is. Then write down only what the alert looks for, why it fired, and anything you had to decode or look up that the alert did not say.</p>
+    <p>Strip passwords, tokens and session cookies before anything goes into a chat, a note or an AI assistant, and keep the raw original where it is.</p>
   </li>
 </ol>
-
-<Callout variant="info" title="Not at Alert: this is Uncover">
-Running queries for everything a process or its parent did, tying a connection to a process across network logs, and checking what landed on disk all need log data the alert does not contain. They happen in <a href="/docs/uncover/">Uncover</a>. The <a href="/docs/alert/parsing/network/">network</a> and <a href="/docs/alert/parsing/file-system/">file</a> pages teach how to read those fields when the alert carries them, and nothing more.
-</Callout>
-
-Most of what Alert needs is already in the alert, or in company sources such as the asset or app registry and company docs. If you are gathering it by hand, ask whether enrichment should have put it in the alert.
 
 ---
 
@@ -132,7 +121,7 @@ Six field-reference pages sit behind the checklist. One covers formats and norma
   <a href="/docs/alert/parsing/network/" class="parsing-surface">
     <span class="parsing-surface__num">03</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
-    <h3>Network correlation</h3>
+    <h3>Network alert fields</h3>
     <p>Read the fields a network alert carries: destination, port, process, bytes, domain and TLS details.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
@@ -140,7 +129,7 @@ Six field-reference pages sit behind the checklist. One covers formats and norma
   <a href="/docs/alert/parsing/file-system/" class="parsing-surface">
     <span class="parsing-surface__num">04</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
-    <h3>File system activity</h3>
+    <h3>File alert fields</h3>
     <p>Read the fields a file alert carries: path, name, hash, size, signer, creating process and timestamps.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
@@ -157,7 +146,7 @@ Six field-reference pages sit behind the checklist. One covers formats and norma
 ---
 
 <KeyTakeaway>
-Reading an alert means understanding every data point in it. The checklist is the same for every alert: the raw record, the clock, the gaps, the decode, the lineage the alert gives you, the identity, then redact. Anything that needs a query is Uncover.
+Reading an alert means understanding every data point in it. The checklist is the same for every alert: identify the source and format, fix the clock, read each field, decode what is encoded, note the gaps, and redact before sharing.
 </KeyTakeaway>
 
 <ContinueCard

@@ -1,7 +1,7 @@
 ---
 title: "Alert validation"
-description: "Understand whether an alert is expected for this business. Four validation checks and two strategies that use only the alert, its detection and company sources, plus what Alert can and cannot conclude."
-techVerified: "2026-11-30"
+description: "Decide whether an alert is expected for this business. Four validation checks and two strategies that read the alert, its detection and company sources, and the one close Alert can make."
+techVerified: "2026-12-01"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -13,6 +13,7 @@ import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/alert.css";
 import "@/styles/pages/alert-b.css";
+import "@/styles/pages/alert-r2-c.css";
 
 <SubPageHero
   phase="alert"
@@ -23,30 +24,47 @@ import "@/styles/pages/alert-b.css";
 
 In most <DefineTerm term="Security Operations Center (SOC)" display="SOCs" />, the majority of alerts turn out to be routine activity or <DefineTerm term="False Positive" display="false positives" />. Without validation, analysts either spend time on noise they should have dismissed or (worse) dismiss something real because nothing told them it was different. Validation is what converts a raw signal into a decision the analyst can defend later.
 
-<Callout variant="info" title="How far to go in Alert">
-Alert validation uses three sources: the alert itself, the detection behind it, and company sources such as the asset and app registry and company documents. Most of it should already be in the alert when it fires. Anything that needs queries or logs, or a look at the user or host behind the alert, happens in a later phase: Subject covers who and what the entity is, Scope plans what to check, and Uncover runs the queries. The [Alert transition](/docs/alert/transition/) covers moving on.
+<Callout variant="info" title="What validation reads">
+Validation reads three sources: the alert itself, the detection behind it (its logic, its history and its tuning notes), and company sources such as the asset and app registry and company documents.
 </Callout>
 
 ## What validation decides
 
-Alert can answer one question with confidence: is this activity expected for this business?
+Validation settles one question for every alert: is this activity expected for this business, and does something in the alert tell it apart from an attack? The answer sends the alert one of two ways.
 
-- If it is expected, and something in the alert itself shows it (a signed tool, a known path, a vendor destination), the alert closes at Alert as a <DefineTerm term="False Positive" display="false positive" />. The rule is too broad, so the close carries a <DefineTerm term="Tuning Request" display="tuning request" /> for a narrow exclusion.
-- If it is not expected, or you cannot tell, the alert moves on to Subject.
+<div class="decision-flow">
+  <div class="decision-flow__box decision-flow__box--alert">
+    <p><span class="decision-flow__tag">The alert</span>A detection fired, and the analyst has read its fields and what the rule looks for.</p>
+  </div>
+  <div class="decision-flow__arrow" aria-hidden="true"></div>
+  <div class="decision-flow__box decision-flow__box--question">
+    <p><span class="decision-flow__tag">The question</span>Is this activity expected for this business, and does something in the alert tell it apart from an attack?</p>
+  </div>
+  <div class="decision-flow__arrow" aria-hidden="true"></div>
+  <div class="decision-flow__outcomes">
+    <div class="decision-outcome decision-outcome--close">
+      <p class="decision-outcome__answer">Yes, and the alert shows it</p>
+      <p class="decision-outcome__title">Close as a false positive</p>
+      <p>A signed tool, a known path or a vendor destination in the alert marks the activity as expected, so the rule is too broad. The close carries a <DefineTerm term="Tuning Request" display="tuning request" /> for a narrow exclusion.</p>
+    </div>
+    <div class="decision-outcome decision-outcome--move">
+      <p class="decision-outcome__answer">No, or you cannot tell</p>
+      <p class="decision-outcome__title">Move on to Subject</p>
+      <p>The alert stays open and goes to <a href="/docs/subject/">Subject</a>, where the user, host or account behind it is looked at.</p>
+    </div>
+  </div>
+</div>
 
-The test behind that close: what tells the expected activity apart from an attack? If it is something in the alert, the rule is too broad, and that is a false positive you can call at Alert. If only who acted and whether they were allowed tells it apart, the rule is right, and the close is a [benign true positive](/docs/glossaries/assured/#benign-true-positive). That needs Subject, and it does not tune the rule, because an exclusion would hide an attacker doing the same thing.
+The question has two halves because they separate a <DefineTerm term="False Positive" display="false positive" /> from a <a href="/docs/glossaries/assured/#benign-true-positive">benign true positive</a>. When something in the alert itself tells the expected activity apart, the rule is too broad, so a narrow exclusion fixes it without losing coverage and the close is a false positive. When only who acted and whether they were allowed tells it apart, the rule is right, so the close is a benign true positive that gets decided at Subject, and the rule is left alone because an exclusion would hide an attacker doing the same thing.
 
-Alert cannot call an alert a <DefineTerm term="True Positive" display="true positive" />, and it cannot call activity malicious. Both need the logs that Uncover gathers: a rule matching what it describes shows the logic worked, not what the activity was. Closes that happen at Subject or Scope can be true or false positives, but they are always benign. Anything malicious needs Uncover.
+A close at Alert is therefore always a false positive: the alert on its own can show that activity is expected, but it cannot show what the activity was. Calling activity malicious, or confirming a <DefineTerm term="True Positive" display="true positive" />, takes the evidence gathered later, because a rule matching what it describes proves the logic worked and says nothing about intent.
 
-Two narrow exceptions:
+Two narrow exceptions sit outside that question:
 
-- **A duplicate** of an alert already being worked is attached to that alert. That is a status, not a verdict.
-- **A detection test** whose marker is in the alert itself. The rule worked, and you do not want it tuned out. Most teams route these away before they reach an analyst.
+- A duplicate of an alert already being worked is attached to that alert, which is a status rather than a verdict.
+- A detection test whose marker is in the alert itself means the rule worked and should not be tuned out. Most teams route these away before they reach an analyst.
 
-The full verdict, with both of its axes, is recorded when the alert closes: see the <a href="/docs/glossaries/assured/#two-axis-verdict">two-axis verdict</a>. [What a benign close teaches](/docs/risk/false-positive/) covers what each outcome feeds back, and [closing early](/docs/fast-path/) covers when stopping at Alert is enough.
-
-<span id="deconflict-authorized-activity"></span>
-Deconfliction (red-team exercises, change windows, other teams) is not an Alert step. An alert arriving is not something to deconflict; that happens after Uncover has found activity to check.
+<p class="intro-after-list">The full verdict, with both of its axes, is recorded when the alert closes: see the <a href="/docs/glossaries/assured/#two-axis-verdict">two-axis verdict</a>. <a href="/docs/risk/false-positive/">What a benign close teaches</a> covers what each outcome feeds back, and <a href="/docs/fast-path/">closing early</a> covers when stopping at Alert is enough.</p>
 
 ## Why validation matters
 
@@ -102,28 +120,27 @@ Each alert deserves a balanced read from four perspectives, and each check answe
 
 <Reveal summary="Environmental context: Is this normal for this business?" accent="subject">
 <div class="check-body">
-  <p>An action that is suspicious in one organization is routine in another. This check asks whether the activity fits how this business works: the tools it uses, its operational schedules, its network layout. That understanding is learned over time, from company sources (the asset and app registry, company documents) and from what earlier alerts from this rule turned out to be. It is where a generic alert becomes specific.</p>
-  <p>Nothing here needs another team's sign-off. If the answer needs data the alert does not contain, the question moves to a later phase.</p>
+  <p>An action that is suspicious in one organization is routine in another, so this check asks whether the activity fits how this business works: the tools it uses, its operational schedules, its network layout. That understanding is learned over time, from company sources such as the asset and app registry and company documents, and from what earlier alerts from this rule turned out to be. It is the check that turns a generic alert into a specific one.</p>
 </div>
 </Reveal>
 
 <Reveal summary="Threat intelligence: How does this fit the broader threat landscape?" accent="uncover">
 <div class="check-body">
-  <p>What is already known about the technique or indicator the alert names: its <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> mapping, how the detection's author describes it, and any intelligence enrichment attached to the alert. Campaign attribution and wider intelligence work belong to [Uncover](/docs/uncover/threat-intelligence/).</p>
+  <p>What is known about the technique or indicator the alert names: its <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> mapping, how the detection's author describes it, and any intelligence enrichment attached to the alert, such as the reputation or prevalence of an indicator.</p>
 </div>
 </Reveal>
 
 <Reveal summary="Business impact: If this is real, what is the consequence?" accent="escalation">
 <div class="check-body">
   <p>Operational disruption, regulatory and contractual exposure (<DefineTerm term="Health Insurance Portability and Accountability Act (HIPAA)" display="HIPAA" />, <DefineTerm term="General Data Protection Regulation (GDPR)" display="GDPR" />, <DefineTerm term="Sarbanes-Oxley Act (SOX)" display="SOX" />, SEC disclosure, state breach-notification laws; PCI DSS by card-brand contract; see <a href="/docs/scope/regulatory/">Scope's regulatory pillar</a>), financial cost, reputational risk.</p>
-  <p>The business check is what makes prioritization defensible. It measures what is at stake, so it raises the bar for closing; it does not vote on whether the activity is malicious. The asset's classification is gathered in Subject.</p>
+  <p>At Alert this check works from what the detection's own documentation says is at stake if the behavior is real. That is what makes prioritization defensible: the check measures the consequence, so it raises the bar for closing, and it does not vote on whether the activity is malicious.</p>
 </div>
 </Reveal>
 
 </div>
 
 <Callout variant="info" title="Why four, not one">
-A technically perfect alert against a low-value asset deserves a different response than the same alert against a <DefineTerm term="Domain Controller" display="domain controller" />. A baseline anomaly that maps to a known campaign deserves a different response than one that does not. Treating validation as a single check misses what each lens reveals.
+A technically sound alert can still describe routine activity for this business, and a baseline anomaly that maps to a known campaign deserves a different response than one that does not. Each check shows something the others miss, so treating validation as a single check loses what each lens reveals.
 </Callout>
 
 ---
@@ -140,21 +157,21 @@ The checks tell the analyst *what* to validate against. The strategies tell them
   <dt>Compare with</dt>
   <dd>The alert's own baseline: how often this rule fires, how past alerts from it were closed, and what its tuning notes and documented <DefineTerm term="False Positive" display="false positives" /> say.</dd>
   <dt>Look up</dt>
-  <dd>The rule's fire count over the last 30 to 90 days, its false-positive record, and any exception already documented for it.</dd>
+  <dd>The rule's fire count over the last 30 to 90 days, its false-positive record, any exception already documented for it, and the registry entry or company document that describes the activity.</dd>
   <dt>Ask</dt>
-  <dd>Does the rule's own record, together with what you know of how this business works, explain this alert? Then stop.</dd>
+  <dd>Does a documented fact about this business, together with the rule's own record, explain this alert? Then stop.</dd>
 </dl>
 
 <div class="strategy-example">
   <p class="strategy-example__label">Example: the nightly build and <DefineTerm term="PowerShell" /></p>
-  <p>A PowerShell rule has fired 14 times in 60 days, always around 03:00 and always from the same build host, and the rule's tuning notes already name the release pipeline. PowerShell is a main tool for the engineers who work here. Tonight's alert has the same host, the same script path and the same hour.</p>
-  <p><strong>Result:</strong> the activity is expected for this business. It closes at Alert as a false positive, with a <DefineTerm term="Tuning Request" display="tuning request" /> so the rule stops firing on the pipeline.</p>
+  <p>A PowerShell rule has fired 14 times in 60 days, always around 03:00 and always from one host. Tonight's alert names that same host, runs the release pipeline's deploy script, and fired at 03:02. Three documented facts line up with those fields: the asset registry lists the host as the build runner for the release pipeline, the release team's documentation schedules the nightly build for 03:00, and the rule's tuning notes name the pipeline.</p>
+  <p><strong>Result:</strong> the host, the script and the hour each match a documented fact, and together they tell this run apart from an attacker using PowerShell on another machine or at another time. The activity is expected for this business, so the alert closes at Alert as a false positive, with a <DefineTerm term="Tuning Request" display="tuning request" /> for an exclusion narrow enough to cover only that host and script.</p>
 </div>
 
 <a id="when-the-baseline-lies"></a>
 
 <Callout variant="warn" title="When the baseline lies">
-A baseline describes what happened, not what was authorized. If past alerts from a rule were closed too quickly, "it always fires like this" is a bad reason to close the next one. A rule that is new or just changed has no history at all: treat no history as unknown, not normal. The same is true of an entity's own baseline: if it was compromised during the learning window, the intrusion is the baseline (poisoning), and new hires, hosts and <DefineTerm term="Service Account" display="service accounts" /> have no history (cold start). Subject's [baseline development](/docs/subject/behavioral-framework/#baseline-development) covers both failure modes in depth.
+History alone is not a reason to close. A baseline describes what happened, not what was authorized, so if past alerts from a rule were closed too quickly, "it always fires like this" repeats the earlier mistake. The close in the example above is sound for a different reason: this alert matches specific documented facts, and the fire count only supports them. A rule that is new or just changed has no history at all, so treat no history as unknown, not normal. The same is true of an entity's own baseline: if it was compromised during the learning window, the intrusion is the baseline (poisoning), and new hires, hosts and <DefineTerm term="Service Account" display="service accounts" /> have no history (cold start). Subject's [baseline development](/docs/subject/behavioral-framework/#baseline-development) covers both failure modes in depth.
 </Callout>
 
 <a id="attack-chains"></a>
@@ -174,27 +191,22 @@ A baseline describes what happened, not what was authorized. If past alerts from
 
 The common chains and the correlation rules that catch them are in the Field reference: [attack chains and correlation](/docs/alert/validation/attack-chains/).
 
-<span id="3-weigh-by-criticality"></span>
-<span id="criticality"></span>
-
-### Criticality is a Subject step
-
-Weighing an alert by the criticality of the asset or account is not an Alert strategy. The asset's classification (its tier, the account type) is gathered in [Subject](/docs/subject/), where the entity is looked up. It orders the work by what is at stake; it never makes a false alert true or a true alert false.
-
 <a id="which-strategy-feeds-which-dimension"></a>
 
 ### Which strategy feeds which check
+
+Each cell says what that strategy contributes to that check. An entry marked **Main source** is where the check gets most of its evidence, and an unmarked entry adds supporting detail.
 
 <div class="dims-matrix">
 
 | Strategy | Technical fidelity | Environmental context | Threat intelligence |
 |---|---|---|---|
-| Baseline comparison | How often the rule has been right here | **Primary:** is this normal for this business? | Enrichment attached to the alert (reputation, prevalence) |
-| <DefineTerm term="Attack Chain" display="Attack chains" /> | **Primary:** do related alerts corroborate the claim? | Shared hosts, accounts, and windows named in the alerts | **Primary:** technique progression across the alerts |
+| Baseline comparison | How often the rule has been right here | **Main source:** is this normal for this business? | Enrichment attached to the alert (reputation, prevalence) |
+| <DefineTerm term="Attack Chain" display="Attack chains" /> | **Main source:** do related alerts corroborate the claim? | Shared hosts, accounts, and windows named in the alerts | **Main source:** technique progression across the alerts |
 
 </div>
 
-The <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> check has no strategy of its own: its evidence is the enrichment attached to the alert. The business-impact check has none either, because its evidence is the asset classification gathered in Subject. The full treatment of sourcing and weighing intelligence lives in [Uncover's threat-intelligence page](/docs/uncover/threat-intelligence/).
+The <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> check has no strategy of its own, because its evidence is the enrichment attached to the alert. The business-impact check has none either, because it reads the consequence the detection's documentation describes.
 
 ---
 
@@ -202,7 +214,7 @@ The <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> chec
 
 ## When you cannot read the rule: alert provenance
 
-Every strategy above assumes you know what produced the alert. Many detections in a current queue are vendor-managed models or closed content (Microsoft Defender, CrowdStrike, Microsoft Entra ID Protection risk detections) whose logic the analyst cannot read. Establish four provenance facts before validating. "Unknown" is a valid answer, and the only thing worth writing down is what you had to look up that the alert did not state:
+Every strategy above assumes you know what produced the alert, and many detections in a current queue are vendor-managed models or closed content (Microsoft Defender, CrowdStrike, Microsoft Entra ID Protection risk detections) whose logic the analyst cannot read. For those, start from the alert's provenance, meaning where it came from, by establishing four facts before validating. "Unknown" is a valid answer, and the only thing worth writing down is what you had to look up that the alert did not state:
 
 <div class="dims-matrix">
 
@@ -217,18 +229,20 @@ Every strategy above assumes you know what produced the alert. Many detections i
 
 ### Validating a black-box alert by its evidence
 
-When the logic is not inspectable, read the evidence the alert lists instead of the rule: the sign-in record, the process fields, the <DefineTerm term="Application Programming Interface (API)" display="API" /> calls it names. Pulling the raw events behind them happens in Uncover. The provider's risk level is the provider's guess, not a finding. The <DefineTerm term="Detection Mechanism" display="detection-mechanisms" /> page covers [reading an alert you cannot read the rule for](/docs/alert/detection-mechanisms/#when-you-cannot-read-the-rule). For alerts no rule raised (user reports, external notices, hunt findings, provider tickets), see [Other intake](/docs/alert/intake/).
+When the logic is not inspectable, the evidence the alert lists becomes the thing to read: the sign-in record, the process fields, the <DefineTerm term="Application Programming Interface (API)" display="API" /> calls it names. Read those fields as you would read the output of a rule you could see, asking whether they show what the vendor's label claims. That matters because the provider's risk level is the provider's estimate, so a high score tells you its model found something unusual without telling you what, while the listed fields tell you what the alert actually recorded. If those fields do not make the activity clearly expected, the alert moves on to Subject like any other you cannot call expected.
+
+The <DefineTerm term="Detection Mechanism" display="detection-mechanisms" /> page covers [reading an alert you cannot read the rule for](/docs/alert/detection-mechanisms/#when-you-cannot-read-the-rule) in more detail. For alerts no rule raised (user reports, external notices, hunt findings, provider tickets), see [Other intake](/docs/alert/intake/).
 
 ---
 
 <KeyTakeaway>
-Alert validation answers one question: is this alert expected for this business? If yes, it closes as a <DefineTerm term="False Positive" display="false positive" /> with a <DefineTerm term="Tuning Request" display="tuning request" />. If not, or if you cannot tell, it moves on to Subject. Alert never calls an alert a <DefineTerm term="True Positive" display="true positive" /> or the activity malicious; that needs Uncover.
+Alert validation answers one question: is this activity expected for this business, and does something in the alert tell it apart from an attack? If yes, the alert closes as a <DefineTerm term="False Positive" display="false positive" /> with a <DefineTerm term="Tuning Request" display="tuning request" />, because the alert alone shows the activity is expected. If not, or if you cannot tell, it moves on to Subject, since calling activity malicious takes the evidence gathered later.
 </KeyTakeaway>
 
 <ContinueCard
   current="alert"
   nextHref="/docs/alert/parsing/"
-  nextLabel="Reading any alert"
+  nextLabel="A checklist for reading an alert"
   nextDescription="The last Alert pillar: a checklist for reading an alert in whatever format the queue hands you."
   ctaLabel="Read reading any alert"
 />

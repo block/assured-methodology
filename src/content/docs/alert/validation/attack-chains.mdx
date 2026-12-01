@@ -43,15 +43,15 @@ Whether an engine assembles the chain or the analyst does, it links events along
 <div class="correlation-dims">
   <div class="correlation-dim">
     <h3>Time</h3>
-    <p>Events grouped within a window. The window can be minutes for fast attacks like ransomware staging, or hours to days for low-and-slow intrusions. Search in both directions: the alert in front of you may be the first, middle, or last visible step.</p>
+    <p>Events grouped within a window. The window can be minutes for fast attacks like <DefineTerm term="Ransomware" display="ransomware" /> staging, or hours to days for <DefineTerm term="Low-and-Slow" display="low-and-slow" /> intrusions. Search in both directions: the alert in front of you may be the first, middle, or last visible step.</p>
   </div>
   <div class="correlation-dim">
     <h3>Assets</h3>
-    <p>Events that touch the same host, account, segment, or service. Pivot on the entities the events share, so a lateral movement chain shows the host and account hops in order.</p>
+    <p>Events that touch the same host, account, segment, or service. Pivot on the entities the events share, so a <DefineTerm term="Lateral Movement" display="lateral movement" /> chain shows the host and account hops in order.</p>
   </div>
   <div class="correlation-dim">
     <h3>Technique</h3>
-    <p>Events whose ATT&CK mappings form a plausible progression across tactics (for example Discovery, then Persistence, then Collection, then Exfiltration), or the same technique repeating across several hosts or accounts. A progression shows intent and where the chain may have gaps to search; repetition shows spread. Overlap with a known campaign's techniques is a lead, not attribution.</p>
+    <p>Events whose <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> mappings form a plausible progression across tactics (for example Discovery, then Persistence, then Collection, then <DefineTerm term="Exfiltration" />), or the same technique repeating across several hosts or accounts. A progression shows intent and where the chain may have gaps to search; repetition shows spread. Overlap with a known campaign's techniques is a lead, not attribution.</p>
   </div>
   <div class="correlation-dim">
     <h3>Targeting</h3>
@@ -59,17 +59,17 @@ Whether an engine assembles the chain or the analyst does, it links events along
   </div>
 </div>
 
-**Representative platforms:** <DefineTerm term="Microsoft Sentinel" /> analytics rules (in the Defender portal, where the Defender XDR correlation engine groups alerts into incidents), <DefineTerm term="Google Security Operations (formerly Chronicle)" display="Google Security Operations" /> (formerly Chronicle), <DefineTerm term="Splunk Enterprise Security" />, the <DefineTerm term="Exabeam" /> New-Scale platform (and the self-hosted LogRhythm SIEM it now sells), Palo Alto Networks Cortex XSIAM, and <DefineTerm term="IBM QRadar" display="IBM QRadar SIEM" /> (on-premises). For chains too slow for any correlation window, the engineering answer is risk-based alerting (for example Splunk ES RBA) and UEBA entity risk scoring.
+**Representative platforms:** <DefineTerm term="Microsoft Sentinel" /> analytics rules (in the Defender portal, where the Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> correlation engine groups alerts into incidents), <DefineTerm term="Google Security Operations (formerly Chronicle)" display="Google Security Operations" /> (formerly Chronicle), <DefineTerm term="Splunk Enterprise Security" />, the <DefineTerm term="Exabeam" /> New-Scale platform (and the self-hosted LogRhythm <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> it now sells), Palo Alto Networks Cortex XSIAM, and <DefineTerm term="IBM QRadar" display="IBM QRadar SIEM" /> (on-premises). For chains too slow for any correlation window, the engineering answer is <DefineTerm term="Risk-Based Alerting (RBA)" display="risk-based alerting" /> (for example Splunk ES RBA) and <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" /> entity risk scoring.
 
 <Callout variant="info" title="Correlation's sibling: grouping and dedup">
-One underlying activity rarely produces one alert. A single malicious download can fire the EDR's signature engine, the proxy's reputation check, the IDS rule, and the SIEM correlation built on top of all three. Before chaining events into a sequence, group the alerts that are the same event seen by different sensors: same entity, same artifact, overlapping timestamps. Counting one activity four times inflates severity, and investigating it four times wastes three analysts. A duplicate of an alert already being worked is attached to that alert (a status, not a verdict), while a genuinely new observation is worked on its own. Most SIEM/SOAR stacks do first-pass grouping automatically; the analyst owns the final judgment on which is which.
+One underlying activity rarely produces one alert. A single malicious download can fire the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />'s signature engine, the proxy's reputation check, the <DefineTerm term="Intrusion Detection System (IDS)" display="IDS" /> rule, and the SIEM correlation built on top of all three. Before chaining events into a sequence, group the alerts that are the same event seen by different sensors: same entity, same artifact, overlapping timestamps. Counting one activity four times inflates severity, and investigating it four times wastes three analysts. A duplicate of an alert already being worked is attached to that alert (a status, not a verdict), while a genuinely new observation is worked on its own. Most SIEM/SOAR stacks do first-pass grouping automatically; the analyst owns the final judgment on which is which.
 </Callout>
 
 ---
 
 ## Example: a chain no single rule catches
 
-The fast version of chain detection is already covered: the [rule example](/docs/alert/detection-mechanisms/#one-rule-three-ways) shows a single rule catching an Office-to-PowerShell chain because both steps land on one host within 60 seconds. This example is the other kind: a chain no rule in this SOC assembled.
+The fast version of chain detection is already covered: the [rule example](/docs/alert/detection-mechanisms/#one-rule-three-ways) shows a single rule catching an Office-to-PowerShell chain because both steps land on one host within 60 seconds. This example is the other kind: a chain no rule in this <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> assembled.
 
 <CaseStudy
   title="A week of quiet steps on one account"
@@ -95,18 +95,18 @@ Day 8  02:19  svc-backup-2 compresses 4 GB from a finance share
 
 The Day 8 <DefineTerm term="Data Loss Prevention (DLP)" display="DLP" /> alert is the only thing in front of the analyst. Validated in isolation, it reads like a misconfigured backup job pointed at a new cloud destination: a ticket for the platform team, not an intrusion.
 
-Uncover's pivots are what change the reading. Pivoting on the service account, and then on the account that created it, connects four events that no rule linked: they span eight days (longer than any correlation window configured in the SIEM), four data sources (VPN, EDR, change audit, DLP), and two identities. Promoting the Day 1 geo alert or the Day 3 enumeration to analyst-reviewed alerts on their own would drown the SOC in benign alerts, and a rule tuned to the whole eight-day sequence would be too specific to fire again. The Day 6 step is different: a service-account creation with no change ticket is low-volume and deserved its own alert. That it was only logged is a detection gap to [feed back to detection engineering](/docs/detection-feedback/).
+Uncover's pivots are what change the reading. Pivoting on the <DefineTerm term="Service Account" display="service account" />, and then on the account that created it, connects four events that no rule linked: they span eight days (longer than any correlation window configured in the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />), four data sources (<DefineTerm term="Virtual Private Network (VPN)" display="VPN" />, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, change audit, DLP), and two identities. Promoting the Day 1 geo alert or the Day 3 enumeration to analyst-reviewed alerts on their own would drown the SOC in benign alerts, and a rule tuned to the whole eight-day sequence would be too specific to fire again. The Day 6 step is different: a service-account creation with no change ticket is low-volume and deserved its own alert. That it was only logged is a detection gap to [feed back to detection engineering](/docs/detection-feedback/).
 
-In this example the chain was caught because an analyst asked what sequence the alert in front of them belonged to. The engineering answer is risk-based alerting or entity risk scoring: low-fidelity observations add risk to an entity over days instead of raising alerts. That would have counted the auto-closed Day 1 login and the unalerted Day 3 and Day 6 events against j.moreau, provided the account-creation event attributes risk to both the creator and svc-backup-2.
+In this example the chain was caught because an analyst asked what sequence the alert in front of them belonged to. The engineering answer is <DefineTerm term="Risk-Based Alerting (RBA)" display="risk-based alerting" /> or entity risk scoring: low-fidelity observations add risk to an entity over days instead of raising alerts. That would have counted the auto-closed Day 1 login and the unalerted Day 3 and Day 6 events against j.moreau, provided the account-creation event attributes risk to both the creator and svc-backup-2.
 
 This is the question asked in Alert and answered in Uncover. Alert's one look covers alerts only: for this account it would surface the auto-closed Day 1 geo alert, enough to stop treating the upload as a misconfiguration and ask whether it belongs to a sequence. Finding the steps that never alerted (Day 3 and Day 6) and tying them together is the full reconstruction, and it belongs to [Uncover](/docs/uncover/).
 
 What the full reconstruction checks:
 
-- **The initial access.** Was the Day 1 VPN login protected by MFA, and did it come from a device the user had used before? The authentication logs answer whether the account was already compromised before anything else happened.
+- **The initial access.** Was the Day 1 VPN login protected by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" />, and did it come from a device the user had used before? The authentication logs answer whether the account was already compromised before anything else happened.
 - **The enumeration scope.** Which shares did the Day 3 activity touch? If the Day 8 upload came from a share enumerated on Day 3, coincidence becomes sequence.
 - **The service-account creation.** Who authorized svc-backup-2? An unreferenced change that stages data two days later is the strongest link in the chain, and it pivots the investigation onto a second identity.
-- **The destination.** Domain registration data (RDAP, which replaced <DefineTerm term="WHOIS / RDAP" display="WHOIS" /> for generic TLDs in January 2025; some country-code TLDs still answer only WHOIS), DNS prevalence, and <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> overlap for the cloud-storage domain, plus one wider question: has any other account in the environment sent data there?
+- **The destination.** Domain registration data (RDAP, which replaced <DefineTerm term="WHOIS / RDAP" display="WHOIS" /> for generic TLDs in January 2025; some country-code TLDs still answer only WHOIS), <DefineTerm term="Domain Name System (DNS)" display="DNS" /> prevalence, and <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> overlap for the cloud-storage domain, plus one wider question: has any other account in the environment sent data there?
 
 </CaseStudy>
 
@@ -119,22 +119,22 @@ Each event in the example had a plausible legitimate explanation on its own: peo
 ## What this means for triage
 
 - **Search both directions in time.** The alert in front of you may be the first, middle, or last visible step; pivot before and after it.
-- **Check retention before concluding a step did not happen.** An eight-day chain needs at least eight days of searchable, consistently normalized data from every source in it. Endpoint telemetry often keeps far less.
+- **Check retention before concluding a step did not happen.** An eight-day chain needs at least eight days of searchable, consistently normalized data from every source in it. Endpoint <DefineTerm term="Telemetry" display="telemetry" /> often keeps far less.
 - **Link the chain, not just the alert.** Related alerts are worked together, each keeping its own source and timestamp, even when you stop looking.
 
 <Reveal summary="For detection engineering and platform owners" variant="deep-dive">
 
 - **Tune and validate correlation rules on a regular cadence.** A correlation rule that worked well last quarter may fire on legitimate activity this quarter as the environment shifts.
-- **Keep long-term retention and consistent <DefineTerm term="Normalization" display="normalization" />** to support multi-step analysis. Size retention to realistic attacker dwell time and the longest chain you expect to investigate, not to your correlation window.
+- **Keep long-term retention and consistent <DefineTerm term="Normalization" display="normalization" />** to support multi-step analysis. Size retention to realistic attacker <DefineTerm term="Dwell Time" display="dwell time" /> and the longest chain you expect to investigate, not to your correlation window.
 - **Integrate endpoint, network, and identity <DefineTerm term="Telemetry" display="telemetry" />.** Correlation lives at the seams between data sources. A chain that crosses three sources is far more informative than one within a single source.
 - **Feed auto-closed alerts into entity risk.** A playbook close removes an alert from the queue, not from the entity's history.
 - **Provide real-time processing capacity.** Batch-only correlation misses the speed window during which response is most effective.
-- **Close the loop with triage.** [Triage and detection engineering](/docs/detection-feedback/) covers the tuning request, the routing for each verdict, and the per-rule numbers both teams share.
+- **Close the loop with triage.** [Triage and detection engineering](/docs/detection-feedback/) covers the <DefineTerm term="Tuning Request" display="tuning request" />, the routing for each verdict, and the per-rule numbers both teams share.
 
 </Reveal>
 
 <KeyTakeaway>
-Attack-chain correlation is the strategy that catches the attacks no single event would catch. Platforms assemble the chains they have patterns and windows for; the analyst assembles the rest by pivoting on time, assets, technique, and targeting. Used well, it turns validation from "is this one event bad?" into "what sequence is this event part of?", the question most intrusions cannot survive.
+<DefineTerm term="Attack Chain" display="Attack-chain" /> correlation is the strategy that catches the attacks no single event would catch. Platforms assemble the chains they have patterns and windows for; the analyst assembles the rest by pivoting on time, assets, technique, and targeting. Used well, it turns validation from "is this one event bad?" into "what sequence is this event part of?", the question most intrusions cannot survive.
 </KeyTakeaway>
 
 <ContinueCard

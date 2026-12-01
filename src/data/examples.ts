@@ -95,7 +95,7 @@ export const examples: readonly ExampleFileData[] = [
     label: "Example A",
     title: "The finance-team phishing intrusion",
     premise:
-      "A fake invoice page talks a finance analyst into pasting a PowerShell download cradle into the Run dialog, and the stolen browser session is replayed against the cloud finance reporting platform while the alert is still being worked.",
+      "A fake invoice page talks a finance analyst into pasting a PowerShell download cradle into the Run dialog. Looking back over the scope window shows her stolen browser session already replayed against the cloud finance reporting platform and a second finance user already compromised.",
     date: "2026-03-03",
     alertId: "ALERT-2026-0303-0191",
     incidentId: "INC-2026-0303-001",
@@ -109,27 +109,27 @@ export const examples: readonly ExampleFileData[] = [
       band: "P1",
       cell: "High/High",
       basis:
-        "Escalation tripwire: criterion 1 confirmed in Uncover at 09:24; criteria 2 and 3 confirmed at 11:05",
+        "Escalation tripwire: criterion 1 confirmed in Uncover at 09:24; criteria 2 and 3 confirmed at 09:26",
       clock:
-        "P1: page immediately. Declared at 14:00, 4 hours 36 minutes after the tripwire was met",
+        "P1: page immediately. Declared at 09:30, 6 minutes after the tripwire was met",
     },
     decision: {
       move: "escalate",
-      at: "14:00",
+      at: "09:30",
       summary:
-        "Escalate to IR as a P1: page, warm handoff on IR's bridge, preservation, then reversible containment. The decision came 4 hours 36 minutes after criterion 1 was confirmed.",
+        "Escalate to IR as a P1: page, warm handoff on IR's bridge, preservation, then reversible containment. The decision came 6 minutes after criterion 1 was confirmed.",
     },
     teaches:
-      "The late P1: a criterion confirmed in Uncover goes straight to Risk and escalation. Do not keep widening Uncover.",
+      "Look back over the window, not forward: the scope window already held a session theft, a replay and a second compromised user. Once a criterion is confirmed, go straight to Risk and escalate.",
     artifacts: [
-      "Nine-section handoff packet to IR (complete 14:40)",
+      "Nine-section handoff packet to IR (complete 10:15)",
       "Event report, linked to IR's report",
       "Detection-gap feedback: the rule's network leg read only the web proxy",
     ],
     turningPoints: [
-      "Going straight to Risk and paging IR when criterion 1 was confirmed at 09:24, with preservation and containment by about 09:35, would very likely have made the 10:41 replay fail, because the sessions would have been revoked and sign-in blocked.",
-      "An IR-approved purge in that window would likely have removed the message before the second finance user followed its link at 10:52.",
-      "The replay found at 11:05 added criteria 2 and 3. It was not the trigger: the trigger was already met at 09:24.",
+      "A rule leg that also read EDR network events would likely have fired for the second finance user's laptop at 08:53, 18 minutes before dlin's alert, instead of missing it because that laptop was off the corporate network.",
+      "Detections on a non-browser process reading the browser's cookie store, and on an existing session used from a hosting-provider address, would likely have raised the 09:13 theft and the 09:19 replay as alerts of their own instead of leaving them to the look-back.",
+      "The replay found at 09:26 added criteria 2 and 3. It was not the trigger: the trigger was already met at 09:24.",
     ],
     stops: [
       {
@@ -137,7 +137,7 @@ export const examples: readonly ExampleFileData[] = [
         href: ex("alert", "example-a"),
         at: "09:16",
         summary:
-          "The rule, the explorer-to-PowerShell chain, the decoded download cradle and the four-day-old domain are read. Nothing is queried, and Alert never escalates.",
+          "The rule, the explorer-to-PowerShell chain, the decoded download cradle and the four-day-old domain are read and understood. Alert never escalates.",
       },
       {
         phase: "subject",
@@ -151,34 +151,34 @@ export const examples: readonly ExampleFileData[] = [
         href: ex("scope", "example-a"),
         at: "09:22",
         summary:
-          "A short plan: did the chain run and what did it reach, who else received the email. A 72-hour window over EDR, the proxy, the identity provider and the mail gateway.",
+          "The questions to answer (did the chain run and what did it reach, who else received the email), a 72-hour window looking back from the alert, and the sources: EDR, the proxy, the identity provider, the mail gateway and the platform's authentication log.",
       },
       {
         phase: "uncover",
         href: ex("uncover", "example-a"),
-        at: "13:05",
+        at: "09:26",
         summary:
-          "09:24: EDR confirms the chain ran and the beacon is live, so criterion 1 is met. Uncover keeps widening instead of going to Risk. 11:05: the replayed session from 198.51.100.23 is found and criteria 2 and 3 are confirmed. A second laptop ran the same chain off-network and raised no alert.",
+          "09:24: EDR confirms the chain ran and the beacon is live, so criterion 1 is met. By 09:26 the same look-back has shown the 09:13 cookie read, the 09:19 replay from 198.51.100.23 and a second finance user's chain at 08:53, which raised no alert on an off-network laptop. Criteria 2 and 3 are confirmed.",
       },
       {
         phase: "risk",
         href: ex("risk", "example-a"),
-        at: "13:55",
+        at: "09:27",
         summary:
           "High/High, P1, confidence High. The criteria made it P1 at 09:24. Recommends: escalate now, preserve first, then reversible containment.",
       },
       {
         phase: "escalation",
         href: ex("escalation", "example-a"),
-        at: "14:00",
+        at: "09:30",
         summary:
-          "Escalate to IR. Paged at 14:01, acknowledged at 14:08, preservation 14:10 to 14:19, hosts isolated and sessions revoked 14:20 to 14:21.",
+          "Escalate to IR. Paged at 09:31, acknowledged at 09:33, preservation 09:34 to 09:37, hosts isolated 09:38, sessions revoked and sign-in blocked 09:39, lure purged from the mailboxes with IR's approval at 09:40.",
       },
       {
         phase: "documentation",
         href: ex("documentation", "example-a"),
         summary:
-          "The triage-side event report is finalized and linked to IR's report; the detection gap goes to detection engineering.",
+          "The handoff packet is complete at 10:15. The triage-side event report is finalized and linked to IR's report; the detection gap goes to detection engineering.",
       },
     ],
   },

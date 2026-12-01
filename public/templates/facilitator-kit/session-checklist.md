@@ -38,7 +38,7 @@ have five sanitized alerts from your own queue.
 | 5-25 | Example A's Alert example, one person per step, "what would you do next" before each reveal |
 | 25-55 | Alert quiz as argued discussion: answer alone, defend splits, then explanations |
 | 55-80 | Early-close set: write the earliest phase each alert can close, one-line justification, then the key |
-| 80-90 | Close: in Example A the criterion was confirmed early in Uncover at 09:24 and IR was paged at 14:00. Why did the analyst keep widening Uncover, and what did the 4 h 36 min cost |
+| 80-90 | Close: in Example A the criterion was confirmed early in Uncover at 09:24 and IR was paged at 09:31. What did the look-back over the window find that the alert never showed, and why go straight to Risk once a criterion is confirmed |
 
 - [ ] Collected: each participant's close-point assignments with
       justifications.

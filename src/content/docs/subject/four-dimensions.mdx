@@ -37,21 +37,21 @@ The first dimension evaluates how the entity proved who it was. The job is not t
     <span class="dim-detail__num">01</span>
     <div>
       <h3>Detect anomalies</h3>
-      <p>Compare login data, geolocation, and device fingerprints to historical norms. Impossible-travel patterns (a login from two cities 1,600 km (1,000 miles) apart within 30 minutes), brand-new devices, or sources from anonymizing services are first-pass signals.</p>
+      <p>Compare login data, geolocation, and device fingerprints to historical norms. <DefineTerm term="Impossible Travel" display="Impossible-travel" /> patterns (a login from two cities 1,600 km (1,000 miles) apart within 30 minutes), brand-new devices, or sources from anonymizing services are first-pass signals.</p>
     </div>
   </div>
   <div class="dim-detail__step">
     <span class="dim-detail__num">02</span>
     <div>
       <h3>Validate identity</h3>
-      <p>Cross-reference the account against HR records, identity provider data, and role definitions. A login from an account with no matching HR or provisioning record (or one that was supposed to be off-boarded last week) is its own story. Asking the user is a contact with rules of its own: see <a href="/docs/escalation/communication/#verifying">Talking to people during triage</a>.</p>
+      <p>Cross-reference the account against HR records, <DefineTerm term="Identity Provider (IdP)" display="identity provider" /> data, and role definitions. A login from an account with no matching HR or provisioning record (or one that was supposed to be off-boarded last week) is its own story. Asking the user is a contact with rules of its own: see <a href="/docs/escalation/communication/#verifying">Talking to people during triage</a>.</p>
     </div>
   </div>
   <div class="dim-detail__step">
     <span class="dim-detail__num">03</span>
     <div>
       <h3>Investigate the session</h3>
-      <p>Map the authentication path: source IP, intermediate identity providers, <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> outcome, session tokens issued. Look for unusually long sessions or the same <DefineTerm term="Token" display="token" /> presented from more than one location, the usual sign of a hijacked session. Anomalies in any of these reshape the assessment. Know what a reset does and does not end: a password reset alone does not reliably revoke refresh tokens, session cookies, or Kerberos tickets already issued. Access tokens stay valid until they expire (60 to 90 minutes by default in Entra ID) unless the resource enforces Continuous Access Evaluation. Refresh tokens last far longer (up to 90 days by default in Entra ID, renewed each time they are used), and a Kerberos ticket-granting ticket lasts 10 hours by default, renewable for up to 7 days. A compromised identity can still be live after its password changes, so revocation is explicit and verified.</p>
+      <p>Map the authentication path: source IP, intermediate <DefineTerm term="Identity Provider (IdP)" display="identity providers" />, <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> outcome, session tokens issued. Look for unusually long sessions or the same <DefineTerm term="Token" display="token" /> presented from more than one location, the usual sign of a hijacked session. Anomalies in any of these reshape the assessment. Know what a reset does and does not end: a password reset alone does not reliably revoke refresh tokens, session cookies, or <DefineTerm term="Kerberos" /> tickets already issued. Access tokens stay valid until they expire (60 to 90 minutes by default in Entra ID) unless the resource enforces <DefineTerm term="Continuous Access Evaluation (CAE)" display="Continuous Access Evaluation" />. Refresh tokens last far longer (up to 90 days by default in Entra ID, renewed each time they are used), and a Kerberos ticket-granting ticket lasts 10 hours by default, renewable for up to 7 days. A compromised identity can still be live after its password changes, so revocation is explicit and verified.</p>
     </div>
   </div>
 </div>
@@ -64,12 +64,12 @@ Each technique below is a different question about the same authentication event
   <div class="technique-card">
     <span class="technique-card__num">01</span>
     <h4>Geolocation &amp; device analysis</h4>
-    <p>Evaluate logins for access from unfamiliar locations or devices not typically associated with the user. Outliers in geography or device history often signal credential misuse. Impossible travel often arrives pre-scored by the identity provider (Microsoft Entra ID Protection's Atypical travel and Impossible travel, Okta's Velocity behavior), depending on licensing and configuration. Treat it as strong but not conclusive: VPN egress and in-flight Wi-Fi produce it too.</p>
+    <p>Evaluate logins for access from unfamiliar locations or devices not typically associated with the user. Outliers in geography or device history often signal credential misuse. <DefineTerm term="Impossible Travel" display="Impossible travel" /> often arrives pre-scored by the <DefineTerm term="Identity Provider (IdP)" display="identity provider" /> (Microsoft Entra ID Protection's Atypical travel and Impossible travel, Okta's Velocity behavior), depending on licensing and configuration. Treat it as strong but not conclusive: <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> egress and in-flight Wi-Fi produce it too.</p>
   </div>
   <div class="technique-card">
     <span class="technique-card__num">02</span>
     <h4>Login patterns review</h4>
-    <p>Investigate spikes in failed logins or rapid successions of attempts, especially when followed by a successful login. Brute force and <DefineTerm term="Password Spraying" display="password spraying" /> (many accounts hit with the same common <DefineTerm term="Password" display="password" />) often surface as many accounts each failing once or twice from the same source: Windows event 4625 (failed logon) on the target host, 4771 or 4776 on domain controllers, or Entra ID sign-in error 50126 and Okta failed-authentication events in the cloud. Per-account lockout thresholds miss the pattern, because no single account fails often.</p>
+    <p>Investigate spikes in failed logins or rapid successions of attempts, especially when followed by a successful login. Brute force and <DefineTerm term="Password Spraying" display="password spraying" /> (many accounts hit with the same common <DefineTerm term="Password" display="password" />) often surface as many accounts each failing once or twice from the same source: Windows event 4625 (failed logon) on the target host, 4771 or 4776 on <DefineTerm term="Domain Controller" display="domain controllers" />, or Entra ID sign-in error 50126 and Okta failed-authentication events in the cloud. Per-account lockout thresholds miss the pattern, because no single account fails often.</p>
   </div>
   <div class="technique-card">
     <span class="technique-card__num">03</span>
@@ -79,44 +79,44 @@ Each technique below is a different question about the same authentication event
   <div class="technique-card">
     <span class="technique-card__num">04</span>
     <h4>MFA event auditing</h4>
-    <p>Review authentication prompts for signs of excessive challenges, fallback method use, or repeated failures. These anomalies may indicate phishing, MFA fatigue, or bypass attempts. Number matching blunts plain push fatigue, so attackers now pair the prompts with a phone call that talks the user through approving, or with a help-desk reset.</p>
+    <p>Review authentication prompts for signs of excessive challenges, fallback method use, or repeated failures. These anomalies may indicate phishing, <DefineTerm term="MFA Fatigue" display="MFA fatigue" />, or bypass attempts. <DefineTerm term="Number Matching" display="Number matching" /> blunts plain push fatigue, so attackers now pair the prompts with a phone call that talks the user through approving, or with a help-desk reset.</p>
   </div>
   <div class="technique-card">
     <span class="technique-card__num">05</span>
     <h4>MFA method and device registration</h4>
-    <p>Above all, check for MFA methods or devices registered or changed around the alert (the Entra ID audit activity "User registered security info", the Okta event user.mfa.factor.activate). Attackers enroll their own authenticator immediately after a phish or a help-desk reset, and the new method survives a password reset (T1098.005 Device Registration). A method the user did not ask for triggers the <a href="/docs/reference/identity-sweep/">identity-persistence sweep</a>, which checks the other anchors an attacker leaves behind.</p>
+    <p>Above all, check for <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> methods or devices registered or changed around the alert (the Entra ID audit activity "User registered security info", the Okta event user.mfa.factor.activate). Attackers enroll their own authenticator immediately after a phish or a help-desk reset, and the new method survives a password reset (T1098.005 <DefineTerm term="Device Registration" />). A method the user did not ask for triggers the <a href="/docs/reference/identity-sweep/">identity-persistence sweep</a>, which checks the other anchors an attacker leaves behind.</p>
   </div>
 </div>
 
 <Callout variant="info" title="Mapping to MITRE ATT&CK">
-The ATT&CK techniques most worth recognizing in Authentication, with what each tends to look like in the logs. Every authentication anomaly is worth a one-line answer to "which technique does this look like?", because it gives the rest of the SOC a shared vocabulary. IDs current as of ATT&CK v19.2 (August 2026).
+The <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> techniques most worth recognizing in Authentication, with what each tends to look like in the logs. Every authentication anomaly is worth a one-line answer to "which technique does this look like?", because it gives the rest of the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> a shared vocabulary. IDs current as of ATT&CK v19.2 (August 2026).
 
 | Technique | ID | What it looks like in logs |
 | --- | --- | --- |
-| Valid Accounts, including Cloud Accounts | T1078, T1078.004 | A successful sign-in with the right password and MFA, from a device, location, or ASN the account has never used. Nothing fails. |
+| Valid Accounts, including Cloud Accounts | T1078, T1078.004 | A successful sign-in with the right password and MFA, from a device, location, or <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> the account has never used. Nothing fails. |
 | Brute Force: Password Spraying | T1110.003 | Many accounts, one or two failures each, from one source or a rotating proxy pool. |
 | Brute Force: Credential Stuffing | T1110.004 | Many accounts, each tried with a different leaked password; a high failure rate with scattered successes. |
 | Modify Authentication Process | T1556 | Audit-log changes to authentication policy, federation settings, or authentication modules, not sign-ins. |
 | Multi-Factor Authentication Request Generation | T1621 | Repeated push prompts denied or ignored, then one approval (MFA fatigue). |
-| Steal Web Session Cookie | T1539 | An interactive, MFA-satisfied sign-in from an adversary-in-the-middle proxy's IP, carrying the user's own credentials. |
+| Steal Web Session Cookie | T1539 | An interactive, MFA-satisfied sign-in from an <DefineTerm term="Adversary-in-the-Middle (AiTM)" display="adversary-in-the-middle" /> proxy's IP, carrying the user's own credentials. |
 | Use Alternate Authentication Material: Web Session Cookie | T1550.004 | The same session presented from a new IP and device with no authentication event. |
-| Use Alternate Authentication Material: Application Access Token | T1550.001 | Non-interactive sign-ins or API calls on a token, from an IP or client the user never authenticated from. |
+| Use Alternate Authentication Material: Application Access Token | T1550.001 | Non-interactive sign-ins or <DefineTerm term="Application Programming Interface (API)" display="API" /> calls on a token, from an IP or client the user never authenticated from. |
 | Forge Web Credentials | T1606 | Tokens accepted with no matching sign-in at the identity provider at all, as when a token is forged from a stolen signing key (the Storm-0558 pattern). |
 | Account Manipulation: Device Registration | T1098.005 | A new MFA method or device registered shortly after a risky sign-in or a help-desk reset. |
 </Callout>
 
 ### Cloud-identity patterns you'll see today
 
-Exploited vulnerabilities are now the most common way in (31% of breaches in the 2026 Verizon DBIR), but credential and session abuse shows up somewhere in a large share of breaches (roughly four in ten, by industry summaries of the same report), and much of it runs through the identity provider. Subject does not need the protocol mechanics to triage these. It needs to recognize the pattern and know which entity the pattern adds to the map. The field-level depth (sign-in log anatomy, the device-code and session-replay signals, role-assumption chains) lives in [Cloud and identity logs](/docs/alert/parsing/cloud-identity/#idp-sign-in-logs).
+Exploited vulnerabilities are now the most common way in (31% of breaches in the 2026 Verizon DBIR), but credential and session abuse shows up somewhere in a large share of breaches (roughly four in ten, by industry summaries of the same report), and much of it runs through the <DefineTerm term="Identity Provider (IdP)" display="identity provider" />. Subject does not need the protocol mechanics to triage these. It needs to recognize the pattern and know which entity the pattern adds to the map. The field-level depth (sign-in log anatomy, the device-code and session-replay signals, role-assumption chains) lives in [Cloud and identity logs](/docs/alert/parsing/cloud-identity/#idp-sign-in-logs).
 
 | Pattern | What it adds to the Subject map | ATT&CK |
 | --- | --- | --- |
-| OAuth consent-grant abuse | An application identity with its own grant and refresh tokens, consented by the user or from a hijacked session. Password resets and MFA changes do not touch it (see [OAuth apps](/docs/subject/entity-types/#applications-and-services)). New secrets or certificates added to an existing app are the same pattern from the other side. | T1528, T1671; T1098.001 |
+| <DefineTerm term="OAuth Consent Grant (Illicit Consent)" display="OAuth consent-grant" /> abuse | An application identity with its own grant and refresh tokens, consented by the user or from a hijacked session. Password resets and <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> changes do not touch it (see [OAuth apps](/docs/subject/entity-types/#applications-and-services)). New secrets or certificates added to an existing app are the same pattern from the other side. | T1528, T1671; T1098.001 |
 | <DefineTerm term="Adversary-in-the-Middle (AiTM)" display="AiTM" /> session theft | A session born in an interactive, MFA-satisfied sign-in from a hosting IP minutes after a link click, then replayed from somewhere else. Profile the session next to the account; the same proxy IP finds the kit's other victims. | T1539, then T1550.004 |
-| <DefineTerm term="Device Code Phishing" display="Device-code phishing" /> | A device-code sign-in the user did not start, often followed by a new device registration. The user authenticates on the genuine page, so phishing-resistant MFA does not stop it; blocking the flow where it is not needed does. | T1528, then T1550.001 |
-| Token replay | Non-interactive sign-ins or API calls on a token from an IP or client the user never authenticated from. | T1550.001, T1550.004 |
+| <DefineTerm term="Device Code Phishing" display="Device-code phishing" /> | A device-code sign-in the user did not start, often followed by a new <DefineTerm term="Device Registration" display="device registration" />. The user authenticates on the genuine page, so phishing-resistant MFA does not stop it; blocking the flow where it is not needed does. | T1528, then T1550.001 |
+| Token replay | Non-interactive sign-ins or <DefineTerm term="Application Programming Interface (API)" display="API" /> calls on a token from an IP or client the user never authenticated from. | T1550.001, T1550.004 |
 | Forged tokens and <DefineTerm term="Federation" display="federation" /> trust abuse | Tokens with no matching sign-in at the identity provider at all: minted from a stolen signing key (the Storm-0558 pattern) or through a federated domain or token-signing certificate an admin changed (Golden SAML). The identity provider's configuration becomes a subject in its own right. | T1606, T1606.002, T1484.002 |
-| Kerberos ticket theft and <DefineTerm term="Kerberoasting" display="Kerberoasting" /> (on-premises) | A stolen ticket-granting ticket replayed with no password touched, or one account requesting service tickets (event 4769) for many accounts that carry a service principal name in a short window. AES tickets crack too, so the encryption type does not clear it. | T1550.003, T1558.003 |
+| <DefineTerm term="Kerberos" /> ticket theft and <DefineTerm term="Kerberoasting" display="Kerberoasting" /> (on-premises) | A stolen ticket-granting ticket replayed with no password touched, or one account requesting service tickets (event 4769) for many accounts that carry a <DefineTerm term="Service Principal" display="service principal" /> name in a short window. AES tickets crack too, so the encryption type does not clear it. | T1550.003, T1558.003 |
 
 Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked, and MFA methods are reviewed.
 
@@ -125,7 +125,7 @@ The platform sources for an authentication question (Windows and AD security eve
 <Reveal summary="Example: token replay seen only in non-interactive sign-ins" variant="example">
 Microsoft Entra ID Protection flags an anomalous token for kpatel. Her interactive sign-in log shows one clean sign-in at 07:58 from her managed laptop, MFA satisfied. Read alone, Authentication looks fine.
 
-The non-interactive sign-in log tells a different story. From 10:41, refresh-token sign-ins for the same account reach Exchange Online and SharePoint from a hosting-provider ASN in another country, with a different device and no interactive sign-in from that address at all. The SessionId on those sign-ins matches the 07:58 session.
+The non-interactive sign-in log tells a different story. From 10:41, refresh-token sign-ins for the same account reach Exchange Online and SharePoint from a hosting-provider <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> in another country, with a different device and no interactive sign-in from that address at all. The SessionId on those sign-ins matches the 07:58 session.
 
 Every sign-in "succeeded", and the Authentication dimension still fails: the credentials passed, but the session is being used from somewhere the user never authenticated. The matching SessionId is what turns the hypothesis of a replayed token (T1550.001) into evidence.
 </Reveal>
@@ -157,7 +157,7 @@ The dimension is easy to under-evaluate. An action that maps cleanly to the user
   </div>
   <div class="authz-card">
     <h3>Administrative oversight</h3>
-    <p>Flag administrative activity outside approved change windows. Treat a service account performing interactive actions as a likely compromise until proven otherwise (see <a href="/docs/subject/entity-types/">Entity types</a>). Shared-account use breaks policy and destroys attribution, so investigate it as both a documentation and a security problem.</p>
+    <p>Flag administrative activity outside approved change windows. Treat a <DefineTerm term="Service Account" display="service account" /> performing interactive actions as a likely compromise until proven otherwise (see <a href="/docs/subject/entity-types/">Entity types</a>). Shared-account use breaks policy and destroys attribution, so investigate it as both a documentation and a security problem.</p>
   </div>
 </div>
 
@@ -171,7 +171,7 @@ Authorization analysis works better when the organization classifies its data, a
 
 When an alert touches an entity's Restricted access, Authorization gets weighted differently than the same alert on Public access. How an asset's and a user's criticality is established is in [Asset and user criticality](/docs/subject/criticality/). Where no classification model exists, the analyst approximates the same question by hand for the specific access in front of them: how bad would this be if it were hostile?
 
-Do not confuse these sensitivity classes with AD and Entra administrative tiering, where Tier 0 means the identity systems themselves (domain controllers, the identity provider, PKI). Any alert touching that tier is critical regardless of data classification.
+Do not confuse these sensitivity classes with AD and Entra administrative tiering, where Tier 0 means the identity systems themselves (<DefineTerm term="Domain Controller" display="domain controllers" />, the <DefineTerm term="Identity Provider (IdP)" display="identity provider" />, PKI). Any alert touching that tier is critical regardless of data classification.
 </Callout>
 
 <Reveal summary="Where to look: Authorization" variant="deep-dive">
@@ -216,21 +216,21 @@ The behavior dimension compares the entity's overall conduct to its own history 
     <span class="dim-detail__num">04</span>
     <div>
       <h3>Behavioral staging</h3>
-      <p>Methodical but slow deviations: low-risk systems explored before high-value ones, file collection before exfiltration. Each step normalizes the next.</p>
+      <p>Methodical but slow deviations: low-risk systems explored before high-value ones, file collection before <DefineTerm term="Exfiltration" display="exfiltration" />. Each step normalizes the next.</p>
     </div>
   </div>
 </div>
 
 <Reveal summary="Where to look: Behavior" variant="deep-dive">
 
-Start with whatever already holds the entity's history: a UEBA entity timeline or peer analytics if the SOC runs one (in Microsoft Sentinel, the BehaviorAnalytics table). Without one, build the comparison by hand and read the alert window against both the entity and its peers.
+Start with whatever already holds the entity's history: a <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" /> entity timeline or peer analytics if the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> runs one (in Microsoft Sentinel, the BehaviorAnalytics table). Without one, build the comparison by hand and read the alert window against both the entity and its peers.
 
 | Question | Sources |
 | --- | --- |
 | Does the alert window match the entity's own history? | UEBA entity timeline; otherwise a 30-day query of the entity's sign-ins, process launches, and data access |
 | Do its peers do the same? | The same query run for two or three peers in the same role, team, or host class |
 | Has its reach been creeping? | First-seen dates per application, host, repository, and data store over the past 30 to 90 days |
-| Is it moving more data than usual? | Daily volumes from file and SaaS audit logs, DLP events, and mailbox audit (MailItemsAccessed in Microsoft 365) |
+| Is it moving more data than usual? | Daily volumes from file and SaaS audit logs, <DefineTerm term="Data Loss Prevention (DLP)" display="DLP" /> events, and mailbox audit (MailItemsAccessed in Microsoft 365) |
 
 </Reveal>
 
@@ -243,21 +243,21 @@ The relationships dimension maps the connections between the entity and other id
 <Callout variant="info" title="What relationships look like in telemetry">
 - **Communication patterns:** who this entity emails, messages, or shares documents with.
 - **Authentication graph:** which systems this entity logs into, and which other entities log into the same systems.
-- **SSO movement:** which additional applications this identity reached through federated sign-in during the window. A burst of first-time SSO app access after a suspicious sign-in is lateral movement across federated identities.
+- **SSO movement:** which additional applications this identity reached through federated sign-in during the window. A burst of first-time <DefineTerm term="Single Sign-On (SSO)" display="SSO" /> app access after a suspicious sign-in is <DefineTerm term="Lateral Movement" display="lateral movement" /> across federated identities.
 - **Access dependencies:** which downstream services this entity's actions affect (a developer who deploys → which production systems get changes).
-- **Trust relationships:** federated identity providers, roles the entity can assume (AWS IAM), service accounts it can impersonate (GCP), service principals or app registrations it owns or holds credentials for (Entra ID), and API keys it owns. Read the trust in both directions: [who can become this identity](/docs/subject/non-human-identities/#who-can-become-this-identity) matters as much as what it can become. In Active Directory, delegation is a trust path too: a service configured for unconstrained delegation holds the tickets of everyone who authenticates to it, so "web server compromised" can mean "every admin who signed in to it while their ticket is still valid is captured too."
+- **Trust relationships:** federated <DefineTerm term="Identity Provider (IdP)" display="identity providers" />, roles the entity can assume (AWS IAM), service accounts it can impersonate (GCP), <DefineTerm term="Service Principal" display="service principals" /> or app registrations it owns or holds credentials for (Entra ID), and <DefineTerm term="Application Programming Interface (API)" display="API" /> keys it owns. Read the trust in both directions: [who can become this identity](/docs/subject/non-human-identities/#who-can-become-this-identity) matters as much as what it can become. In Active Directory, delegation is a trust path too: a service configured for unconstrained delegation holds the tickets of everyone who authenticates to it, so "web server compromised" can mean "every admin who signed in to it while their ticket is still valid is captured too."
 </Callout>
 
 ### Relationship mapping steps
 
-<DefineTerm term="Relationship Mapping" display="Relationship mapping" /> is its own small methodology, and its steps split across two altitudes. Step 01 is platform work: the connection graph is assembled by the identity and analytics layer (the IdP, the SIEM, UEBA tooling) before any alert fires, and no analyst builds it per alert. Steps 02 through 04 are the triage moves, run as queries against that pre-built graph for the entity in question. Knowing which altitude you are at keeps a junior from reading step 01 as their job at minute 12.
+<DefineTerm term="Relationship Mapping" display="Relationship mapping" /> is its own small methodology, and its steps split across two altitudes. Step 01 is platform work: the connection graph is assembled by the identity and analytics layer (the <DefineTerm term="Identity Provider (IdP)" display="IdP" />, the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />, <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" /> tooling) before any alert fires, and no analyst builds it per alert. Steps 02 through 04 are the triage moves, run as queries against that pre-built graph for the entity in question. Knowing which altitude you are at keeps a junior from reading step 01 as their job at minute 12.
 
 <div class="rel-steps">
   <div class="rel-step">
     <span class="rel-step__num">01</span>
     <div>
       <h4>Analyze connections <span class="rel-step__tag">program layer</span></h4>
-      <p>The environment maintains a map of relationships between users, systems, and data, built by linking identities and entities across telemetry. This baseline captures normal communication and access patterns. Attack-path tools (BloodHound CE for AD and Entra ID, Cartography or PMapper for AWS, Defender for Identity lateral movement paths) precompute this graph; if your team runs one, query the entity's outbound paths before building anything by hand. At triage, the analyst pulls this entity's slice of the graph, or approximates one from IdP and access logs when no platform maintains it.</p>
+      <p>The environment maintains a map of relationships between users, systems, and data, built by linking identities and entities across <DefineTerm term="Telemetry" display="telemetry" />. This baseline captures normal communication and access patterns. Attack-path tools (BloodHound CE for AD and Entra ID, Cartography or PMapper for AWS, Defender for Identity <DefineTerm term="Lateral Movement" display="lateral movement" /> paths) precompute this graph; if your team runs one, query the entity's outbound paths before building anything by hand. At triage, the analyst pulls this entity's slice of the graph, or approximates one from IdP and access logs when no platform maintains it.</p>
     </div>
   </div>
   <div class="rel-step">
@@ -288,7 +288,7 @@ The relationships dimension maps the connections between the entity and other id
 | Question | Sources |
 | --- | --- |
 | What can this identity reach? | The attack-path graph if one exists; group and role memberships; AWS trust policies; Entra ID app ownership and credentials |
-| Where did it go through SSO? | IdP sign-in logs grouped by application, first-seen per app |
+| Where did it go through <DefineTerm term="Single Sign-On (SSO)" display="SSO" />? | IdP sign-in logs grouped by application, first-seen per app |
 | Which hosts did it log on to? | Windows 4624 logon type 3 and 10 on the destination hosts; 4648 on the source host |
 | Which roles did it assume? | CloudTrail AssumeRole chains (sourceIdentity, role session name); Entra ID AADServicePrincipalSignInLogs and AADManagedIdentitySignInLogs |
 

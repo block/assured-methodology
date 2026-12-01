@@ -95,11 +95,11 @@ On macOS the tree gives you two extra parse targets that Windows lineage does no
   </div>
   <div class="macos-parse__item">
     <h3>Install path</h3>
-    <p>A signed binary running from <code>/Applications</code> where the MDM (mobile device management) system installed it is baseline. The same binary name running out of <code>&#126;/Library</code>, <code>/tmp</code>, or a mounted DMG is staging. Signature says who built it; path says who put it there. <code>/Applications</code> is admin-writable, so the path counts only with the MDM record of what was installed there. Neither covers code the signed app loads at runtime: extensions, plugins, MCP servers.</p>
+    <p>A signed binary running from <code>/Applications</code> where the MDM (mobile device management) system installed it is baseline. The same binary name running out of <code>&#126;/Library</code>, <code>/tmp</code>, or a mounted DMG is staging. Signature says who built it; path says who put it there. <code>/Applications</code> is admin-writable, so the path counts only with the MDM record of what was installed there. Neither covers code the signed app loads at runtime: extensions, plugins, <DefineTerm term="Model Context Protocol (MCP)" display="MCP" /> servers.</p>
   </div>
 </div>
 
-Where does this telemetry come from? EDR agents on macOS consume the Endpoint Security framework for process and signing events; the [formats and normalization page](/docs/alert/parsing/multi-format/) covers the per-platform sources. The tells transfer directly: a hollowed-svchost equivalent does not exist on macOS, but "helper whose ancestry leads outside its app," "signed binary in the wrong path," and "unsigned process in a signed tree" are the same lineage-plus-trust reasoning this page teaches for Windows.
+Where does this <DefineTerm term="Telemetry" display="telemetry" /> come from? <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> agents on macOS consume the Endpoint Security framework for process and signing events; the [formats and normalization page](/docs/alert/parsing/multi-format/) covers the per-platform sources. The tells transfer directly: a hollowed-svchost equivalent does not exist on macOS, but "helper whose ancestry leads outside its app," "signed binary in the wrong path," and "unsigned process in a signed tree" are the same lineage-plus-trust reasoning this page teaches for Windows.
 
 ---
 
@@ -109,12 +109,12 @@ Where does this telemetry come from? EDR agents on macOS consume the Endpoint Se
 - **Unexpected origins.** `notepad.exe` spawning `cmd.exe` or `powershell.exe`. Notepad should not be spawning anything.
 - **Compressed timing.** Multiple processes launching within sub-second intervals suggests scripted automation. Installers and build systems produce the same burst legitimately, so weigh the parent process before reading the burst as hostile.
 - **Office spawning shells.** `winword.exe → cmd.exe → powershell.exe` is the classic macro-execution chain (rarer since Office began blocking macros in internet-sourced files by default in 2022).
-- **Paste-and-run (ClickFix).** `explorer.exe → powershell.exe` or `mshta.exe` (or Windows Terminal → PowerShell in newer variants), with flags such as `-w h` and `iex(irm ...)`. The user ran it themselves, so no exploit or attachment appears in the tree. Confirming that is Uncover.
+- **Paste-and-run (ClickFix).** `explorer.exe → powershell.exe` or `mshta.exe` (or Windows Terminal → <DefineTerm term="PowerShell" /> in newer variants), with flags such as `-w h` and `iex(irm ...)`. The user ran it themselves, so no exploit or attachment appears in the tree. Confirming that is Uncover.
 - **Other post-macro delivery.** A shortcut (`.lnk`) or script launched from a mounted ISO or an extracted archive (`wscript.exe`, `mshta.exe`, `cmd.exe` under explorer.exe), or `msiexec.exe` installing a package straight from a browser download.
-- **System binaries in the wrong context.** A system binary (lsass.exe, services.exe, svchost.exe) running as a standard user, or from outside System32, or with an unexpected parent.
+- **System binaries in the wrong context.** A <DefineTerm term="System Binary" display="system binary" /> (lsass.exe, services.exe, svchost.exe) running as a standard user, or from outside System32, or with an unexpected parent.
 </Callout>
 
-A direct spawn of `msdt.exe` by `winword.exe` strongly suggests exploitation of <DefineTerm term="Follina">CVE-2022-30190. A vulnerability in the Microsoft Support Diagnostic Tool that allowed a malicious Office document to trigger remote code execution via a crafted URL handler.</DefineTerm>, where a malicious document triggers the Microsoft Support Diagnostic Tool to run attacker-controlled code. (Microsoft patched Follina in the June 2022 cumulative updates and has deprecated MSDT itself, so on a patched host the chain is rare. Any Office process spawning msdt.exe is still a strong signal on its own.)
+A direct spawn of `msdt.exe` by `winword.exe` strongly suggests exploitation of <DefineTerm term="Follina">CVE-2022-30190. A vulnerability in the Microsoft Support Diagnostic Tool that allowed a malicious Office document to trigger remote code execution via a crafted URL handler.</DefineTerm>, where a malicious document triggers the Microsoft Support Diagnostic Tool to run attacker-controlled code. (Microsoft patched <DefineTerm term="Follina (CVE-2022-30190)" display="Follina" /> in the June 2022 cumulative updates and has deprecated MSDT itself, so on a patched host the chain is rare. Any Office process spawning msdt.exe is still a strong signal on its own.)
 
 ---
 
@@ -155,7 +155,7 @@ Five chains an analyst should recognize on sight. Each one has a characteristic 
         </defs>
       </svg>
     </div>
-    <p class="chain-row__body">PowerShell (ATT&CK T1059.001) downloads a script from a remote location and runs it from a user-writable directory (the per-user <code>%TEMP%</code>, or the shared <code>%PUBLIC%</code> at <code>C:\Users\Public</code>). In this row the labeled arrows are actions (download, execute-from), not parent-child spawns; the boxes are a process, an artifact, and a location. Path alone is weak evidence: installers and management agents stage scripts there, and PowerShell itself writes <code>__PSScriptPolicyTest_*.ps1</code> probe files to <code>%TEMP%</code> at startup (written, never run). The telltale is the sequence: a network fetch by PowerShell, then execution of that same file from that path.</p>
+    <p class="chain-row__body"><DefineTerm term="PowerShell" /> (ATT&CK T1059.001) downloads a script from a remote location and runs it from a user-writable directory (the per-user <code>%TEMP%</code>, or the shared <code>%PUBLIC%</code> at <code>C:\Users\Public</code>). In this row the labeled arrows are actions (download, execute-from), not parent-child spawns; the boxes are a process, an artifact, and a location. Path alone is weak evidence: installers and management agents stage scripts there, and PowerShell itself writes <code>__PSScriptPolicyTest_*.ps1</code> probe files to <code>%TEMP%</code> at startup (written, never run). The telltale is the sequence: a network fetch by PowerShell, then execution of that same file from that path.</p>
   </div>
 
   <div class="chain-row" data-chain="registry">
@@ -184,7 +184,7 @@ Five chains an analyst should recognize on sight. Each one has a characteristic 
         </g>
       </svg>
     </div>
-    <p class="chain-row__body">A shell spawns a trusted binary (<code>reg.exe</code> here; PowerShell and WMI offer parallel routes) to write a registry value that survives reboot (ATT&CK T1547.001). The spawn itself is ordinary; the destination key is what gives it away. Watch for writes to the Run and RunOnce keys (HKLM and HKCU <code>\Software\Microsoft\Windows\CurrentVersion\Run</code> and <code>\RunOnce</code>, which execute at user logon), Winlogon Shell/Userinit values, or service ImagePath values. Sysmon Event 13 (registry value set) is the usual source; Security 4657 appears only if a SACL is set on the key.</p>
+    <p class="chain-row__body">A shell spawns a trusted binary (<code>reg.exe</code> here; <DefineTerm term="PowerShell" /> and WMI offer parallel routes) to write a registry value that survives reboot (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1547.001). The spawn itself is ordinary; the destination key is what gives it away. Watch for writes to the Run and RunOnce keys (HKLM and HKCU <code>\Software\Microsoft\Windows\CurrentVersion\Run</code> and <code>\RunOnce</code>, which execute at user logon), Winlogon Shell/Userinit values, or service ImagePath values. Sysmon Event 13 (registry value set) is the usual source; Security 4657 appears only if a SACL is set on the key.</p>
   </div>
 
   <div class="chain-row" data-chain="service">
@@ -213,7 +213,7 @@ Five chains an analyst should recognize on sight. Each one has a characteristic 
         </g>
       </svg>
     </div>
-    <p class="chain-row__body"><code>sc.exe create</code> registers a new Windows service (ATT&CK T1543.003). With <code>start= auto</code> (or <code>delayed-auto</code>) it survives reboots; the default is manual (<code>demand</code>). The service binary path is recorded in System Event 7045 (logged by default) or Security Event 4697 (needs the Audit Security System Extension subcategory). Legitimate software installs services at install time; adversaries do it post-compromise. Watch for service creation outside an installer process or from an unusual user context. Remote creation via PsExec or Impacket shows no sc.exe at all: just a new service, often randomly named, whose binary runs as a child of services.exe.</p>
+    <p class="chain-row__body"><code>sc.exe create</code> registers a new Windows service (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1543.003). With <code>start= auto</code> (or <code>delayed-auto</code>) it survives reboots; the default is manual (<code>demand</code>). The service binary path is recorded in System Event 7045 (logged by default) or Security Event 4697 (needs the Audit Security System Extension subcategory). Legitimate software installs services at install time; adversaries do it post-compromise. Watch for service creation outside an installer process or from an unusual user context. Remote creation via PsExec or Impacket shows no sc.exe at all: just a new service, often randomly named, whose binary runs as a child of services.exe.</p>
   </div>
 
   <div class="chain-row" data-chain="hollowing">
@@ -239,7 +239,7 @@ Five chains an analyst should recognize on sight. Each one has a characteristic 
         </g>
       </svg>
     </div>
-    <p class="chain-row__body">A legitimate process (<code>svchost.exe</code> is a favorite) is created suspended (ATT&CK T1055.012), its executable memory is replaced with attacker code, and it resumes under the original name and digital signature. The tree looks normal at a glance, but lineage still betrays it: real <code>svchost.exe</code> is spawned by <code>services.exe</code>, so an svchost whose parent is anything else deserves immediate scrutiny. The parent check has a known blind spot: the reported parent can be forged (see parent PID spoofing below). Memory and behavioral telemetry are how the code swap itself is caught; signature checks will not.</p>
+    <p class="chain-row__body">A legitimate process (<code>svchost.exe</code> is a favorite) is created suspended (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1055.012), its executable memory is replaced with attacker code, and it resumes under the original name and digital signature. The tree looks normal at a glance, but lineage still betrays it: real <code>svchost.exe</code> is spawned by <code>services.exe</code>, so an svchost whose parent is anything else deserves immediate scrutiny. The parent check has a known blind spot: the reported parent can be forged (see <DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" /> below). Memory and behavioral <DefineTerm term="Telemetry" display="telemetry" /> are how the code swap itself is caught; signature checks will not.</p>
   </div>
 
   <div class="chain-row" data-chain="token-theft">
@@ -266,7 +266,7 @@ Five chains an analyst should recognize on sight. Each one has a characteristic 
         </g>
       </svg>
     </div>
-    <p class="chain-row__body">A new process is launched under another user's security context using a stolen authentication <DefineTerm term="token">A Windows credential object that represents an authenticated user session. Tokens let processes run with the rights of the user who started them. Stealing one lets a process behave as that user without ever needing their password.</DefineTerm> (ATT&CK T1134.001). The activity looks like the impersonated user. Detection depends on lineage plus logon data: a child running as a different user than its parent with no matching 4624/4648 logon, a LogonId that belongs to another session, or Logon Type 9 (NewCredentials) from runas /netonly-style token creation.</p>
+    <p class="chain-row__body">A new process is launched under another user's security context using a stolen authentication <DefineTerm term="token">A Windows credential object that represents an authenticated user session. Tokens let processes run with the rights of the user who started them. Stealing one lets a process behave as that user without ever needing their password.</DefineTerm> (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1134.001). The activity looks like the impersonated user. Detection depends on lineage plus logon data: a child running as a different user than its parent with no matching 4624/4648 logon, a LogonId that belongs to another session, or Logon Type 9 (NewCredentials) from runas /netonly-style token creation.</p>
   </div>
 </div>
 
@@ -284,7 +284,7 @@ winword.exe (PID 6120)
             └─ outbound TLS connection to a recently registered domain
 ```
 
-The chain alone is enough to recognize the pattern: macro execution from a document, shell launch, scripted download cradle, command-and-control establishment. The exact IP is not the point. The shape of the chain is. <a href="/docs/alert/example/#example-a">Example A</a> reaches the same cradle with no document at all: the user pastes a command into the Run dialog, so the whole tree is explorer.exe → powershell.exe.
+The chain alone is enough to recognize the pattern: macro execution from a document, shell launch, scripted download cradle, <DefineTerm term="Command and Control (C2)" display="command-and-control" /> establishment. The exact IP is not the point. The shape of the chain is. <a href="/docs/alert/example/#example-a">Example A</a> reaches the same cradle with no document at all: the user pastes a command into the Run dialog, so the whole tree is explorer.exe → powershell.exe.
 
 The email, its other recipients, the network and file activity, and how the macro got permission to run are all Uncover questions. The alert does not answer them, and Alert does not go looking.
 
@@ -298,10 +298,10 @@ The email, its other recipients, the network and file activity, and how the macr
 
 A tree in a console is a reconstruction, stitched together from individual process-creation events. At Alert you read the lineage the alert shows (parent, grandparent, tree ID) and keep four things in mind:
 
-1. **Creator versus parent.** They are usually the same process. They differ when a broker launches something for another process (<code>wmiprvse.exe</code> for WMI, <code>services.exe</code> for a service, a COM server, the Secondary Logon service for runas) and when the parent was deliberately forged (see parent PID spoofing below). When the parent shown is a broker, the process that asked is one hop further back.
+1. **Creator versus parent.** They are usually the same process. They differ when a broker launches something for another process (<code>wmiprvse.exe</code> for WMI, <code>services.exe</code> for a service, a COM server, the Secondary Logon service for runas) and when the parent was deliberately forged (see <DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" /> below). When the parent shown is a broker, the process that asked is one hop further back.
 2. **Missing links.** A parent with no creation event of its own is a visibility gap. Name it as one rather than filling it with the most likely story.
 3. **Exited parents.** A child keeps its parent's PID after the parent exits, so a tree can show no parent at all, or a new process that inherited the number. Treat that as a gap too.
-4. **Unique IDs.** A correct tree is built on a unique process ID (<code>ProcessGuid</code> or the EDR's own), never on PID alone. Doing that join yourself is Uncover.
+4. **Unique IDs.** A correct tree is built on a unique process ID (<code>ProcessGuid</code> or the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />'s own), never on PID alone. Doing that join yourself is Uncover.
 
 <Reveal summary="In Uncover: why a PID join goes wrong (annotated sample)" variant="deep-dive">
 
@@ -315,7 +315,7 @@ UtcTime                  ProcessGuid                             ProcessId  Imag
                          ParentProcessGuid={6a1f0c3e-2b7c-65f0-3b19-000000001a00}  ParentProcessId=7500
 ```
 
-- PID 7500 was used twice that day. A join on <code>ParentProcessId</code> alone returns both OneDrive and Word as candidate parents, and a query that keeps the first match puts PowerShell under OneDrive.
+- PID 7500 was used twice that day. A join on <code>ParentProcessId</code> alone returns both OneDrive and Word as candidate parents, and a query that keeps the first match puts <DefineTerm term="PowerShell" /> under OneDrive.
 - <code>ParentProcessGuid</code> matches exactly one record, Word's. The GUID is unique per process start, which is the whole point of it.
 - Without Sysmon, use the EDR's own unique process ID, or join on host plus PID plus a start time that falls inside the parent's lifetime, and treat the join as weaker.
 
@@ -325,17 +325,17 @@ UtcTime                  ProcessGuid                             ProcessId  Imag
 
 ## Visualization tools
 
-Tree visualization makes anomalies obvious. At Alert, the tree comes from the EDR console's view of the alert (CrowdStrike Falcon, SentinelOne, Microsoft Defender XDR), which shows the tree as it was when the alert fired. That is the one you want, because a process that has since exited is gone from anything that shows the host as it is now.
+Tree visualization makes anomalies obvious. At Alert, the tree comes from the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> console's view of the alert (CrowdStrike Falcon, SentinelOne, Microsoft Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" />), which shows the tree as it was when the alert fired. That is the one you want, because a process that has since exited is gone from anything that shows the host as it is now.
 
 <Callout variant="info" title="In Uncover">
-Live host inspection (Sysinternals Process Explorer, System Informer) and fleet collection (Velociraptor, osquery) are <a href="/docs/uncover/">Uncover</a> tools. So is rebuilding a tree from Sysmon events in your SIEM. The first shows current state only, and the second asks every host the same question at once. Neither is part of reading an alert.
+Live host inspection (Sysinternals Process Explorer, System Informer) and fleet collection (Velociraptor, osquery) are <a href="/docs/uncover/">Uncover</a> tools. So is rebuilding a tree from Sysmon events in your <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />. The first shows current state only, and the second asks every host the same question at once. Neither is part of reading an alert.
 </Callout>
 
 ---
 
 ## Evasion to know about
 
-Adversaries who understand process trees design their tradecraft to look normal in the tree. The five techniques below are ones an analyst will meet in real intrusions, each defeating a different layer of tree analysis (process hollowing, covered above, is a sixth). Recognizing them by name speeds up the moment of "wait, that is not what it looks like."
+Adversaries who understand process trees design their tradecraft to look normal in the tree. The five techniques below are ones an analyst will meet in real intrusions, each defeating a different layer of tree analysis (<DefineTerm term="Process Hollowing" display="process hollowing" />, covered above, is a sixth). Recognizing them by name speeds up the moment of "wait, that is not what it looks like."
 
 <div class="evasion-detail-list">
   <div class="evasion-detail">
@@ -343,8 +343,8 @@ Adversaries who understand process trees design their tradecraft to look normal 
       <span class="evasion-detail__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg></span>
       <h3>DLL hijacking and side-loading (T1574.001)</h3>
     </div>
-    <p>A <DefineTerm term="DLL">Dynamic Link Library. A shared library that Windows loads into a process at runtime to provide functions the process uses. Programs name the DLLs they need; Windows finds them by searching a defined order of directories.</DefineTerm> is loaded by a legitimate binary from one of several search paths in a defined order. An adversary places a malicious DLL earlier in that order than the real one. The legitimate, signed binary loads the malicious DLL instead of the real one, executing attacker code under the trust of the original program. The most common variant today is side-loading: a signed vendor EXE copied into a user-writable folder next to a malicious DLL with the name it expects.</p>
-    <p class="evasion-detail__tell"><strong>The telltale:</strong> a process tree that looks normal at the binary level, but with a DLL that was loaded from an unusual location (a writable directory, the user profile, a removable drive). EDRs that track DLL loads can flag this. Tree views that only show processes cannot.</p>
+    <p>A <DefineTerm term="DLL">Dynamic Link Library. A shared library that Windows loads into a process at runtime to provide functions the process uses. Programs name the DLLs they need; Windows finds them by searching a defined order of directories.</DefineTerm> is loaded by a legitimate binary from one of several search paths in a defined order. An adversary places a malicious <DefineTerm term="Dynamic Link Library (DLL)" display="DLL" /> earlier in that order than the real one. The legitimate, signed binary loads the malicious DLL instead of the real one, executing attacker code under the trust of the original program. The most common variant today is <DefineTerm term="Side-loading" display="side-loading" />: a signed vendor EXE copied into a user-writable folder next to a malicious DLL with the name it expects.</p>
+    <p class="evasion-detail__tell"><strong>The telltale:</strong> a process tree that looks normal at the binary level, but with a DLL that was loaded from an unusual location (a writable directory, the user profile, a removable drive). <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDRs" /> that track DLL loads can flag this. Tree views that only show processes cannot.</p>
   </div>
 
   <div class="evasion-detail">
@@ -352,8 +352,8 @@ Adversaries who understand process trees design their tradecraft to look normal 
       <span class="evasion-detail__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg></span>
       <h3>Fileless execution</h3>
     </div>
-    <p><DefineTerm term="fileless">An execution model that runs the malicious payload entirely from memory, without ever writing it to disk. Common techniques include PowerShell loading code via reflection, WMI event subscriptions whose consumers execute script payloads (created through the WMI API, for example from PowerShell, or by compiling a MOF file with mofcomp; stored in the WMI repository; Sysmon events 19-21 record them), and .NET assemblies loaded straight into memory.</DefineTerm> attacks run their payload from memory, never landing on disk. Disk-based detections (file hashes, AV scans, file integrity monitoring) see nothing. The process tree shows only legitimate parents (often PowerShell or WMI).</p>
-    <p class="evasion-detail__tell"><strong>The telltale:</strong> a long-running PowerShell or WMI process with a command line that decodes a base64 blob and executes it, or a WMI event subscription that fires at boot. Memory analysis and command-line decoding catch this; surface process inspection does not.</p>
+    <p><DefineTerm term="fileless">An execution model that runs the malicious payload entirely from memory, without ever writing it to disk. Common techniques include PowerShell loading code via reflection, WMI event subscriptions whose consumers execute script payloads (created through the WMI API, for example from PowerShell, or by compiling a MOF file with mofcomp; stored in the WMI repository; Sysmon events 19-21 record them), and .NET assemblies loaded straight into memory.</DefineTerm> attacks run their payload from memory, never landing on disk. Disk-based detections (file hashes, AV scans, <DefineTerm term="File Integrity Monitoring (FIM)" display="file integrity monitoring" />) see nothing. The process tree shows only legitimate parents (often <DefineTerm term="PowerShell" /> or WMI).</p>
+    <p class="evasion-detail__tell"><strong>The telltale:</strong> a long-running PowerShell or WMI process with a <DefineTerm term="Command Line" display="command line" /> that decodes a base64 blob and executes it, or a <DefineTerm term="WMI Event Subscription" display="WMI event subscription" /> that fires at boot. Memory analysis and command-line decoding catch this; surface process inspection does not.</p>
   </div>
 
   <div class="evasion-detail">
@@ -362,7 +362,7 @@ Adversaries who understand process trees design their tradecraft to look normal 
       <h3>Alternate data streams (ADS, T1564.004; legacy)</h3>
     </div>
     <p>NTFS supports multiple data streams per file. The default stream is what most tools and users see. An <DefineTerm term="alternate data stream">A secondary data stream attached to an NTFS file. The primary stream is what you see in Explorer. The alternate stream is invisible to most tools but can be opened and executed directly. Used historically to hide payloads inside otherwise innocuous files.</DefineTerm> can hide a payload inside a normal-looking file, and the malicious code can be invoked directly from the stream.</p>
-    <p class="evasion-detail__tell"><strong>The telltale:</strong> a process whose image path has a second colon after the filename (<code>C:\Users\victim\readme.txt:hidden.exe</code>). Sysmon Event 15 (FileCreateStreamHash) records stream creation. Most modern EDRs flag ADS execution, but the technique is still seen in older or under-instrumented environments.</p>
+    <p class="evasion-detail__tell"><strong>The telltale:</strong> a process whose image path has a second colon after the filename (<code>C:\Users\victim\readme.txt:hidden.exe</code>). Sysmon Event 15 (FileCreateStreamHash) records stream creation. Most modern <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDRs" /> flag ADS execution, but the technique is still seen in older or under-instrumented environments.</p>
   </div>
 
   <div class="evasion-detail">
@@ -370,8 +370,8 @@ Adversaries who understand process trees design their tradecraft to look normal 
       <span class="evasion-detail__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
       <h3>LOLBin-only chains (T1218)</h3>
     </div>
-    <p>The adversary uses only trusted system binaries (<DefineTerm term="LOLBins" display="LOLBins" /> such as <code>certutil</code>, <code>regsvr32</code>, <code>mshta</code>, <code>rundll32</code>) to download, decode, and execute attacker code. Payload files may land on disk (<code>certutil -urlcache -f</code> writes the target file, and certutil can leave a copy under CryptnetUrlCache, which is where file telemetry catches them), but no unsigned attacker executable runs, and no signature on any running binary is wrong.</p>
-    <p class="evasion-detail__tell"><strong>The telltale:</strong> common system binaries being invoked with command-line flags they almost never use in legitimate operations (<code>certutil -urlcache -split -f</code>, <code>regsvr32 /s /u /n /i:http://...</code>). Command-line parsing is what catches this; the process names alone look harmless.</p>
+    <p>The adversary uses only trusted system binaries (<DefineTerm term="LOLBins" display="LOLBins" /> such as <code>certutil</code>, <code>regsvr32</code>, <code>mshta</code>, <code>rundll32</code>) to download, decode, and execute attacker code. Payload files may land on disk (<code>certutil -urlcache -f</code> writes the target file, and certutil can leave a copy under CryptnetUrlCache, which is where file <DefineTerm term="Telemetry" display="telemetry" /> catches them), but no unsigned attacker executable runs, and no signature on any running binary is wrong.</p>
+    <p class="evasion-detail__tell"><strong>The telltale:</strong> common system binaries being invoked with command-line flags they almost never use in legitimate operations (<code>certutil -urlcache -split -f</code>, <code>regsvr32 /s /u /n /i:http://...</code>). Command-line <DefineTerm term="Parsing" display="parsing" /> is what catches this; the process names alone look harmless.</p>
   </div>
 
   <div class="evasion-detail">
@@ -380,18 +380,18 @@ Adversaries who understand process trees design their tradecraft to look normal 
       <h3><DefineTerm term="Parent PID Spoofing" display="Parent PID spoofing" /> (T1134.004)</h3>
     </div>
     <p>The creating process asks Windows to record a different parent (CreateProcess with an explicit parent-process attribute, <code>PROC_THREAD_ATTRIBUTE_PARENT_PROCESS</code>), naming any process it has a handle to. A payload launched by Word then appears as a child of <code>explorer.exe</code>, and the tree tells a plausible story that never happened.</p>
-    <p class="evasion-detail__tell"><strong>The telltale:</strong> the reported parent disagrees with the actual creator recorded by EDR or kernel ETW process telemetry, or the reported parent was not running interactively at the child's start time. Sysmon and Security 4688 record only the reported parent, so tools that show only it cannot see the spoof.</p>
+    <p class="evasion-detail__tell"><strong>The telltale:</strong> the reported parent disagrees with the actual creator recorded by <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or kernel ETW process <DefineTerm term="Telemetry" display="telemetry" />, or the reported parent was not running interactively at the child's start time. Sysmon and Security 4688 record only the reported parent, so tools that show only it cannot see the spoof.</p>
   </div>
 </div>
 
-Under all of these sits one more layer: if the EDR agent itself is silenced (for example, by bring-your-own-vulnerable-driver tooling that kills it), the tree simply stops. A host that goes quiet in the middle of an incident is a finding, not a clean bill.
+Under all of these sits one more layer: if the EDR agent itself is silenced (for example, by <DefineTerm term="Bring Your Own Vulnerable Driver (BYOVD)" display="bring-your-own-vulnerable-driver" /> tooling that kills it), the tree simply stops. A host that goes quiet in the middle of an incident is a finding, not a clean bill.
 
 ## Check yourself
 
-An EDR alert on a finance workstation shows <code>rundll32.exe</code> with <code>explorer.exe</code> as its parent. Its command line loads a DLL from <code>%LOCALAPPDATA%\Temp</code>. That is everything the alert says. Read it before you open the answer: is the lineage expected, what stands out, and what can this alert not tell you?
+An <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> alert on a finance workstation shows <code>rundll32.exe</code> with <code>explorer.exe</code> as its parent. Its command line loads a <DefineTerm term="Dynamic Link Library (DLL)" display="DLL" /> from <code>%LOCALAPPDATA%\Temp</code>. That is everything the alert says. Read it before you open the answer: is the lineage expected, what stands out, and what can this alert not tell you?
 
 <Reveal summary="One way to answer">
-<code>explorer.exe → rundll32.exe</code> is plausible on its own, because a user can open control-panel applets that way, so the lineage does not settle it. What stands out is the DLL path: a user-writable temp directory, which makes this a LOLBin chain (a trusted system binary loading content it should not) and puts the DLL in the position of the payload. What the alert cannot tell you is whether <code>explorer.exe</code> really created <code>rundll32.exe</code>. Sysmon and Security 4688 record only the reported parent, so a forged parent (parent PID spoofing, above) looks identical here. Comparing the reported parent with the creator the EDR recorded is an Uncover question.
+<code>explorer.exe → rundll32.exe</code> is plausible on its own, because a user can open control-panel applets that way, so the lineage does not settle it. What stands out is the DLL path: a user-writable temp directory, which makes this a LOLBin chain (a trusted <DefineTerm term="System Binary" display="system binary" /> loading content it should not) and puts the DLL in the position of the payload. What the alert cannot tell you is whether <code>explorer.exe</code> really created <code>rundll32.exe</code>. Sysmon and Security 4688 record only the reported parent, so a forged parent (<DefineTerm term="Parent PID Spoofing" display="parent PID spoofing" />, above) looks identical here. Comparing the reported parent with the creator the EDR recorded is an Uncover question.
 </Reveal>
 
 <KeyTakeaway>

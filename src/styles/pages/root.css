@@ -435,6 +435,24 @@
 @media (min-width: 768px) { .ref-conf { grid-template-columns: repeat(3, 1fr); } }
 .ref-conf__item { padding: 0.75rem 1rem; background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 0.55rem; color: var(--assured-text-muted); font-size: 0.88rem; line-height: 1.5; }
 .ref-conf__item strong { color: var(--assured-text); }
+/* Confidence levels carry the site's signal colors: LOW in the red of the
+   default-clocks header, MEDIUM in the P3 amber, HIGH in the Subject green. */
+.ref-conf__item--low { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); }
+.ref-conf__item--low strong { color: #fca5a5; }
+.ref-conf__item--medium { background: rgba(252, 211, 77, 0.1); border-color: rgba(252, 211, 77, 0.45); }
+.ref-conf__item--medium strong { color: #fcd34d; }
+.ref-conf__item--high { background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.45); }
+.ref-conf__item--high strong { color: #86efac; }
+.ref-usage { margin-top: 1.25rem; }
+
+/* Decide lists and other short lists on the desk card: one choice per line
+   instead of a run of choices separated by dots. */
+.ref-list { list-style: disc; padding-left: 1.2rem; margin: 0.3rem 0 0; }
+.ref-list--numbered { list-style: decimal; }
+.ref-list li + li { margin-top: 0.25rem; }
+.ref-list li::marker { color: var(--assured-text-soft); }
+.ref-note p { margin: 0.5rem 0 0; }
+.ref-note p.ref-note__lead { margin: 0; }
 
 .ref-reg { display: flex; flex-direction: column; margin: 1.1rem 0 0.6rem; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 0.55rem; overflow: hidden; font-size: 0.86rem; }
 .ref-reg__row { display: grid; grid-template-columns: 1fr 1.3fr 1.6fr; gap: 0.5rem; padding: 0.45rem 0.85rem; border-top: 1px solid rgba(148, 163, 184, 0.15); color: var(--assured-text-muted); line-height: 1.45; }
@@ -464,7 +482,7 @@
   body:has(.ref-phases) h1 { font-size: 13pt !important; margin: 0 0 0.15rem 0 !important; }
   body:has(.ref-phases) h2 { font-size: 9pt !important; margin: 0.25rem 0 0.1rem 0 !important; }
   body:has(.ref-phases) .content-page__main-inner > p:not([class]),
-  .ref-hooks, .ref-note, .ref-sign { font-size: 6.8pt !important; line-height: 1.25 !important; margin: 0.15rem 0; max-width: none; }
+  .ref-hooks, .ref-note, .ref-sign { font-size: 6.5pt !important; line-height: 1.22 !important; margin: 0.15rem 0; max-width: none; }
   /* The screen measure (--assured-content-max on direct p and ul children)
      would leave the notes, the sign-off box and the review list at half the
      sheet width; on paper every block runs the full width. */
@@ -487,11 +505,25 @@
   .ref-phase__head { gap: 0.25rem; margin-bottom: 0.1rem; }
   .ref-phase__head a { font-size: 8.5pt; }
   .ref-phase__q { font-size: 7pt; }
-  .ref-phase__out, .ref-phase__decide { font-size: 6.8pt; line-height: 1.22; }
+  .ref-phase__out, .ref-phase__decide { font-size: 6.5pt; line-height: 1.2; }
+  /* On paper the choice lists run inline, separated by semicolons, so the
+     card stays within two sheets; on screen each choice has its own line. */
+  .ref-list { display: inline; margin: 0; padding: 0; list-style: none; }
+  .ref-list li { display: inline; }
+  .ref-list li + li { margin-top: 0; }
+  .ref-list li + li::before { content: "; "; }
+  .ref-list--numbered { counter-reset: ref-n; }
+  .ref-list--numbered li { counter-increment: ref-n; }
+  .ref-list--numbered li::before { content: counter(ref-n) ". "; }
+  .ref-list--numbered li + li::before { content: "; " counter(ref-n) ". "; }
+  .ref-phase__decide strong, .ref-note__lead strong { margin-right: 0.25em; }
+  .ref-note p.ref-note__lead { display: inline; }
+  .ref-note p { margin: 0.1rem 0 0; }
+  .ref-usage { margin-top: 0.2rem; }
   .ref-phase__out { margin-bottom: 0.15rem; }
 
   .ref-phases, .ref-crit, .ref-conf, .ref-reg, .ref-ladder { margin: 0.2rem 0; }
-  .ref-crit__item, .ref-ladder__rung, .ref-conf__item, .ref-review { font-size: 7pt; line-height: 1.2; }
+  .ref-crit__item, .ref-ladder__rung, .ref-conf__item, .ref-review { font-size: 6.6pt; line-height: 1.18; }
   .ref-crit, .ref-conf { gap: 0.2rem; }
   /* Columns, not a grid: criterion 4 is short, and a grid row would pad it
      to criterion 3's height. */
@@ -520,7 +552,9 @@
   body:has(.ref-phases) .er-clocks__table :is(th, td) { padding: 0.05rem 0.45rem !important; font-size: 7pt !important; }
   body:has(.ref-phases) .er-clocks__note { margin-top: 0.15rem !important; }
 
-  .ref-phase, .ref-crit__item, .ref-ladder__rung, .ref-sign, .ref-conf, .ref-reg, .ref-review { break-inside: avoid; }
+  /* The regulatory table may split between sheets, row by row; a whole-table
+     avoid would push it, and everything after it, onto a third sheet. */
+  .ref-phase, .ref-crit__item, .ref-ladder__rung, .ref-sign, .ref-conf, .ref-reg__row, .ref-review { break-inside: avoid; }
   .ref-templates, body:has(.ref-phases) #the-templates { display: none !important; }
 }
 
@@ -699,3 +733,7 @@
   text-transform: uppercase;
   margin-bottom: 0.5rem;
 }
+
+/* A closing sentence after a list gets clear space above it, so it reads
+   as its own paragraph rather than as part of the last list item. */
+.intro-after-list { margin-top: 1.5rem; }

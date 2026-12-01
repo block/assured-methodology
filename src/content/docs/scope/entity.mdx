@@ -27,7 +27,7 @@ Subject already sorted the <DefineTerm term="Entity" display="entity" /> map int
 <div class="entity-bounds">
   <div class="entity-bound entity-bound--primary">
     <span class="entity-bound__tag">Primary</span>
-    <p>Entities directly implicated by the alert. The user whose account activity triggered the alert. The host that produced the telemetry. The service account that authenticated the action. The cloud resource the action targeted. Other credentials of the same principal are primary too, even when the alert never names them: the user's federated cloud identity, for example, because a compromise running as the user can carry over to it. Primary entities get a full investigation: every dimension, every available data source, the full historical window the threat type warrants.</p>
+    <p>Entities directly implicated by the alert. The user whose account activity triggered the alert. The host that produced the <DefineTerm term="Telemetry" display="telemetry" />. The <DefineTerm term="Service Account" display="service account" /> that authenticated the action. The cloud resource the action targeted. Other credentials of the same principal are primary too, even when the alert never names them: the user's federated cloud identity, for example, because a compromise running as the user can carry over to it. Primary entities get a full investigation: every dimension, every available data source, the full historical window the threat type warrants.</p>
   </div>
   <div class="entity-bound entity-bound--secondary">
     <span class="entity-bound__tag">Secondary</span>
@@ -36,7 +36,7 @@ Subject already sorted the <DefineTerm term="Entity" display="entity" /> map int
 </div>
 
 <Callout variant="info" title="Why this split matters">
-A SOC that treats every connected identity as primary spends hours on one alert. A SOC that only investigates the named identity misses the <DefineTerm term="Lateral Movement" display="lateral movement" />. The two-tier split is the methodology's answer: deep on what the alert touched directly, baseline-only on what is connected, with explicit upgrade criteria.
+A <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> that treats every connected identity as primary spends hours on one alert. A SOC that only investigates the named identity misses the <DefineTerm term="Lateral Movement" display="lateral movement" />. The two-tier split is the methodology's answer: deep on what the alert touched directly, baseline-only on what is connected, with explicit upgrade criteria.
 </Callout>
 
 Upgrade a secondary to primary when any of these holds, and record which criterion fired:
@@ -47,7 +47,7 @@ Upgrade a secondary to primary when any of these holds, and record which criteri
 4. Its credentials or keys were reachable from a compromised primary (cached tickets, hardcoded secrets).
 5. It is a high-value entity with any contact from the primary set.
 
-One identity rule overrides the split: any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. Treat that user as primary, whatever the alert named.
+One identity rule overrides the split: any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> methods are reviewed. Treat that user as primary, whatever the alert named.
 
 Subject's map may also carry a third ring: **downstream systems** the compromised identities can reach but that show no activity yet. Downstream entities do not get an investigation tier of their own; they get placed. Write them into the plan as reachable, pin their logs to the infrastructure check, and name the signal that would promote them to secondary or primary. Leaving them off the plan is how a federated platform or a connected CRM silently falls out of the investigation.
 
@@ -90,7 +90,7 @@ The worked examples use a few more categories. The rings below show how they nes
 | Primary | Directly implicated by the alert or the evidence: the actor, the host, the credential, the target | Full: every dimension, every source, the full window | Not applicable |
 | Secondary (immediate, mid, distal) | Connected to the primary set by management, trust or shared infrastructure | Baseline comparison; distal ones often watched only | Any upgrade criterion below |
 | Downstream | Reachable by in-scope identities, no activity seen yet | Placed: named in the boundary, logs pinned | First sign of access from an in-scope identity |
-| Originating threat | Adversary-side infrastructure: sender, domain, IP, C2 | Enrichment only; feeds threat intelligence | Not applicable (never investigated as an internal entity) |
+| Originating threat | Adversary-side infrastructure: sender, domain, IP, C2 | Enrichment only; feeds <DefineTerm term="Threat Intelligence" display="threat intelligence" /> | Not applicable (never investigated as an internal entity) |
 | Sweep query | A bounded tenant-wide or fleet-wide question, such as "who else received this message?" | One query with a written stop condition | Each hit becomes a secondary or primary entity |
 | Out of scope | Named and deliberately excluded | None | A written re-entry trigger |
 
@@ -106,11 +106,11 @@ Primary entities require immediate, rigorous scrutiny. They are the foundation f
       <span class="primary-card__tag">USER ACCOUNT</span>
       <h3>User accounts</h3>
     </div>
-    <p>Often the initial access vector via credential theft or phishing. Once inside, attackers use the account to escalate and move laterally.</p>
+    <p>Often the initial access vector via <DefineTerm term="Credential Theft" display="credential theft" /> or phishing. Once inside, attackers use the account to escalate and move laterally.</p>
     <ul class="primary-card__bullets">
       <li>Analyze authentication patterns: geolocation, time anomalies, login spikes.</li>
-      <li>Review group membership changes, role escalations, MFA resets.</li>
-      <li>Review sessions and tokens: reuse from new ASNs or devices, OAuth consent grants, new MFA methods, mailbox rules.</li>
+      <li>Review group membership changes, role escalations, <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> resets.</li>
+      <li>Review sessions and tokens: reuse from new <DefineTerm term="Autonomous System Number (ASN)" display="ASNs" /> or devices, <DefineTerm term="OAuth Consent Grant (Illicit Consent)" display="OAuth consent grants" />, new MFA methods, mailbox rules.</li>
       <li>Correlate access attempts with sensitive resource interactions.</li>
     </ul>
   </div>
@@ -122,10 +122,10 @@ Primary entities require immediate, rigorous scrutiny. They are the foundation f
     <p>Execution platforms for malware, persistence mechanisms, and attacker tooling. Often hold key forensic artifacts that reveal intrusion methods.</p>
     <ul class="primary-card__bullets">
       <li>Examine process trees and parent-child anomalies.</li>
-      <li>Inspect persistence locations: Windows Run/RunOnce keys, Startup folder, services, scheduled tasks, WMI event subscriptions; macOS LaunchAgents/LaunchDaemons and login items; Linux cron, systemd units, shell profiles.</li>
-      <li>Investigate use of remote execution tools (PowerShell remoting, PsExec).</li>
+      <li>Inspect persistence locations: Windows Run/RunOnce keys, Startup folder, services, scheduled tasks, <DefineTerm term="WMI Event Subscription" display="WMI event subscriptions" />; macOS LaunchAgents/LaunchDaemons and login items; Linux cron, systemd units, shell profiles.</li>
+      <li>Investigate use of remote execution tools (<DefineTerm term="PowerShell" /> remoting, PsExec).</li>
       <li>Check for unauthorized services, scheduled tasks, local admin creation.</li>
-      <li>Analyze outbound traffic and DNS queries for C2 activity.</li>
+      <li>Analyze outbound traffic and <DefineTerm term="Domain Name System (DNS)" display="DNS" /> queries for C2 activity.</li>
     </ul>
   </div>
   <div class="primary-card">
@@ -133,12 +133,12 @@ Primary entities require immediate, rigorous scrutiny. They are the foundation f
       <span class="primary-card__tag">CLOUD RESOURCES</span>
       <h3>Cloud resources</h3>
     </div>
-    <p>Common target for privilege escalation, data access, and persistence via misconfigurations or stolen credentials. Abnormal API usage is often the first sign.</p>
+    <p>Common target for privilege escalation, data access, and persistence via misconfigurations or stolen credentials. Abnormal <DefineTerm term="Application Programming Interface (API)" display="API" /> usage is often the first sign.</p>
     <ul class="primary-card__bullets">
       <li>Investigate IAM changes: user/role creation, key usage, permission escalation.</li>
       <li>Audit bucket and compute resource policies for unauthorized changes.</li>
       <li>Review <DefineTerm term="AWS CloudTrail" /> (management events by default; S3 object-level and Lambda data events only if enabled), the Azure Activity Log plus Entra ID sign-in and audit logs and the M365 unified audit log, and GCP Cloud Audit Logs (Data Access logs are off by default for most services). Record any log that was never enabled as a visibility gap.</li>
-      <li>Monitor for exfiltration via storage, automation misuse, or unusual geographies.</li>
+      <li>Monitor for <DefineTerm term="Exfiltration" display="exfiltration" /> via storage, automation misuse, or unusual geographies.</li>
     </ul>
   </div>
   <div class="primary-card">
@@ -146,7 +146,7 @@ Primary entities require immediate, rigorous scrutiny. They are the foundation f
       <span class="primary-card__tag">APPLICATIONS</span>
       <h3>Applications</h3>
     </div>
-    <p>Compromised via vulnerabilities, misconfigured APIs, or weak authentication. Often act as pivot points to backend systems and data.</p>
+    <p>Compromised via vulnerabilities, misconfigured <DefineTerm term="Application Programming Interface (API)" display="APIs" />, or weak authentication. Often act as pivot points to backend systems and data.</p>
     <ul class="primary-card__bullets">
       <li>Examine logs for injection attempts, RCE indicators, auth bypasses.</li>
       <li>Audit admin interface activity and role/permission changes.</li>
@@ -166,7 +166,7 @@ Subject classifies these categories, as part of [asset and user criticality](/do
   <div class="tier-card tier-card--zero">
     <span class="tier-card__tag">CONTROL PLANE</span>
     <h3>Identity and control-plane infrastructure</h3>
-    <p>Domain controllers, cloud control planes (AWS Organizations management account), security vaults (HashiCorp Vault instances, Azure Key Vault). Compromise here has organization-wide <DefineTerm term="Blast Radius" display="blast radius" />. Microsoft's legacy AD tier model called this Tier 0 (now the control plane); it is not the same as Subject's Restricted sensitivity class, which is about the data an asset holds.</p>
+    <p><DefineTerm term="Domain Controller" display="Domain controllers" />, cloud control planes (AWS Organizations management account), security vaults (HashiCorp Vault instances, Azure Key Vault). Compromise here has organization-wide <DefineTerm term="Blast Radius" display="blast radius" />. Microsoft's legacy AD tier model called this Tier 0 (now the control plane); it is not the same as Subject's Restricted sensitivity class, which is about the data an asset holds.</p>
   </div>
   <div class="tier-card tier-card--critical">
     <span class="tier-card__tag">BUSINESS CRITICAL</span>
@@ -176,7 +176,7 @@ Subject classifies these categories, as part of [asset and user criticality](/do
   <div class="tier-card tier-card--priv">
     <span class="tier-card__tag">PRIVILEGED</span>
     <h3>Administrative identities</h3>
-    <p>Enterprise and Domain Admins, Entra Global and Privileged Role Administrators, cloud roles with <code>iam:&#42;</code> or equivalent, <DefineTerm term="Break-glass Account" display="break-glass accounts" />, CI/CD deploy identities, and database sysadmin accounts (SQL Server <code>sa</code>). Any identity that can administer a control-plane system belongs to the control plane itself: treat its compromise as a compromise of every system it controls. Privileged identities have the widest blast radius, so they get the closest attention.</p>
+    <p>Enterprise and <DefineTerm term="Domain Admin" display="Domain Admins" />, Entra Global and Privileged Role Administrators, cloud roles with <code>iam:&#42;</code> or equivalent, <DefineTerm term="Break-glass Account" display="break-glass accounts" />, CI/CD deploy identities, and database sysadmin accounts (SQL Server <code>sa</code>). Any identity that can administer a control-plane system belongs to the control plane itself: treat its compromise as a compromise of every system it controls. Privileged identities have the widest <DefineTerm term="Blast Radius" display="blast radius" />, so they get the closest attention.</p>
   </div>
 </div>
 
@@ -192,15 +192,15 @@ Entity scope is not a one-time decision. It evolves as evidence develops, and ea
     <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Incorporate fileserver into scope. Pull access logs, file modification history, share-permission changes.</p></div>
   </div>
   <div class="decision-row">
-    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>User authenticated to VPN inside the alert window (from the first suspected activity onward)</p></div>
-    <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Examine MFA logs and add VPN concentrators to scope. Validate session origin, device fingerprint, and concurrent-session behavior.</p></div>
+    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>User authenticated to <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> inside the alert window (from the first suspected activity onward)</p></div>
+    <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Examine <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> logs and add VPN concentrators to scope. Validate session origin, device fingerprint, and concurrent-session behavior.</p></div>
   </div>
   <div class="decision-row">
-    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>PowerShell remoting was used to or from the endpoint (<code>wsmprovhost.exe</code> on the target, WinRM/Operational connection events, 4624 type 3 logons from the source host)</p></div>
+    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p><DefineTerm term="PowerShell" /> remoting was used to or from the endpoint (<code>wsmprovhost.exe</code> on the target, WinRM/Operational connection events, 4624 type 3 logons from the source host)</p></div>
     <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Include WinRM configuration, the WinRM/Operational log, and PowerShell script-block and module logging (4104/4103: Microsoft-Windows-PowerShell/Operational for Windows PowerShell 5.1, PowerShellCore/Operational for PowerShell 7) alongside 4688 process-creation events. Look for cross-host script invocation. Confirm script-block logging and 4688 command-line capture were actually enabled (see <a href="/docs/alert/parsing/command-line/">command-line parsing</a>); if not, record an infrastructure gap.</p></div>
   </div>
   <div class="decision-row">
-    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>Service account assumed a cloud role during the relevant window</p></div>
+    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p><DefineTerm term="Service Account" display="Service account" /> assumed a cloud role during the relevant window</p></div>
     <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Add the cloud role and all resources it can touch to scope. Review STS AssumeRole call patterns against the role's normal usage.</p></div>
   </div>
 </div>
@@ -209,8 +209,8 @@ Entity scope is not a one-time decision. It evolves as evidence develops, and ea
 Every entity added to the plan after the initial decision gets a short note with three parts:
 <ul>
   <li><strong>The evidence linking it in.</strong> e.g., "PowerShell script executed at 2024-03-14T15:32:27Z connecting to internal Jenkins server 10.45.67.89."</li>
-  <li><strong>The risk assessment.</strong> e.g., "Jenkins server has pipeline access to production Kubernetes clusters; supply-chain compromise risk."</li>
-  <li><strong>The required actions.</strong> e.g., "(1) Flag for volatile-evidence capture (AVML or LiME on Linux, WinPmem on Windows, analyzed later in Volatility 3) per the acquisition playbook, before any containment that would reboot the host; (2) review RBAC permissions; (3) validate build-artifact SHA-256 checksums."</li>
+  <li><strong>The risk assessment.</strong> e.g., "Jenkins server has pipeline access to production <DefineTerm term="Kubernetes" /> clusters; <DefineTerm term="Supply Chain Compromise" display="supply-chain compromise" /> risk."</li>
+  <li><strong>The required actions.</strong> e.g., "(1) Flag for volatile-evidence capture (AVML or LiME on Linux, WinPmem on Windows, analyzed later in Volatility 3) per the acquisition playbook, before any containment that would reboot the host; (2) review <DefineTerm term="Role-Based Access Control (RBAC)" display="RBAC" /> permissions; (3) validate build-artifact <DefineTerm term="Secure Hash Algorithm (SHA)" display="SHA" />-256 checksums."</li>
 </ul>
 A line or two for each part is enough. It is what makes the expansion defensible later.
 </Callout>
@@ -228,15 +228,15 @@ Secondary entities are not in the alert. They get into scope through analysis of
 <div class="techniques-grid">
   <div class="technique-card">
     <h3>Relationship mapping</h3>
-    <p>Document technical trust relationships: Active Directory two-way trusts, privileged service accounts with elevated access, AWS cross-account roles, Kubernetes service-account tokens. These reveal potential compromise paths the alert did not directly name.</p>
+    <p>Document technical trust relationships: Active Directory two-way trusts, privileged <DefineTerm term="Service Account" display="service accounts" /> with elevated access, AWS cross-account roles, <DefineTerm term="Kubernetes" /> service-account tokens. These reveal potential compromise paths the alert did not directly name.</p>
   </div>
   <div class="technique-card">
     <h3>Access modeling</h3>
-    <p>Identify every identity with access to the compromised resources during the relevant timeframe: contractors with SSO access, DevOps engineers with privileged cloud roles, recently terminated employees with lingering credentials. The access model is the immediate-blast-radius estimate.</p>
+    <p>Identify every identity with access to the compromised resources during the relevant timeframe: contractors with <DefineTerm term="Single Sign-On (SSO)" display="SSO" /> access, DevOps engineers with privileged cloud roles, recently terminated employees with lingering credentials. The access model is the immediate-blast-radius estimate.</p>
   </div>
   <div class="technique-card">
     <h3>Dependency tracing</h3>
-    <p>Analyze data flows and credential pathways: automated synchronization jobs, cached authentication tickets, cross-account access mechanisms, hardcoded API credentials. Dependencies turn a single compromised identity into a network of potentially affected systems.</p>
+    <p>Analyze data flows and credential pathways: automated synchronization jobs, cached authentication tickets, cross-account access mechanisms, hardcoded <DefineTerm term="Application Programming Interface (API)" display="API" /> credentials. Dependencies turn a single compromised identity into a network of potentially affected systems.</p>
   </div>
 </div>
 
@@ -244,8 +244,8 @@ Secondary entities are not in the alert. They get into scope through analysis of
 
 Not every secondary entity deserves equal attention. Assess each one against proximity and likely adversary goals:
 
-- **Immediate-priority secondaries.** Direct management, authentication, or automation ties to a compromised entity. (A service account that authenticates against the same <DefineTerm term="Identity Provider (IdP)" display="identity provider" />. A peer in the same AD security group.)
-- **Mid-priority secondaries.** Trust relationships that bridge to higher-value systems. (Cross-account IAM roles. Federated SAML trusts. Shared service principals.)
+- **Immediate-priority secondaries.** Direct management, authentication, or automation ties to a compromised entity. (A <DefineTerm term="Service Account" display="service account" /> that authenticates against the same <DefineTerm term="Identity Provider (IdP)" display="identity provider" />. A peer in the same AD security group.)
+- **Mid-priority secondaries.** Trust relationships that bridge to higher-value systems. (Cross-account IAM roles. Federated SAML trusts. Shared <DefineTerm term="Service Principal" display="service principals" />.)
 - **Distal secondaries.** Shared <DefineTerm term="Infrastructure" display="infrastructure" /> nodes or vendor-managed services. Assess based on exposure level, <DefineTerm term="Credential" display="credential" /> reuse, and control boundaries. Often watched, not investigated, unless a closer signal pulls them in.
 
 Documenting this tiering keeps Uncover from spreading effort evenly across a long list and instead drives focused work where the methodology says the risk lives.
@@ -256,7 +256,7 @@ Documenting this tiering keeps Uncover from spreading effort evenly across a lon
 
 ## Containment and the entity scope
 
-Scope does not decide containment. Authority comes from the written list of pre-authorized actions ([containment authority](/docs/escalation/triage-vs-ir/)), and evidence comes first ([preserve before you contain](/docs/escalation/preserve/)). Scope answers one question for whoever acts: **what breaks if this entity is cut off?** Note the answer in the plan so Escalation weighs business collateral alongside the threat. Weigh three risks, not one: business collateral, evidence loss, and tipping off an active adversary (run the [tip-off check](/docs/escalation/preserve/#the-tip-off-check)).
+Scope does not decide containment. Authority comes from the written list of <DefineTerm term="Pre-authorized Actions" display="pre-authorized actions" /> ([containment authority](/docs/escalation/triage-vs-ir/)), and evidence comes first ([preserve before you contain](/docs/escalation/preserve/)). Scope answers one question for whoever acts: **what breaks if this entity is cut off?** Note the answer in the plan so Escalation weighs business collateral alongside the threat. Weigh three risks, not one: business collateral, evidence loss, and tipping off an active adversary (run the [tip-off check](/docs/escalation/preserve/#the-tip-off-check)).
 
 <div class="containment-cards">
   <div class="containment-card">

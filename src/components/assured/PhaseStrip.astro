@@ -1,0 +1,166 @@
+---
+/**
+ * PhaseStrip, the slim A·S·S·U·R·E·D strip under the site header.
+ *
+ * Each letter links to that chapter's overview, in the phase's LetterChip
+ * colors. The phase the page belongs to is "lit": a ring around its chip, a
+ * bar under it and (from 960px) a bold name; aria-current is "page" on the
+ * chapter overview itself and "true" on pages inside the chapter. Below
+ * 960px the names collapse to screen-reader text so the seven chips fit a
+ * 375px phone with room to spare. It scrolls away with the page: the header
+ * stays the only sticky bar, so PillNav and the in-page anchors keep their
+ * offsets.
+ */
+import LetterChip from "@/components/assured/LetterChip.astro";
+import { navTrail, type PhaseKey, phases } from "@/data/navigation";
+
+interface Props {
+  /** Normalized pathname of the page being read. */
+  path: string;
+}
+
+const { path } = Astro.props;
+
+// The page's chapter: by URL prefix, else by where the navigation files it.
+const current: PhaseKey | undefined =
+  phases.find((p) => path.startsWith(p.href))?.phase ??
+  navTrail(path).find((item) => item.phase)?.phase;
+---
+
+<nav class="phase-strip" aria-label="ASSURED phases" data-pagefind-ignore>
+  <ol class="phase-strip__list">
+    {phases.map((p) => {
+      const isCurrent = p.phase === current;
+      return (
+        <li class="phase-strip__item">
+          <a
+            href={p.href}
+            class={`phase-strip__link ${isCurrent ? "is-current" : ""}`}
+            aria-current={isCurrent ? (path === p.href ? "page" : "true") : undefined}
+            title={`${p.name}: ${p.question}`}
+          >
+            <LetterChip letter={p.letter} phase={p.phase} size="sm" />
+            <span class="phase-strip__name">{p.name}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<style>
+  .phase-strip {
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    background: rgba(15, 23, 42, 0.45);
+    padding: 0 1rem;
+  }
+
+  .phase-strip__list {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 88rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+  }
+
+  .phase-strip__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.4rem 0.5rem;
+    color: var(--assured-text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  /* The bar under the lit phase (a shape cue, so the ring is not the only
+     signal). Reserved for every link as a transparent border-equivalent so
+     nothing shifts. */
+  .phase-strip__link::after {
+    content: "";
+    position: absolute;
+    left: 0.4rem;
+    right: 0.4rem;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: transparent;
+  }
+
+  .phase-strip__link:hover {
+    color: var(--assured-text);
+  }
+
+  .phase-strip__link:hover::after {
+    background: rgba(148, 163, 184, 0.45);
+  }
+
+  .phase-strip__link:focus-visible {
+    outline: 2px solid var(--assured-accent-soft);
+    outline-offset: 1px;
+    border-radius: 0.35rem;
+  }
+
+  .phase-strip__link.is-current {
+    color: var(--assured-text);
+    font-weight: 800;
+  }
+
+  .phase-strip__link.is-current::after {
+    background: var(--assured-text);
+  }
+
+  .phase-strip__link.is-current :global(.assured-letter) {
+    box-shadow: 0 0 0 2px var(--assured-bg-0), 0 0 0 4px var(--assured-text);
+  }
+
+  /* Names: screen-reader text on narrow screens. */
+  .phase-strip__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (min-width: 960px) {
+    .phase-strip__list { gap: 0.6rem; }
+    .phase-strip__link { padding: 0.4rem 0.6rem 0.5rem; }
+    .phase-strip__link::after { left: 0.6rem; right: 0.6rem; }
+    .phase-strip__name {
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip: auto;
+    }
+  }
+
+  /* 375px: seven 28px chips, 6 gaps and padding come to about 270px. */
+  @media (max-width: 479.98px) {
+    .phase-strip { padding: 0 0.5rem; }
+    .phase-strip__list { gap: 0; justify-content: space-between; }
+    .phase-strip__link { padding: 0.35rem 0.25rem 0.5rem; }
+    .phase-strip__link::after { left: 0.25rem; right: 0.25rem; }
+  }
+
+  /* WCAG 2.5.5: 44px touch-target floor on touch devices. */
+  @media (pointer: coarse) {
+    .phase-strip__link { min-height: 2.75rem; }
+  }
+
+  @media print {
+    .phase-strip { display: none !important; }
+  }
+</style>

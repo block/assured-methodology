@@ -21,7 +21,15 @@
  * affordance as ExampleStepper's tab row); overlay scrollbars on macOS
  * hide a thin scrollbar until the reader scrolls, so the scrollbar alone
  * is not enough. The current pill is scrolled into view on load.
+ *
+ * Pills the reader has already opened carry a small check mark (revealed
+ * by src/lib/reading.ts from localStorage; the current pill never gets one).
+ * It is the same mark the chapter page list uses. The row complements that
+ * list rather than being replaced by it: pills stay the in-article jump bar
+ * (and the only chapter nav on pages without a sidebar), while the sidebar
+ * panel adds order, position and the reading-order numbering.
  */
+import VisitTick from "@/components/assured/VisitTick.astro";
 import {
   chapterPages,
   chapterTailPages,
@@ -111,8 +119,10 @@ const label =
             href={item.href}
             class={`pillnav__item ${isCurrent ? "is-current" : ""} ${item.phase ? `pillnav__item--${item.phase}` : ""}`}
             aria-current={isCurrent ? "page" : undefined}
+            data-visit-path={item.href}
           >
             {item.label}
+            <VisitTick />
           </a>
         </li>
       );
@@ -128,8 +138,10 @@ const label =
                 href={item.href}
                 class={`pillnav__item pillnav__item--tail ${isCurrent ? "is-current" : ""} ${item.phase ? `pillnav__item--${item.phase}` : ""}`}
                 aria-current={isCurrent ? "page" : undefined}
+                data-visit-path={item.href}
               >
                 {item.label}
+                <VisitTick />
               </a>
             </li>
           );
@@ -354,6 +366,7 @@ const label =
 
 <script>
   import { onPageReady } from "@/lib/dom";
+  import { READING_MARKED_EVENT } from "@/lib/reading";
 
   function bindPillNavs() {
     document
@@ -372,7 +385,8 @@ const label =
         // Bring the current pill into view, clear of the fade edges.
         // Scrolls the row only, never the page.
         const current = list.querySelector<HTMLElement>(".pillnav__item.is-current");
-        if (current) {
+        const revealCurrent = () => {
+          if (!current) return;
           const pad = 44;
           const left = current.offsetLeft;
           const right = left + current.offsetWidth;
@@ -381,7 +395,14 @@ const label =
           } else if (left - pad < list.scrollLeft) {
             list.scrollLeft = Math.max(0, left - pad);
           }
-        }
+        };
+        revealCurrent();
+        // Visited ticks widen the pills before the current one: once the
+        // reading tracker has revealed them, place the current pill again.
+        wrap.addEventListener("pillnav:refresh", () => {
+          revealCurrent();
+          updateOverflow();
+        });
 
         updateOverflow();
         list.addEventListener("scroll", updateOverflow, { passive: true });
@@ -394,4 +415,12 @@ const label =
   }
 
   onPageReady(bindPillNavs);
+
+  // One document listener for the session; each row listens on itself, so
+  // rows replaced by a ClientRouter swap take their handler with them.
+  document.addEventListener(READING_MARKED_EVENT, () => {
+    document
+      .querySelectorAll("[data-pillnav-scroll]")
+      .forEach((wrap) => wrap.dispatchEvent(new Event("pillnav:refresh")));
+  });
 </script>

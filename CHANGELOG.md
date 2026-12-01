@@ -7,6 +7,37 @@ stamped in the site footer.
 
 ## [Unreleased]
 
+### Changed
+
+- **Example A escalates within minutes.** The maintainer's review of the
+  introduction asked why the analyst kept triaging for hours and escalated at
+  14:00 when the alert was P1 at 09:24. Triage looks back over the window
+  rather than waiting to see what happens next, so Example A now finds the
+  cookie theft, the session replay and the second finance user by looking
+  back, and escalates to IR at about 09:30. The "cost of delay" lesson is
+  gone from the examples, exercises and templates.
+- **Finding your place.** The review found it easy to get lost across so
+  many pages. Every chapter page now shows the chapter's pages in reading
+  order with the current one marked, a phase strip under the header shows
+  where you are in ASSURED, the home, introduction and Start Here pages offer
+  to continue where you left off, and pages you have opened are ticked. The
+  reading position stays in your browser.
+- **Glossary hovers in every section.** The review found terms such as SIEM
+  and EDR without a hover in one part of a page while SOAR had one. A term's
+  definition now appears on its first use in each section, not only its
+  first use on the page, and the introduction's key terms (event, alert,
+  incident, SIEM, EDR, identity provider) have definitions.
+- **Lists show bullets and numbers.** Plain lists in running text had no
+  markers anywhere on the site, so a list described as "three things" read
+  as three loose paragraphs. Lists now show bullets or numbers, items are
+  spaced apart, and sections have more space between them.
+- **The one-page reference reads in full sentences.** Choices that ran
+  together on one line, separated by dots, are now lists; the regulatory
+  clocks, the escalation checklist and the confidence rubric open with plain
+  explanations; the confidence levels are colored (LOW red, MEDIUM amber,
+  HIGH green); and "Queue" in the default clocks now says what it means:
+  picked up in normal queue order, with nobody paged.
+
 ## [3.0.0] - 2026-11-30
 
 The alert release. The maintainer's phase review found that the method

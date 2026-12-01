@@ -376,7 +376,13 @@ const CONTRACTS = [
       "Every alert runs ASSURED in order and stops where the answer is clear",
       "criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately",
     ],
-    mustNotContain: ["Level 0", "Level 1", "Level 2", "pattern library", "depth ladder"],
+    mustNotContain: [
+      "Level 0",
+      "Level 1",
+      "Level 2",
+      "pattern library",
+      "depth ladder",
+    ],
   },
 
   /* ---------------- Documentation and templates (D8) ---------------- */
@@ -575,7 +581,7 @@ async function checkPriorityMatrix() {
   eq(
     "DESK_CARD_E_LINE",
     pm.DESK_CARD_E_LINE,
-    "criterion confirmed, or P1/P2 → escalate through the tier the protocol names · P3 → keep working to the named re-score trigger, then decide · P4 → documented close, a first-class verdict · either way, the reasoning goes in the record.",
+    "If a criterion is confirmed, or the alert is P1 or P2, escalate through the tier the protocol names. At P3, keep working to the named re-score trigger, then decide. At P4, make a documented close, which is a first-class verdict. Either way, the reasoning goes in the record.",
   );
 
   // Default clocks (D9): P1 15-minute no-ack fallback; P2 acknowledged in
@@ -607,10 +613,15 @@ async function checkPriorityMatrix() {
       [
         "P3",
         "keep-working",
-        "Queue",
+        "In queue order, no page",
         "Re-score within 24 hours on a named trigger (High/Low: within hours)",
       ],
-      ["P4", "close", "Queue SLA", "Documented close within the queue SLA"],
+      [
+        "P4",
+        "close",
+        "In queue order, within the queue SLA",
+        "Documented close within the queue SLA",
+      ],
     ],
   );
   if (!/adopters tune/i.test(pm.CLOCKS_ARE_DEFAULTS))
@@ -704,7 +715,11 @@ async function checkPriorityMatrix() {
     !pm.ALERT_STATUSES.includes("attached to an open alert") ||
     pm.ACTIVITY_VERDICTS.includes("attached to an open alert")
   )
-    fail(id, file, '"attached to an open alert" is a status, not a disposition');
+    fail(
+      id,
+      file,
+      '"attached to an open alert" is a status, not a disposition',
+    );
 
   // No rendered string from this module may carry the retired clock wording.
   const strings = JSON.stringify([
@@ -772,11 +787,11 @@ async function checkPriorityMatrix() {
         fail(id, f, `must not hand-copy the matrix or clocks ("${n}")`);
   }
   const ref = flat(read("src/content/docs/reference.mdx"));
-  if (!ref.includes(pm.DESK_CARD_E_LINE))
+  if (!pm.DESK_CARD_E_ITEMS.every((item) => ref.includes(item)))
     fail(
       id,
       "src/content/docs/reference.mdx",
-      "the desk card's Decide line must equal DESK_CARD_E_LINE in priority-matrix.ts",
+      "the desk card's Decide list must contain every DESK_CARD_E_ITEMS entry in priority-matrix.ts",
     );
 
   // The crosswalk values appear on the glossary that teaches them.
@@ -1074,16 +1089,31 @@ const RECORD_TEMPLATES = [
 
 /** Retired vocabulary: [pattern, what to say instead]. */
 const RETIRED_DOCTRINE = [
-  [/\bLevel [012]\b/, "the depth ladder is retired; say where the alert closed (Alert, Subject, Scope, or after Uncover)"],
-  [/\bdepth ladder\b/i, "the depth ladder is retired; see /docs/fast-path/ (closing early)"],
-  [/\bpattern (?:library|entry|entries)\b/i, "the pattern library is retired; recurring expected activity is a tuning request"],
+  [
+    /\bLevel [012]\b/,
+    "the depth ladder is retired; say where the alert closed (Alert, Subject, Scope, or after Uncover)",
+  ],
+  [
+    /\bdepth ladder\b/i,
+    "the depth ladder is retired; see /docs/fast-path/ (closing early)",
+  ],
+  [
+    /\bpattern (?:library|entry|entries)\b/i,
+    "the pattern library is retired; recurring expected activity is a tuning request",
+  ],
   [/\bfive moves\b/i, "triage is ASSURED; describe the phase plainly"],
   [/\bstandard triage\b/i, "triage is ASSURED; there is no rival step list"],
   [/\bfrom any phase\b/i, "escalation comes only after Uncover and Risk"],
-  [/\bcase (?:record|ID|file|system)s?\b/i, "there is no case: triage is on the alert"],
+  [
+    /\bcase (?:record|ID|file|system)s?\b/i,
+    "there is no case: triage is on the alert",
+  ],
   [/\bper case\b/i, "there is no case: say per alert"],
   [/\bmerged into case\b/i, 'the status is "attached to an open alert"'],
-  [/\bnever a false positive\b/i, "a close at Alert is a false positive with a tuning request; see the verdict test"],
+  [
+    /\bnever a false positive\b/i,
+    "a close at Alert is a false positive with a tuning request; see the verdict test",
+  ],
 ];
 
 async function checkVocabulary() {

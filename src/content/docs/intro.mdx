@@ -21,7 +21,7 @@ import "@/styles/pages/root.css";
   </div>
 
   <div class="intro-lede__secondary">
-    Event triage is the work of answering those questions with confidence, and it is a distinct skill from broader incident response. Three words matter from here on: an <strong>event</strong> is any observable occurrence, an <strong>alert</strong> is an event a detection flagged for a human, and an <strong>incident</strong> is a confirmed (or imminent) violation that incident response (IR) owns. Triage turns alerts into one of two outcomes: a documented close or a declared incident. ASSURED is a structured, repeatable methodology for doing that work consistently. Its seven letters, <strong>A</strong>lert, <strong>S</strong>ubject, <strong>S</strong>cope, <strong>U</strong>ncover, <strong>R</strong>isk, <strong>E</strong>scalation and <strong>D</strong>ocumentation, cover the full arc from the moment an alert fires to the moment the analyst closes it or hands it off.
+    Event triage is the work of answering those questions with confidence, and it is a distinct skill from broader incident response. Three words matter from here on: an <strong><DefineTerm term="Event" display="event" /></strong> is any observable occurrence, an <strong><DefineTerm term="Alert" display="alert" /></strong> is an event a detection flagged for a human, and an <strong><DefineTerm term="Incident" display="incident" /></strong> is a confirmed (or imminent) violation that incident response (IR) owns. Triage turns alerts into one of two outcomes: a documented close or a declared incident. ASSURED is a structured, repeatable methodology for doing that work consistently. Its seven letters, <strong>A</strong>lert, <strong>S</strong>ubject, <strong>S</strong>cope, <strong>U</strong>ncover, <strong>R</strong>isk, <strong>E</strong>scalation and <strong>D</strong>ocumentation, cover the full arc from the moment an alert fires to the moment the analyst closes it or hands it off.
   </div>
 </div>
 
@@ -36,31 +36,31 @@ The letters are the method. Each one is a question the analyst answers before mo
 
 <SevenQuestions label="ASSURED in seven questions" />
 
-Three things are worth knowing before you start.
+Three things are worth knowing before you start:
 
-- **Most alerts are settled early.** Understanding what the alert is actually saying (Alert) and who it is about (Subject) is enough to close a large share of alerts before any real investigation begins: a rule that misfired on bad data, activity this business expects, a service account doing exactly its job. The later phases exist for the alerts those two questions cannot settle. <a href="/docs/fast-path/">Closing early</a> is how ASSURED keeps that early close fast and defensible.
-- **The two S's: who before where.** Subject resolves the person or system behind the activity; Scope then draws the lines around it. You cannot bound an actor you have not identified.
-- **Reaching E does not mean escalating.** E is where the close-or-escalate call is made and recorded, and closing is the more common answer. Risk rates the alert and recommends a move; E makes the call on the evidence. An alert settled at Alert or Subject still gets that call, made early and recorded the same way.
+1. **Most alerts are settled early.** Understanding what the alert is actually saying (Alert) and who it is about (Subject) is enough to close a large share of alerts before any real investigation begins: a rule that misfired on bad data, activity this business expects, a service account doing exactly its job. The later phases exist for the alerts those two questions cannot settle. <a href="/docs/fast-path/">Closing early</a> is how ASSURED keeps that early close fast and defensible.
+2. **The two S's: who before where.** Subject resolves the person or system behind the activity; Scope then draws the lines around it. You cannot bound an actor you have not identified.
+3. **Reaching E does not mean escalating.** E is where the close-or-escalate call is made and recorded, and closing is the more common answer. Risk rates the alert and recommends a move; E makes the call on the evidence. An alert settled at Alert or Subject still gets that call, made early and recorded the same way.
 
-The thinking traps (anchoring, confirmation bias and their relatives) have their own page, <a href="/docs/cognitive-traps/">Cognitive traps in triage</a>.
+<p class="intro-after-list">The thinking traps, such as anchoring and confirmation bias, have their own page: <a href="/docs/cognitive-traps/">Cognitive traps in triage</a>.</p>
 
 <a id="example-a"></a>
 
 ### One alert, seven questions
 
-Here is Example A, the finance-team phishing intrusion that threads through the worked examples, one row per letter. Each row says what the phase established and the evidence it rested on, so you can see what each question can (and cannot) answer on its own.
+Here is Example A, the finance-team phishing intrusion that threads through the worked examples, one row per letter. Each row says what the phase established, with a note where one helps, so you can see what each question can (and cannot) answer on its own.
 
 <div class="table-scroll example-a-table">
 
-| Phase | What Example A established | How it got there |
+| Phase | What Example A established | Notes |
 |---|---|---|
-| **A** · Alert | At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: hidden, encoded PowerShell started from the Run dialog and is beaconing to a domain registered four days earlier. By 09:16 the alert is read and understood, not yet proven: nothing in it closes it, and Alert does not escalate. It moves on. | Reading the rule and its history, the decoded command (a download cradle) and the domain's registration. Nothing is queried yet. |
-| **S** · Subject | dlin is a finance analyst on a managed finance laptop, and her federated identity reaches the cloud finance reporting platform. PowerShell is not part of her role. | The identity record and the asset inventory for dlin and the laptop. |
-| **S** · Scope | A short plan at 09:22: did the chain run and what did it reach, and who else received the email. A 72-hour window over EDR, the proxy, the identity provider and the mail gateway; regulated data in reach is flagged for later. | The plan only draws the lines. Nothing is known to be accessed yet. |
-| **U** · Uncover | At 09:24 EDR confirms the chain ran and the beacon is live: criterion 1 is met. The analyst keeps widening. The stage read dlin's browser cookies, an outside address replayed her session against the platform at 10:41, and at 10:52 a second finance user opened the same lure; that chain ran without raising an alert. Uncover ends at 13:05. | Correlating EDR, the proxy, identity-provider sign-in logs and the platform's audit log across the scope window. |
-| **R** · Risk | Impact High, likelihood High, confidence High: P1, with a recommendation to escalate now. The criteria had made it P1 at 09:24. | The impact and likelihood scales applied to Uncover's evidence, read off the priority matrix. |
-| **E** · Escalation | Escalate to IR at P1, at 14:00. A criterion confirmed in Uncover calls for going straight to Risk and escalating, so the <a href="/docs/escalation/criteria/">escalation tripwire</a> called for escalation within minutes of 09:24, 4 hours 36 minutes before it happened. The worked examples show what the delay cost. | The pre-committed escalation criteria, checked against what Uncover had confirmed. The handoff packet to IR is written here. |
-| **D** · Documentation | The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted. | The event report and the tuning request to detection engineering. |
+| **A** Alert | At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: PowerShell started from the Run dialog with a hidden window and an encoded command, and the laptop is beaconing out. Decoded, the command is a download cradle: it fetches a script from invoice-records[.]example and runs it in memory. That domain was registered four days earlier. Nothing in the alert closes it, and Alert does not escalate. It moves on. | The rule and its history, the decoded command and the domain's registration. |
+| **S** Subject | dlin is a finance analyst on a managed finance laptop, and her federated identity reaches the cloud finance reporting platform. PowerShell is not part of her role. | The identity record and the asset inventory for dlin and the laptop. |
+| **S** Scope | At 09:22 Scope sets the questions to answer (did the chain run and what did it reach, and who else received the email), a 72-hour window looking back from the alert, and the sources to use: EDR, the proxy, the identity provider, the mail gateway and the platform's authentication log. Regulated data in reach is flagged for later. | N/A |
+| **U** Uncover | At 09:24 EDR confirms the chain ran and the beacon is live: criterion 1 is met. Looking back over the window, Uncover shows by 09:26 that the downloaded script read dlin's browser cookies at 09:13, that someone outside the company used her stolen browser session to sign in to the finance platform as her at 09:19, and that a second finance user opened the same lure and ran the same chain at 08:52 without raising an alert, because that laptop was off the company network. | Correlating EDR, the proxy, identity-provider sign-in logs, the platform's audit log and the mail gateway across the scope window. |
+| **R** Risk | Impact High, likelihood High, confidence High: P1, with a recommendation at about 09:27 to escalate now. The criteria had made it P1 at 09:24. | The impact and likelihood scales applied to Uncover's evidence, read off the priority matrix. |
+| **E** Escalation | Escalated to IR at P1 at about 09:30, with a warm handoff. A criterion confirmed in Uncover calls for going straight to Risk and escalating, and the <a href="/docs/escalation/criteria/">escalation tripwire</a> was followed: six minutes after 09:24. IR had the intrusion contained by about 09:40, with sessions revoked, sign-in blocked, both laptops isolated and the lure purged. | The pre-committed escalation criteria, checked against what Uncover had confirmed. The handoff packet to IR is written here and complete at about 10:15. |
+| **D** Documentation | The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted. | The event report and the tuning request to detection engineering. |
 
 </div>
 
@@ -192,7 +192,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
       </svg>
     </div>
     <h3>Tooling sprawl</h3>
-    <p>Telemetry is split across the SIEM, EDR, identity provider, cloud audit logs and SaaS consoles, each with its own query language and retention. <strong>Addressed by:</strong> Uncover, which makes source selection and correlation explicit.</p>
+    <p>Telemetry is split across the <DefineTerm term="SIEM (concept)" display="SIEM" />, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, <DefineTerm term="Identity Provider (IdP)" display="identity provider" />, cloud audit logs and SaaS consoles, each with its own query language and retention. <strong>Addressed by:</strong> Uncover, which makes source selection and correlation explicit.</p>
   </article>
 
   <article class="intro-feature">
@@ -222,7 +222,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
       </svg>
     </div>
     <h3>Cognitive load</h3>
-    <p>One investigation crosses the SIEM, <DefineTerm term="SOAR (concept)" display="SOAR" />, EDR, identity systems and cloud consoles, and context switching erodes accuracy. <strong>Addressed by:</strong> the structure itself, which names the next step at every moment.</p>
+    <p>One investigation crosses the <DefineTerm term="SIEM (concept)" display="SIEM" />, <DefineTerm term="SOAR (concept)" display="SOAR" />, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, identity systems and cloud consoles, and context switching erodes accuracy. <strong>Addressed by:</strong> the structure itself, which names the next step at every moment.</p>
   </article>
 
   <article class="intro-feature">
@@ -253,13 +253,13 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
 
 </div>
 
-Three aims, none of them measured yet; <a href="/docs/development/">Development and evidence</a> says what has and has not been established.
+ASSURED has three aims. None of them has been measured yet, and <a href="/docs/development/">Development and evidence</a> says what has and has not been established.
 
-- **Strategic automation:** enrichment, correlation and assembling the scoring inputs can be handed to tooling, while the phase boundaries keep human judgment where it is needed. Accountability is never delegated. Execution may be, for a governed automated close, under the conditions on the <a href="/docs/ai-triage/">AI-assisted triage page</a>.
-- **Process consistency:** two analysts working the same alert produce outputs a reviewer can compare line by line, because the inputs and deliverables are named.
-- **Scales with the team:** nothing in the phase structure assumes a team size or a tool stack. A one-person SOC runs all seven phases itself; a multi-shift team passes the Documentation record between shifts. <a href="/docs/operating-variants/">Operating variants</a> covers solo SOCs, shift handovers and provider-run queues.
+1. **Strategic automation:** enrichment, correlation and assembling the scoring inputs can be handed to tooling, while the phase boundaries keep human judgment where it is needed. Accountability is never delegated. Execution may be, for a governed automated close, under the conditions on the <a href="/docs/ai-triage/">AI-assisted triage page</a>.
+2. **Process consistency:** two analysts working the same alert produce outputs a reviewer can compare line by line, because the inputs and deliverables are named.
+3. **Scales with the team:** nothing in the phase structure assumes a team size or a tool stack. A one-person SOC runs all seven phases itself; a multi-shift team passes the Documentation record between shifts. <a href="/docs/operating-variants/">Operating variants</a> covers solo SOCs, shift handovers and provider-run queues.
 
-How long each phase takes, by experience level, and why most alerts never need the full arc, is on <a href="/docs/fast-path/#time-per-phase-by-experience-level">the fast path</a>.
+<p class="intro-after-list">How long each phase takes at each experience level, and why most alerts never need every phase, is covered in <a href="/docs/fast-path/#time-per-phase-by-experience-level">Closing early</a>.</p>
 
 <div class="intro-section-head">
   <span class="section-overline">Where this fits</span>

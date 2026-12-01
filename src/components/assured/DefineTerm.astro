@@ -8,9 +8,10 @@
  * always `display ?? term`. Slot children never render inline; they replace
  * the definition body.
  *
- * First occurrence per page: only the first in-flow use of a term on a
- * page stays a tooltip; later uses of the same term render as plain text
- * (done in the browser, in document order, before the triggers bind). Uses
+ * First occurrence per section: only the first in-flow use of a term in
+ * each section (the content between two h2 or h3 headings) stays a tooltip;
+ * later uses of the same term in that section render as plain text (done in
+ * the browser, in document order, before the triggers bind). Uses
  * inside collapsible or hidden-until-chosen content (Reveal and other
  * <details>, stepper steps, flip-card backs, quiz items, another tooltip)
  * always keep their tooltip and do not count as the first, since a reader
@@ -325,13 +326,20 @@ const termKey = resolvedTitle.trim().toLowerCase();
     ".define-term__panel",
   ].join(", ");
 
-  // First occurrence per page: later in-flow uses of a term become plain
-  // text. querySelectorAll returns document order, and a term already
-  // reduced is gone from the DOM, so re-running on the same page (the
-  // initial run plus astro:page-load) changes nothing.
+  // First occurrence per section: within one section (everything between
+  // two h2 or h3 headings), later in-flow uses of a term become plain text,
+  // so each section a reader lands on keeps its own tooltip.
+  // querySelectorAll returns document order, and a term already reduced is
+  // gone from the DOM, so re-running on the same page (the initial run plus
+  // astro:page-load) changes nothing.
   function dedupeDefineTerms() {
     const seen = new Set<string>();
-    document.querySelectorAll<HTMLElement>(".define-term[data-term-key]").forEach((wrapper) => {
+    const scope = document.querySelector("main") ?? document;
+    scope.querySelectorAll<HTMLElement>("h2, h3, .define-term[data-term-key]").forEach((wrapper) => {
+      if (wrapper.tagName === "H2" || wrapper.tagName === "H3") {
+        if (!wrapper.closest(SELF_CONTAINED)) seen.clear();
+        return;
+      }
       if (wrapper.parentElement?.closest(SELF_CONTAINED)) return;
       const key = wrapper.dataset.termKey ?? "";
       if (!seen.has(key)) {

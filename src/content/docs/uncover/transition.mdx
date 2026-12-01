@@ -20,7 +20,7 @@ import "@/styles/pages/uncover.css";
 
 Moving from Uncover to Risk is a mental step, not a handoff. What is worth recording is what you found and the evidence behind it, because Risk and Escalation both use it. Keep it in the alert's working notes; no template is required at this point, and most documentation happens later, at [Escalation](/docs/escalation/).
 
-- **The evidence chain:** what happened, in order, in UTC, each step with the query or source that showed it and whether another source corroborates it. Tag steps with ATT&CK techniques where one applies and "none observed" where none does. ATT&CK is an unordered taxonomy, so the sequence is the analyst's contribution.
+- **The evidence chain:** what happened, in order, in UTC, each step with the query or source that showed it and whether another source corroborates it. Tag steps with <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> techniques where one applies and "none observed" where none does. ATT&CK is an unordered taxonomy, so the sequence is the analyst's contribution.
 - **Entity verdicts:** which of Scope's entities were involved, which were ruled out, and which a control contained, each with its evidence.
 - **Intelligence context:** what matched, and whether it was evidence or only a hypothesis source. Attribution carries its own label.
 - **Gaps:** what could not be examined, and why. A gap is written as a gap, never as quiet. Include techniques no rule flagged and the detection request filed.
@@ -31,14 +31,14 @@ Confidence is not recorded here. Risk assigns it on the <a href="/docs/documenta
 <a id="what-risk-actually-does"></a>
 ## What Risk does with it
 
-Risk rates impact if real, the likelihood that the activity is malicious or unauthorized, and analytic confidence, then turns them into a matrix cell, a priority and a recommended move: close, escalate, or rescope and keep looking. Risk recommends; Escalation makes and records the call. The <a href="/docs/risk/">Risk chapter</a> covers how.
+Risk rates impact if real, the likelihood that the activity is malicious or unauthorized, and analytic confidence, then turns them into a matrix cell, a priority and a <DefineTerm term="Recommended Move" display="recommended move" />: close, escalate, or rescope and keep looking. Risk recommends; Escalation makes and records the call. The <a href="/docs/risk/">Risk chapter</a> covers how.
 
 ## Two things before Risk
 
 - **A confirmed criterion.** If Uncover confirms an <a href="/docs/escalation/criteria/">escalation criterion</a>, stop widening, go straight to Risk (P1 whatever the cell) and escalate immediately. Uncover then continues only as IR-assigned scoping support.
 - **Deconfliction.** Once the evidence is in, and before the escalation decision, check whether a red team exercise, a change window or another team's work explains the activity. Deconfliction needs Uncover's evidence; an alert alone gives nothing to deconflict.
 
-Uncover never closes an alert by itself. A benign chain (benign-confirmed, or authorized: a benign true positive) goes to Risk with the same rigor as a malicious one, and the documented close is recorded at Escalation.
+Uncover never closes an alert by itself. A benign chain (benign-confirmed, or authorized: a <DefineTerm term="Benign True Positive" display="benign true positive" />) goes to Risk with the same rigor as a malicious one, and the <DefineTerm term="Documented Close" display="documented close" /> is recorded at Escalation.
 
 <a id="common-uncover-to-risk-failure-modes"></a>
 ## Four ways the notes fail
@@ -50,16 +50,16 @@ Missing corroboration makes the chain look more certain than it is. Silent cover
 <Reveal summary="Example A: Uncover's findings" variant="example">
 
 > - **<DefineTerm term="Threat" /> type:** confirmed compromise via a spearphishing link to a paste-and-run lure, with a stolen session replayed into the cloud finance platform.
-> - **Chain:** delivery 09:02:11 (T1566.002) → link followed 09:10:05, command pasted into the Run dialog 09:11:40 (T1204.004) → PowerShell cradle 09:11:41 (T1059.001) → transfer 09:11:43 (T1105) → beacon (T1071.001) → cookie theft 09:19:12 (T1539) → replayed sign-in 10:41:07 (T1550.004). All times UTC.
-> - **Corroboration per step:** delivery and execution corroborated (message trace and EDR, with the proxy); cookie theft corroborated (EDR process access and file read, with the 09:19:40 upload in the proxy log); replay corroborated (identity provider, with the platform's own log); attribution not established.
-> - **Entities confirmed:** dlin and laptop-finance-09 (execution: EDR corroborated by the proxy); dlin's cloud SSO identity (replay: identity provider corroborated by the platform's own log); Finance user 2 and laptop-finance-12 (execution: EDR corroborated by separately collected PowerShell logs and a matching hash).
+> - **Chain:** delivery 08:41:11 (T1566.002) → link followed 09:10:05, command pasted into the Run dialog 09:11:40 (T1204.004) → <DefineTerm term="PowerShell" /> cradle 09:11:41 (T1059.001) → transfer 09:11:43 (T1105) → beacon (T1071.001) → cookie theft 09:13:12 (T1539) → replayed sign-in 09:19:07 (T1550.004). A second finance user ran the same chain at 08:53. All times UTC.
+> - **Corroboration per step:** delivery and execution corroborated (message trace and <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, with the proxy); cookie theft corroborated (EDR process access and file read, with the 09:13:40 upload in the proxy log); replay corroborated (<DefineTerm term="Identity Provider (IdP)" display="identity provider" />, with the platform's own log); attribution not established.
+> - **Entities confirmed:** dlin and laptop-finance-09 (execution: EDR corroborated by the proxy); dlin's cloud <DefineTerm term="Single Sign-On (SSO)" display="SSO" /> identity (replay: identity provider corroborated by the platform's own log); Finance user 2 and laptop-finance-12 (execution: EDR corroborated by separately collected PowerShell logs and a matching hash).
 > - **Entities ruled out or contained:** laptop-finance-09's machine account (no unusual activity); Finance user 3 on laptop-finance-14 (PowerShell blocked at launch by the EDR's script-control policy, no execution: contained by a control); Finance user 4 (never opened). Cloud finance platform: replayed session confirmed, in-app activity unknown.
 > - **<DefineTerm term="Intelligence" /> context:** the stage's hash (the upd.ps1 self-copy) matches one known campaign entry: one indicator, one category, attribution weak. The C2 <DefineTerm term="Domain" display="domain" /> is four days old and does not match prior intel.
-> - **Gaps:** cloud finance platform's in-app activity is in vendor logs, request pending (a gap, not quiet). Hosts off the corporate network and VPN bypass the proxy. Mobile-app activity on BYOD phones is invisible. The rule fired on laptop-finance-09 and not on laptop-finance-12, though both ran the same payload, because its network leg reads only the web proxy. Nothing alerted on a non-browser process reading the browser's cookie store, or on an existing session used from a hosting-provider address. Feature requests opened.
-> - **Criterion confirmed:** criterion 1 at 09:24 UTC, so Uncover stopped widening and went straight to Risk. Criteria 2 and 3 were confirmed at 11:05. The page has not gone out, so the recommendation is to escalate now. Compliance and the DPO were engaged at 09:45 on possible PCI and GDPR exposure flagged in Scope. The replayed session was still active at 13:00, and session revocation waits on the escalation.
+> - **Gaps:** cloud finance platform's in-app activity is in vendor logs, request pending (a gap, not quiet). Hosts off the corporate network and <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> bypass the proxy. Mobile-app activity on <DefineTerm term="Bring Your Own Device (BYOD)" display="BYOD" /> phones is invisible. The rule fired on laptop-finance-09 and not on laptop-finance-12, though both ran the same payload, because its network leg reads only the web proxy. Nothing alerted on a non-browser process reading the browser's cookie store, or on an existing session used from a hosting-provider address. Feature requests opened.
+> - **Criterion confirmed:** criterion 1 at 09:24 UTC, so Uncover went straight to Risk. Criteria 2 and 3 were confirmed at 09:26. The page has not gone out, so the recommendation is to escalate now. Compliance and the <DefineTerm term="Data Protection Officer (DPO)" display="DPO" /> are engaged next, on possible PCI and <DefineTerm term="General Data Protection Regulation (GDPR)" display="GDPR" /> exposure flagged in Scope. The replayed session is still active, and session revocation waits on the escalation.
 > - **Open question for Risk:** Is the current scope (5 primary + 3 secondary + 1 SaaS platform) sufficient, or should Risk push back to Scope to widen the sweep to every host that was off the proxy during the window, since the proxy-based sweep cannot see them?
 
-One screen of structured text, every line pointing Risk toward its rating and recommendation, none requiring the SIEM query history.
+One screen of structured text, every line pointing Risk toward its rating and recommendation, none requiring the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> query history.
 
 </Reveal>
 

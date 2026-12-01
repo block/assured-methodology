@@ -19,9 +19,9 @@
 ## 1. Request
 
 - Request ID (e.g. DE-NNNN):
-- Request type (one): exception · enrichment · logic change · data or
-  pipeline fix · severity change · new detection · risk-rule request ·
-  documentation · vendor case or wrapper rule · retire
+- Request type (one): exception / enrichment / logic change / data or
+  pipeline fix / severity change / new detection / risk-rule request /
+  documentation / vendor case or wrapper rule / retire
 - Routed to (rule owner, pipeline owner, or vendor contact):
 - Filed by, and date (UTC):
 - Material AI use (assistant and version, and which fields began as AI
@@ -31,8 +31,8 @@
 
 - Rule name, ID, and version as deployed when it fired (for a new-detection
   request: "none fired", and the technique that went unseen):
-- Provider (in-house · vendor-managed · community Sigma · managed provider)
-  and whether the logic is inspectable (yes · no: vendor-managed):
+- Provider (in-house / vendor-managed / community Sigma / managed provider)
+  and whether the logic is inspectable (yes / no: vendor-managed):
 - ATT&CK technique ID(s) and version (e.g. Enterprise v19), and the
   Detection Strategy (DET) and Analytic (AN) IDs where known:
 - Exceptions and suppressions active on this rule when it fired (IDs):
@@ -43,9 +43,9 @@
 - Sample alert IDs (benign samples for exceptions and fixes; for a gap, the
   event IDs of the activity that raised no alert):
 - Verdict on both axes, using the exact values:
-  - Detection: true positive · false positive (logic) · false positive (data)
-  - Activity: malicious · policy violation · authorized (benign true
-    positive) · benign-confirmed · undetermined
+  - Detection: true positive / false positive (logic) / false positive (data)
+  - Activity: malicious / policy violation / authorized (benign true
+    positive) / benign-confirmed / undetermined
 - Window and volume (fires in the window, and how many carried each
   verdict):
 - Observed precision (true-positive fires / fires with a detection verdict,
@@ -86,7 +86,7 @@
 
 ## 7. Resolution (detection engineering)
 
-- Decision (accepted · accepted with changes · declined), with the reason:
+- Decision (accepted / accepted with changes / declined), with the reason:
 - Change reference (pull request or commit) and deployed rule version:
 - Tests run, and results (benign sample, malicious sample):
 - Exceptions invalidated by this change, and their owners notified:

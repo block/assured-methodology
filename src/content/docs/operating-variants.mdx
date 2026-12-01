@@ -20,9 +20,9 @@ This page uses <a href="/docs/fast-path/">closing early</a>, the <a href="/docs/
 
 ## Shift handover
 
-A <DefineTerm term="Shift Handover" display="shift handover" /> is an escalation that stays in the same tier. The alert changes owner, and every failure the handoff packet guards against can happen here too: lost context, a clock nobody is watching, a guess that hardens into a finding. It happens more often than an escalation, and with less ceremony.
+A <DefineTerm term="Shift Handover" display="shift handover" /> is an escalation that stays in the same tier. The alert changes owner, and every failure the <DefineTerm term="Handoff Packet" display="handoff packet" /> guards against can happen here too: lost context, a clock nobody is watching, a guess that hardens into a finding. It happens more often than an escalation, and with less ceremony.
 
-Medicine has measured what structure buys at this moment. In a study of the I-PASS handoff program across residency programs at nine US hospitals, the medical-error rate fell by 23 percent and preventable adverse events by 30 percent (relative reductions), and spoken handoffs took no longer (Starmer et al., "Changes in Medical Errors after Implementation of a Handoff Program", <em>New England Journal of Medicine</em> 371(19), 2014, <a href="https://doi.org/10.1056/NEJMsa1405556" target="_blank" rel="noopener noreferrer">doi:10.1056/NEJMsa1405556</a>). ASSURED has no equivalent measurement for SOC handovers, so it borrows the structure, not the result.
+Medicine has measured what structure buys at this moment. In a study of the I-PASS handoff program across residency programs at nine US hospitals, the medical-error rate fell by 23 percent and preventable adverse events by 30 percent (relative reductions), and spoken handoffs took no longer (Starmer et al., "Changes in Medical Errors after Implementation of a Handoff Program", <em>New England Journal of Medicine</em> 371(19), 2014, <a href="https://doi.org/10.1056/NEJMsa1405556" target="_blank" rel="noopener noreferrer">doi:10.1056/NEJMsa1405556</a>). ASSURED has no equivalent measurement for <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> handovers, so it borrows the structure, not the result.
 
 ### What transfers
 
@@ -35,7 +35,7 @@ Medicine has measured what structure buys at this moment. In a study of the I-PA
 | Pending callbacks | Who was asked what, on which channel, when, and when to chase: users, asset owners, vendors, pages awaiting acknowledgment | An answer that arrives to nobody is lost evidence |
 | Containment in effect | Each pre-authorized action still in force, what was preserved first, how it was verified, and when it is reversed or reviewed; actions awaiting IR or owner approval | An isolated host nobody remembers is an outage; a forgotten approval is an open door |
 | Watches and evidence at risk | <DefineTerm term="Forward Watch" display="Forward windows" /> Scope set ("who watches this account overnight"), and sources whose retention or export window closes before the next handover | The <a href="/docs/scope/time/#operational-considerations">coverage model</a> is only real if someone inherits the watch |
-| Queue and detection state | Queue depth and oldest-item age by priority, rules firing outside their normal volume, tuning requests and exceptions past their review date, sensors gone quiet | A silent sensor and a noisy rule both change how the next shift should read its queue |
+| Queue and detection state | Queue depth and oldest-item age by priority, rules firing outside their normal volume, <DefineTerm term="Tuning Request" display="tuning requests" /> and exceptions past their review date, sensors gone quiet | A silent sensor and a noisy rule both change how the next shift should read its queue |
 
 </div>
 
@@ -66,7 +66,7 @@ Five rules govern the transfer:
 
 ### The template
 
-The shipped template, <a href="/templates/shift-handover.md" download><span aria-hidden="true">⬇ </span>shift-handover.md</a>, carries a metadata block with the receipt, one block per P1 and P2 alert, one table row per P3 and P4 alert, and tables for clocks and callbacks, containment in effect, watches and evidence at risk, and queue state. An MSSP or MDR fills one per customer. Insider-route alerts appear by alert ID and owner only: the details stay in the restricted record.
+The shipped template, <a href="/templates/shift-handover.md" download><span aria-hidden="true">⬇ </span>shift-handover.md</a>, carries a metadata block with the receipt, one block per P1 and P2 alert, one table row per P3 and P4 alert, and tables for clocks and callbacks, containment in effect, watches and evidence at risk, and queue state. An <DefineTerm term="Managed Security Service Provider (MSSP)" display="MSSP" /> or <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> fills one per customer. Insider-route alerts appear by alert ID and owner only: the details stay in the restricted record.
 
 <Reveal summary="A handover line that fails, and one that passes" variant="example">
 
@@ -74,7 +74,7 @@ The shipped template, <a href="/templates/shift-handover.md" download><span aria
 
 It names no priority, no clock and no owner. "Looks benign" is a conclusion with no evidence behind it, and "tomorrow" belongs to someone who will not be on shift.
 
-**Passes:** "4471 · P3 (Medium impact / Medium likelihood, confidence Low) · owner after handover: incoming analyst. Leading: the scheduled backup job on <code>files-02.corp.example</code>. Live alternative: a renamed binary imitating the agent; the signer matches, but the destination is not yet checked against the agent's known destinations. Next action: pull the proxy log for 02:10 to 02:20 UTC and compare destinations. Changes the verdict: any destination outside the set makes it an escalation candidate. Re-score due 2026-10-14T09:00Z."
+**Passes:** "4471, P3 (Medium impact / Medium likelihood, confidence Low), owner after handover: incoming analyst. Leading: the scheduled backup job on <code>files-02.corp.example</code>. Live alternative: a renamed binary imitating the agent; the signer matches, but the destination is not yet checked against the agent's known destinations. Next action: pull the proxy log for 02:10 to 02:20 UTC and compare destinations. Changes the verdict: any destination outside the set makes it an escalation candidate. Re-score due 2026-10-14T09:00Z."
 
 The incoming analyst can act on that line without asking anything, and can see what the outgoing analyst did not know yet. <a href="/docs/examples/example-d/#the-triggers-come-in">Example D</a> shows a real one: a P3 handed to the evening shift on the written record, with both hypotheses still open.
 
@@ -103,14 +103,14 @@ In the managed model, a <DefineTerm term="Managed Security Service Provider (MSS
 
 | The customer supplies | What it feeds in the method |
 |---|---|
-| Asset criticality, with crown-jewel systems tagged | Subject's asset criticality, and impact on the <a href="/docs/risk/impact-likelihood/">Risk scale</a> |
+| <DefineTerm term="Asset Criticality" display="Asset criticality" />, with crown-jewel systems tagged | Subject's asset criticality, and impact on the <a href="/docs/risk/impact-likelihood/">Risk scale</a> |
 | Privileged identities, and automation holding deploy, signing, secrets or repository-write rights | Subject's identity assessment, and impact on the Risk scale |
 | The regulated-data inventory, the regimes that apply, and who owns each | <a href="/docs/scope/regulatory/">Regulatory scope</a>, and the packet's regulatory flags |
-| A <DefineTerm term="Containment Authorization Matrix" display="containment authorization matrix" />: which pre-authorized actions, on which asset classes, with which preservation step, and who approves anything non-reversible | The <a href="/docs/escalation/triage-vs-ir/#pre-authorized">pre-authorized immediate actions</a>, per customer |
+| A <DefineTerm term="Containment Authorization Matrix" display="containment authorization matrix" />: which <DefineTerm term="Pre-authorized Actions" display="pre-authorized actions" />, on which asset classes, with which preservation step, and who approves anything non-reversible | The <a href="/docs/escalation/triage-vs-ir/#pre-authorized">pre-authorized immediate actions</a>, per customer |
 | Contacts: a call tree with no-answer timers and an <DefineTerm term="Out-of-Band Communication" display="out-of-band channel" /> | <a href="/docs/escalation/protocols/#paging">Paging and acknowledgment</a> on the customer's side |
 | The change and maintenance calendar, and expected-change records for recurring privileged work | Verifying a benign explanation without a phone call |
 | Data-sharing limits: what evidence may leave the tenant, at which <DefineTerm term="Traffic Light Protocol (TLP)" display="TLP" /> marking | What the packet attaches and what it only references |
-| A decision on who owns tuning | One owner for tuning requests and exceptions, each with an owner and a review date: either the provider drafts them and the customer approves, or the customer owns the detections and the provider files against them |
+| A decision on who owns tuning | One owner for <DefineTerm term="Tuning Request" display="tuning requests" /> and exceptions, each with an owner and a review date: either the provider drafts them and the customer approves, or the customer owns the detections and the provider files against them |
 
 </div>
 
@@ -118,16 +118,16 @@ Unknown is not a close. A customer who has not supplied criticality or privilege
 
 ### The customer escalation is the handoff packet
 
-For a provider, the escalation is the customer notification, and the notification is the <a href="/docs/escalation/handoff/">handoff packet</a>: the same metadata header and nine sections, with three adjustments. The summary ends with the decisions the customer must make ("approve the credential reset for this account"), not only the recommended move. Evidence the data-sharing limits keep in the customer's tenant is referenced by location and hash rather than attached. And the communication record names the customer contact who acknowledged the notification, the channel and the time.
+For a provider, the escalation is the customer notification, and the notification is the <a href="/docs/escalation/handoff/">handoff packet</a>: the same metadata header and nine sections, with three adjustments. The summary ends with the decisions the customer must make ("approve the credential reset for this account"), not only the <DefineTerm term="Recommended Move" display="recommended move" />. Evidence the data-sharing limits keep in the customer's tenant is referenced by location and hash rather than attached. And the <DefineTerm term="Communication Record" display="communication record" /> names the customer contact who acknowledged the notification, the channel and the time.
 
 - **Map each contract clock to a band.** The <a href="/docs/risk/framework/#clocks">default clocks</a> are the starting point: a P1 pages immediately with a no-acknowledgment fallback at 15 minutes, a P2 is acknowledged within 15 minutes and escalated within 4 hours. Where a contract's notification clock is slower than the band it serves, the customer accepts that gap knowingly, in writing; the provider should not discover it during a P1.
 - **Non-response does not close an alert.** When the customer does not acknowledge, the provider works the call tree to its end, takes only the reversible actions the customer's authorization matrix lists (preservation first), records every attempt in the communication record, and keeps the alert open. A confirmed criterion is never closed for lack of an answer.
-- **The customer fills the receipt.** Accepted by whom and when, whether the escalation was warranted, and what had to be reworked. Two numbers come from it, reported per customer each month: **escalation acceptance** (escalations the customer judged warranted, divided by escalations sent) and **handoff rework** (accepted packets with rework requested, divided by packets accepted), with the <DefineTerm term="Handback" display="handback" /> reasons counted beside them. The author of an escalation never grades it (see <a href="/docs/measuring-triage/#quality-were-the-decisions-right">Measuring triage</a>).
-- **Closes are verdicts too.** Documented closes go to the customer in a periodic close report, recorded on both verdict axes with what each early close rested on, so the customer can sample them.
+- **The customer fills the receipt.** Accepted by whom and when, whether the escalation was warranted, and what had to be reworked. Two numbers come from it, reported per customer each month: <DefineTerm term="Escalation Acceptance" display="escalation acceptance" /> (escalations the customer judged warranted, divided by escalations sent) and <DefineTerm term="Handoff Rework" display="handoff rework" /> (accepted packets with rework requested, divided by packets accepted), with the <DefineTerm term="Handback" display="handback" /> reasons counted beside them. The author of an escalation never grades it (see <a href="/docs/measuring-triage/#quality-were-the-decisions-right">Measuring triage</a>).
+- **Closes are verdicts too.** <DefineTerm term="Documented Close" display="Documented closes" /> go to the customer in a periodic close report, recorded on both verdict axes with what each early close rested on, so the customer can sample them.
 
 ## Running ASSURED as the customer of an MDR
 
-When a provider's escalation lands in your queue, it is an alert, and its verdict is a claim to <a href="/docs/alert/validation/">validate</a>, not a decision to sign (<a href="/docs/alert/intake/#provider-escalations">provider escalations</a> covers the intake). Re-verify; do not <DefineTerm term="Rubber-Stamping" display="rubber-stamp" />. The provider sees your telemetry, not your business, so the facts it is least likely to have right are exactly the ones Subject and Scope supply.
+When a provider's escalation lands in your queue, it is an alert, and its verdict is a claim to <a href="/docs/alert/validation/">validate</a>, not a decision to sign (<a href="/docs/alert/intake/#provider-escalations">provider escalations</a> covers the intake). Re-verify; do not <DefineTerm term="Rubber-Stamping" display="rubber-stamp" />. The provider sees your <DefineTerm term="Telemetry" display="telemetry" />, not your business, so the facts it is least likely to have right are exactly the ones Subject and Scope supply.
 
 - **Accept** the provider's facts when each cites a raw event you can open yourself.
 - **Re-verify** Subject and Scope against your own inventories: who the user is, what the asset does, what data it reaches.
@@ -144,18 +144,18 @@ Providers and consoles label outcomes in their own words. Map each label once, i
 
 | Provider or console label | Detection axis | Activity axis | Before you accept it |
 |---|---|---|---|
-| Sentinel "True Positive: suspicious activity"; Defender XDR "True positive" | true positive | malicious, or policy violation | Which one is your call, on your evidence. Malicious and confirmed means the escalation tripwire. |
-| Sentinel "Benign Positive: suspicious but expected"; Defender XDR "Informational, expected activity" | true positive | authorized (benign true positive) | Who authorized it, and where that is recorded. If something in the alert itself told it apart, record a false positive with a tuning request instead. |
+| Sentinel "<DefineTerm term="True Positive" />: suspicious activity"; Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> "True positive" | true positive | malicious, or policy violation | Which one is your call, on your evidence. Malicious and confirmed means the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" />. |
+| Sentinel "<DefineTerm term="Benign Positive" />: suspicious but expected"; Defender XDR "Informational, expected activity" | true positive | authorized (benign true positive) | Who authorized it, and where that is recorded. If something in the alert itself told it apart, record a false positive with a <DefineTerm term="Tuning Request" display="tuning request" /> instead. |
 | Sentinel "False Positive: incorrect alert logic" | false positive (logic) | benign-confirmed, once checked | A tuning request goes to the rule's owner. |
 | Sentinel "False Positive: incorrect data" | false positive (data) | benign-confirmed, once checked | Which source or parser was wrong. |
 | Defender XDR "False positive" | false positive (logic) or false positive (data) | benign-confirmed, once checked | The label does not say which; ask. |
-| Sentinel "Undetermined", or a provider's bare "benign" or "no action needed" | as the evidence supports | undetermined | A named re-score trigger, or a close the record can defend. |
+| Sentinel "Undetermined", or a provider's bare "benign" or "no action needed" | as the evidence supports | undetermined | A named <DefineTerm term="Re-score Trigger" display="re-score trigger" />, or a close the record can defend. |
 
 </div>
 
 The test for the two mapping rows above: if something in the alert itself tells the benign activity apart (a signed tool, a known path, a vendor destination), the rule is over-broad, so record a <DefineTerm term="False Positive" display="false positive" /> and send a tuning request. If only who did it and whether it was allowed tells it apart, it is a <DefineTerm term="Benign True Positive" display="benign true positive" />: a correct detection of authorized activity that is not tuned, because an exclusion would hide an attacker doing the same thing. Mixing the two up is the most common mapping error.
 
-Sample the provider's closes the way <a href="/docs/fast-path/#early-closes-are-sampled">closing early</a> samples early closes: a weekly random sample re-verified against raw telemetry, with at least one close per detection the provider closes early. If the provider closes by automation, ask how those closes are governed (see <a href="/docs/ai-governance/">AI governance</a>). Accountability stays with you either way.
+Sample the provider's closes the way <a href="/docs/fast-path/#early-closes-are-sampled">closing early</a> samples early closes: a weekly random sample re-verified against raw <DefineTerm term="Telemetry" display="telemetry" />, with at least one close per detection the provider closes early. If the provider closes by automation, ask how those closes are governed (see <a href="/docs/ai-governance/">AI governance</a>). Accountability stays with you either way.
 
 ## The one-person SOC
 
@@ -166,9 +166,9 @@ One analyst runs every phase, watches the queue and carries the pager. The metho
     <h3>What compresses</h3>
     <ul>
       <li><strong>Subject and Scope</strong> run as one sweep.</li>
-      <li><strong>Tiers</strong> collapse: "tier up" becomes "engage the escalation path", whether that is an on-call engineer, an MSSP or an IR retainer.</li>
-      <li><strong>Documentation</strong> is one record written as you go; the handoff packet may be addressed to the IR retainer, or to you a week later.</li>
-      <li><strong>Peer review</strong> becomes scheduled: a monthly read of a sample of your closes by someone outside the SOC (the provider, the IR retainer, an IT lead).</li>
+      <li><strong>Tiers</strong> collapse: "tier up" becomes "engage the escalation path", whether that is an on-call engineer, an <DefineTerm term="Managed Security Service Provider (MSSP)" display="MSSP" /> or an IR retainer.</li>
+      <li><strong>Documentation</strong> is one record written as you go; the <DefineTerm term="Handoff Packet" display="handoff packet" /> may be addressed to the IR retainer, or to you a week later.</li>
+      <li><strong>Peer review</strong> becomes scheduled: a monthly read of a sample of your closes by someone outside the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> (the provider, the IR retainer, an IT lead).</li>
       <li><strong>The second analyst</strong> who samples early closes comes from outside the SOC: the asset owner, an IT lead or a provider analyst. With no second reader, early closes go unchecked, which is the first sign of drift.</li>
     </ul>
   </div>
@@ -185,14 +185,14 @@ One analyst runs every phase, watches the queue and carries the pager. The metho
   </div>
 </div>
 
-The shift handover matters more here, not less. The next shift is the on-call phone, the MDR overnight, or you tomorrow morning, and the version of you who reads the note at 08:00 has forgotten as much as any colleague would. Write the end-of-day handover against the same template, and name who watches each forward window until you are back.
+The <DefineTerm term="Shift Handover" display="shift handover" /> matters more here, not less. The next shift is the on-call phone, the <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> overnight, or you tomorrow morning, and the version of you who reads the note at 08:00 has forgotten as much as any colleague would. Write the end-of-day handover against the same template, and name who watches each forward window until you are back.
 
 <Callout variant="warn" title="Nobody else reads the record">
 The specific risk of a team of one is that no second person ever reads a close note, so drift goes unnoticed. The rubric, the external sample and the receipt from whoever takes your escalations are the only feedback you will get. Schedule them; they will not happen on their own.
 </Callout>
 
 <KeyTakeaway>
-The alert's record carries the alert, not the person. At a shift change, P1 and P2 alerts transfer warm, no clock restarts, ownership moves only at the receipt, and the incoming analyst re-derives the hypothesis from the evidence instead of inheriting it. A provider runs the same method on facts the customer must supply, and escalates through the handoff packet, judged by the customer's receipt. A customer re-verifies the provider's verdict, maps its labels onto both ASSURED axes and samples its closes. A one-person SOC compresses the roles, never the close discipline, the tripwire, the preservation step, the record or the clocks.
+The alert's record carries the alert, not the person. At a shift change, P1 and P2 alerts transfer warm, no clock restarts, ownership moves only at the receipt, and the incoming analyst re-derives the hypothesis from the evidence instead of inheriting it. A provider runs the same method on facts the customer must supply, and escalates through the <DefineTerm term="Handoff Packet" display="handoff packet" />, judged by the customer's receipt. A customer re-verifies the provider's verdict, maps its labels onto both ASSURED axes and samples its closes. A one-person <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> compresses the roles, never the close discipline, the tripwire, the preservation step, the record or the clocks.
 </KeyTakeaway>
 
 <div class="end-cta">

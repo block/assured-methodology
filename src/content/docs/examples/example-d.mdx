@@ -10,7 +10,7 @@ import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/examples.css";
 
-Examples A, B and C each end decisively. [Example A](/docs/alert/example/#example-a) and [Example C](/docs/alert/example/#example-c) escalate on a criterion confirmed in Uncover, one late and one within minutes; [Example B](/docs/alert/example/#example-b) closes as a benign true positive once its <DefineTerm term="Forward Watch" display="forward watch" /> comes back clean. Most of a real queue looks different. The detection misfired, the activity underneath it is real but ambiguous, the one person who could answer is unreachable, and the first escalation comes back with a note. Example D runs one such alert through all seven phases, in order, with the clocks and the record a real shift would produce.
+Examples A, B and C each end decisively. [Example A](/docs/alert/example/#example-a) and [Example C](/docs/alert/example/#example-c) escalate on a criterion confirmed in Uncover, one on an endpoint intrusion and one on an identity compromise, each within minutes; [Example B](/docs/alert/example/#example-b) closes as a <DefineTerm term="Benign True Positive" display="benign true positive" /> once its <DefineTerm term="Forward Watch" display="forward watch" /> comes back clean. Most of a real queue looks different. The detection misfired, the activity underneath it is real but ambiguous, the one person who could answer is unreachable, and the first escalation comes back with a note. Example D runs one such alert through all seven phases, in order, with the clocks and the record a real shift would produce.
 
 It teaches four things the other examples cannot:
 
@@ -35,8 +35,8 @@ All names, addresses and identifiers are fictional. External addresses come from
 | Subject | akowalski, a facilities planner on the Workplace team: no admin roles, no standing access to a store the data inventory classifies as regulated |
 | Verdict | Detection: false positive (data), at 08:19. Activity: undetermined, at close |
 | Priority path | P2 on the first scoring (09:40), handed back by Tier 2 (10:27), P3 on named triggers (10:41), P4 on re-score (18:06) |
-| Decision | <DefineTerm term="Documented Close" display="Documented close" />, 18:20, with gaps named and reopen triggers written |
-| Material AI use | None |
+| Decision | <DefineTerm term="Documented Close" display="Documented close" />, 18:20, with gaps named and <DefineTerm term="Reopen Trigger" display="reopen triggers" /> written |
+| <DefineTerm term="Material AI Use" display="Material AI use" /> | None |
 
 </div>
 
@@ -56,7 +56,7 @@ SIEM alert ALERT-2026-0923-0117, created 08:02:31 UTC
   sources:   203.0.113.163 (3), 198.51.100.0/26 (29), 192.0.2.24 (1)
 ```
 
-Thirty-three sign-ins in 54 seconds from three networks, one of them the corporate VPN, is an odd shape for a human and an odd one for a script. Before reading it as an attack, [validation](/docs/alert/validation/) asks whether the alert's facts are what the rule thinks they are, and the first fact a correlation rule depends on is time (<DefineTerm term="Event Time vs Ingest Time" display="event time against ingest time" />). The analyst put the SIEM's normalized timestamp beside the identity provider's own event time from the raw payload:
+Thirty-three sign-ins in 54 seconds from three networks, one of them the corporate <DefineTerm term="Virtual Private Network (VPN)" display="VPN" />, is an odd shape for a human and an odd one for a script. Before reading it as an attack, [validation](/docs/alert/validation/) asks whether the alert's facts are what the rule thinks they are, and the first fact a correlation rule depends on is time (<DefineTerm term="Event Time vs Ingest Time" display="event time against ingest time" />). The analyst put the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />'s normalized timestamp beside the <DefineTerm term="Identity Provider (IdP)" display="identity provider" />'s own event time from the raw payload:
 
 ```text
 Three of the 33 events, raw against normalized
@@ -90,11 +90,11 @@ Two moves followed, on two different clocks:
 
 The detection verdict was in; the activity verdict was not. The rule was wrong about *when*, and that says nothing about *what*. Thirty-two failed sign-ins over seven hours on one account still needed an explanation, so the alert stayed open. Closing it at 08:19 would have treated the <DefineTerm term="False-Positive-as-Finding" display="false positive as a finding" /> about the pipeline and forgotten the account it fired on.
 
-The detection verdict does not close the alert, so it moves on to Subject. **Preserve (08:24):** the analyst exported akowalski's raw sign-in events from 2026-09-22 16:00 onward through the identity provider's API, with a hash in the custody record, because the SIEM copy was about to be re-ingested and the mistimed copy is itself evidence for the pipeline request (see [preserve before you contain](/docs/escalation/preserve/#identity-and-saas)).
+The detection verdict does not close the alert, so it moves on to Subject. **Preserve (08:24):** the analyst exported akowalski's raw sign-in events from 2026-09-22 16:00 onward through the identity provider's <DefineTerm term="Application Programming Interface (API)" display="API" />, with a hash in the custody record, because the SIEM copy was about to be re-ingested and the mistimed copy is itself evidence for the pipeline request (see [preserve before you contain](/docs/escalation/preserve/#identity-and-saas)).
 
 ## Subject and Scope: one sweep
 
-Subject and Scope ran back to back as one short pass: who is this, and what can they reach? Sorted by the identity provider's own time, the events stopped being one burst and became three strands.
+Subject and Scope ran back to back as one short pass: who is this, and what can they reach? Sorted by the <DefineTerm term="Identity Provider (IdP)" display="identity provider" />'s own time, the events stopped being one burst and became three strands.
 
 <div class="table-scroll">
 
@@ -103,8 +103,8 @@ Subject and Scope ran back to back as one short pass: who is this, and what can 
 | 2026-09-22 21:40 | MDM record | Her registered personal iPhone | Missed check-in past the grace period; marked non-compliant |
 | 21:52 to 07:47, about every 15 minutes | 198.51.100.0/26, her mobile carrier | Same iPhone, mail app | Background token refresh blocked by the device-compliance policy; no password involved. The 29 in the outage window arrived late; the earlier ones arrived on time and fired nothing |
 | 05:46:58 and 05:47:31 | 203.0.113.163, a hosting provider (AS64510), first seen for the tenant | Unregistered, Windows, Chrome | Invalid password |
-| 05:48:44 | 203.0.113.163 | Same | Password accepted; MFA push with <DefineTerm term="Number Matching" display="number matching" /> sent to her phone; not completed; expired 05:49:44; no token issued |
-| 07:58:12 | 192.0.2.24, corporate VPN egress | laptop-workplace-12, managed and compliant | Success, with a device-bound, phishing-resistant credential |
+| 05:48:44 | 203.0.113.163 | Same | Password accepted; <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> push with <DefineTerm term="Number Matching" display="number matching" /> sent to her phone; not completed; expired 05:49:44; no token issued |
+| 07:58:12 | 192.0.2.24, corporate <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> egress | laptop-workplace-12, managed and compliant | Success, with a device-bound, phishing-resistant credential |
 
 </div>
 
@@ -112,7 +112,7 @@ Subject and Scope ran back to back as one short pass: who is this, and what can 
 - **The 07:58 success:** her managed laptop through the VPN, inside her 30-day baseline. Cleared.
 - **05:46 to 05:49:** three attempts from an address the tenant has never seen, on a device nobody registered, and the third one carried her **current** password. This is the alert now.
 
-**Scope.** Primary: akowalski's identity, and the unknown party at 203.0.113.163 as an indicator. Secondary: the iPhone and laptop-workplace-12. Window: 14 days back for her sign-ins, MFA method and device changes, consent grants and mailbox rules; a 24-hour forward watch. One boundary is about evidence quality, not entities: every identity rule was blind and then mistimed from 00:41 to 08:01, so until the re-run, "no other identity alerts overnight" means nothing. The boundary says so in writing.
+**Scope.** Primary: akowalski's identity, and the unknown party at 203.0.113.163 as an indicator. Secondary: the iPhone and laptop-workplace-12. Window: 14 days back for her sign-ins, MFA method and device changes, consent grants and mailbox rules; a 24-hour <DefineTerm term="Forward Watch" display="forward watch" />. One boundary is about evidence quality, not entities: every identity rule was blind and then mistimed from 00:41 to 08:01, so until the re-run, "no other identity alerts overnight" means nothing. The boundary says so in writing.
 
 ## Uncover: the one question
 
@@ -123,7 +123,7 @@ Uncover narrows to the one question the verdict turns on: who typed her password
 | Hypothesis | For | Against | Status |
 |---|---|---|---|
 | H1: akowalski, on a personal laptop over the hotel's network, the morning she flew home | She was traveling; 06:46 local is a likely time to check a flight; two wrong passwords and then the right one fits a person typing from memory; an unanswered push fits someone who gave up | The address and the device are new to the tenant | Open |
-| H2: someone else holding her current password, stopped by MFA | Hosting-provider address; unregistered device; first factor accepted | No other address, no other account, no follow-on of any kind; no credential-theft signal on her laptop or in her mail | Open |
+| H2: someone else holding her current password, stopped by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> | Hosting-provider address; unregistered device; first factor accepted | No other address, no other account, no follow-on of any kind; no <DefineTerm term="Credential Theft" display="credential-theft" /> signal on her laptop or in her mail | Open |
 | H3: a password spray that reached her account | A hosting-provider address | 203.0.113.163 appears for no other account in 30 days, and three attempts on one account is not a spray | Rejected |
 
 </div>
@@ -131,13 +131,13 @@ Uncover narrows to the one question the verdict turns on: who typed her password
 The pivots, each with what it settled:
 
 - **203.0.113.163 across the identity provider, VPN, mail gateway and web proxy:** these three events and nothing else.
-- **Threat intelligence:** a hosting provider's range, no hits in the threat-intelligence platform, no passive DNS names. A hosting range fits a commercial VPN exit or a hotel's managed Wi-Fi as well as an attacker's server. It decides nothing.
+- **Threat intelligence:** a hosting provider's range, no hits in the <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> platform, no passive <DefineTerm term="Domain Name System (DNS)" display="DNS" /> names. A hosting range fits a commercial <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> exit or a hotel's managed Wi-Fi as well as an attacker's server. It decides nothing.
 - **Her account, 14 days:** no MFA method or device changes, no consent grants, no mailbox rule changes, no successful sign-in from outside her baseline.
-- **Ways a fresh password gets stolen:** the mail gateway delivered her no message with a credential-phishing verdict and logged no click on a link later convicted; the EDR on laptop-workplace-12 shows no infostealer detection and no read of the browser's credential store by a non-browser process.
+- **Ways a fresh password gets stolen:** the mail gateway delivered her no message with a credential-phishing verdict and logged no click on a link later convicted; the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> on laptop-workplace-12 shows no infostealer detection and no read of the browser's credential store by a non-browser process.
 - **The discriminator that could have settled it:** if her phone had joined the hotel Wi-Fi, its blocked refreshes would carry the hotel's address, and a match with 203.0.113.163 would put her phone and the 05:46 device on one network. Every refresh came over the mobile carrier. The pivot was the right one; it just did not decide.
-- **The user:** at 09:12 the analyst called the number in the identity directory and reached voicemail, leaving a name and a callback number and nothing else. Nobody wrote to her mailbox or chat: if someone else holds her password, her own channels are the [wrong place to ask](/docs/escalation/communication/#out-of-band). At 09:21 her manager, asked by phone as a [business-context source](/docs/escalation/communication/#owners-approvers-and-managers), said she was traveling home from an off-site conference in a city one hour ahead of UTC and would land at about 17:00, and agreed to ask her to call the SOC and nothing more. At 05:46 UTC it had been 06:46 where she slept.
+- **The user:** at 09:12 the analyst called the number in the identity directory and reached voicemail, leaving a name and a callback number and nothing else. Nobody wrote to her mailbox or chat: if someone else holds her password, her own channels are the [wrong place to ask](/docs/escalation/communication/#out-of-band). At 09:21 her manager, asked by phone as a [business-context source](/docs/escalation/communication/#owners-approvers-and-managers), said she was traveling home from an off-site conference in a city one hour ahead of UTC and would land at about 17:00, and agreed to ask her to call the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> and nothing more. At 05:46 UTC it had been 06:46 where she slept.
 
-**The loop back to Scope.** An accepted password raises a Scope question Uncover cannot skip: what else accepts this password on its own? Scope re-opened. Legacy authentication is blocked tenant-wide with no exclusion for her account, the VPN needs a device certificate as well as an identity-provider sign-in, and no application takes her password outside the identity provider. The boundary did not change, and the record shows the door was checked. Re-scoping that changes nothing is still [re-scoping](/docs/scope/entity/#re-scoping-both-ways).
+**The loop back to Scope.** An accepted password raises a Scope question Uncover cannot skip: what else accepts this password on its own? Scope re-opened. Legacy authentication is blocked tenant-wide with no exclusion for her account, the VPN needs a device certificate as well as an <DefineTerm term="Identity Provider (IdP)" display="identity-provider" /> sign-in, and no application takes her password outside the identity provider. The boundary did not change, and the record shows the door was checked. Re-scoping that changes nothing is still [re-scoping](/docs/scope/entity/#re-scoping-both-ways).
 
 ## Risk, first pass: unknown read as High
 
@@ -152,7 +152,7 @@ The impact rating holds. The likelihood rating does not, and the next section is
 
 ## Escalation, and the handback
 
-At 09:46 Escalation applied the E rule to the recommended cell: P2 escalates, through the tier the protocol names. In this SOC, P2 identity alerts go to the Tier 2 on-call, who decides whether to engage IR. The packet went out with its header, and the shift lead was notified. Tier 2 acknowledged at 09:58, inside the 15-minute window, and returned the receipt at 10:27:
+At 09:46 Escalation applied the E rule to the recommended cell: P2 escalates, through the tier the protocol names. In this <DefineTerm term="Security Operations Center (SOC)" display="SOC" />, P2 identity alerts go to the Tier 2 on-call, who decides whether to engage IR. The packet went out with its header, and the shift lead was notified. Tier 2 acknowledged at 09:58, inside the 15-minute window, and returned the receipt at 10:27:
 
 ```text
 Receipt, ALERT-2026-0923-0117
@@ -179,12 +179,12 @@ At 10:41 the analyst re-scored and rewrote sections 5, 6 and 8:
 - **Impact** Medium. **Likelihood** Medium. **Confidence** Low: the evidence that would decide it (her answer, the hotel's network) is missing, not examined and found wanting.
 - **Cell:** Medium/Medium, **P3:** re-score within 24 hours on a named <DefineTerm term="Re-score Trigger" display="re-score trigger" />.
 - **Named triggers:** (1) the re-run of the identity detections over 00:41 to 08:01; (2) her answer, expected after about 17:00; (3) a fixed re-score at 2026-09-24 10:41 if neither decides it.
-- **Immediate re-score, from the forward watch:** any first-factor success for her account from an address outside her baseline, any MFA prompt she reports she did not start, any MFA method or device change. Any of these taking H2 to High confidence fires the [escalation tripwire](/docs/escalation/criteria/#tripwire).
+- **Immediate re-score, from the forward watch:** any first-factor success for her account from an address outside her baseline, any <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> prompt she reports she did not start, any MFA method or device change. Any of these taking H2 to High confidence fires the [escalation tripwire](/docs/escalation/criteria/#tripwire).
 - **Containment:** none. No token was issued to 203.0.113.163, so there is no session to revoke, and MFA held.
 - **Awaiting owner approval:** a password change and an MFA method review, with her agreement once she is reachable. A credential reset cannot be undone, so it is not on the [pre-authorized list](/docs/escalation/triage-vs-ir/#pre-authorized).
 - **Recommended move:** keep working to the triggers.
 
-At 10:44 Escalation recorded the cell and the hold: P3, keep working to the named triggers. The forward watch went in as a SIEM watchlist entry on her account, with the day-shift analyst as owner and an expiry of 2026-09-24 10:44.
+At 10:44 Escalation recorded the cell and the hold: P3, keep working to the named triggers. The <DefineTerm term="Forward Watch" display="forward watch" /> went in as a <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> watchlist entry on her account, with the day-shift analyst as owner and an expiry of 2026-09-24 10:44.
 
 ## The triggers come in
 
@@ -192,25 +192,25 @@ At 10:44 Escalation recorded the cell and the hold: P3, keep working to the name
 
 **16:00.** The day shift handed the alert to the evening analyst on the written record, which a P3 may do ([shift handover](/docs/operating-variants/#shift-handover)):
 
-> ALERT-2026-0923-0117 · P3 (Medium impact / Medium likelihood, confidence Low) · owner after handover: evening analyst. Leading: none; H1 (her, personal laptop at the hotel) and H2 (someone else with her password, stopped by MFA) both open. Next action: when she calls, call back on the directory number before discussing anything; ask about devices and the morning window; with her agreement, change the password and review MFA methods. Changes the verdict: her answer. Any watch hit re-scores at once. Re-score due 2026-09-24T10:41Z.
+> ALERT-2026-0923-0117, P3 (Medium impact / Medium likelihood, confidence Low), owner after handover: evening analyst. Leading: none; H1 (her, personal laptop at the hotel) and H2 (someone else with her password, stopped by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" />) both open. Next action: when she calls, call back on the directory number before discussing anything; ask about devices and the morning window; with her agreement, change the password and review MFA methods. Changes the verdict: her answer. Any watch hit re-scores at once. Re-score due 2026-09-24T10:41Z.
 
-**17:42.** akowalski called the SOC from the arrival hall. The evening analyst called her back on the directory number (<DefineTerm term="Call-Back Verification" display="call-back verification" />) before discussing the alert, then [asked open questions about the window](/docs/escalation/communication/#how-to-ask): "Which devices did you use yesterday evening and this morning?" and "Walk me through this morning before the airport." Not "Was that you at 06:46?" In her words: she had tried to check her flight and calendar on her own laptop at the hotel early that morning; she did not remember whether it worked or seeing an approval request; the laptop is a Windows machine and she uses Chrome. Nobody could say quickly how the hotel's Wi-Fi reached the internet.
+**17:42.** akowalski called the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> from the arrival hall. The evening analyst called her back on the directory number (<DefineTerm term="Call-Back Verification" display="call-back verification" />) before discussing the alert, then [asked open questions about the window](/docs/escalation/communication/#how-to-ask): "Which devices did you use yesterday evening and this morning?" and "Walk me through this morning before the airport." Not "Was that you at 06:46?" In her words: she had tried to check her flight and calendar on her own laptop at the hotel early that morning; she did not remember whether it worked or seeing an approval request; the laptop is a Windows machine and she uses Chrome. Nobody could say quickly how the hotel's Wi-Fi reached the internet.
 
 **17:51.** With her agreement, which is the owner approval a non-reversible step needs, she changed her password on laptop-workplace-12 and her sessions were revoked so that every client re-authenticated. She and the analyst reviewed her MFA methods: one registered authenticator, unchanged since 2025. At 17:58 her phone checked in to MDM and became compliant, and the blocked refreshes stopped.
 
 **18:06, re-score.** Impact Medium. Likelihood **Low**: the evidence, now examined, leans benign. Her account of the morning matches the time, the device type and the browser; there is no other address, no follow-on and no theft signal; and the password the 05:48 party typed no longer works. Confidence **Medium**: the reading rests on an uncertain recollection and on inference, and the hotel's address cannot be checked. Cell Medium/Low, **P4**. The priority moved down with that reason recorded, and the shift lead and the Tier 2 on-call, who had been told of the P2, were told of the P4.
 
-The activity verdict stayed **undetermined**. Benign-confirmed is a confirmation, and confirmation means High on the confidence rubric. A Medium-confidence reading that leans benign is still a lean.
+The activity verdict stayed <DefineTerm term="Undetermined" display="undetermined" />. Benign-confirmed is a confirmation, and confirmation means High on the <DefineTerm term="Confidence Rubric" display="confidence rubric" />. A Medium-confidence reading that leans benign is still a lean.
 
 ## Escalation: a documented close, undetermined
 
-At 18:20 Escalation applied the E rule at P4: a documented close, through the <a href="/docs/escalation/criteria/#closing">closure check</a>, with the finding behind each item.
+At 18:20 Escalation applied the E rule at P4: a <DefineTerm term="Documented Close" display="documented close" />, through the <a href="/docs/escalation/criteria/#closing">closure check</a>, with the finding behind each item.
 
-1. **No escalation criterion confirmed or open as a suspicion.** Under H2, the attempt was stopped by a control (MFA held, no token issued, no follow-on) and the password it used has been changed. Under H1 there is nothing to stop.
+1. **No escalation criterion confirmed or open as a suspicion.** Under H2, the attempt was stopped by a control (<DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> held, no token issued, no follow-on) and the password it used has been changed. Under H1 there is nothing to stop.
 2. **The cell allows it:** P4, after a re-score with a named reason.
 3. **No persistence or credential access observed in the evidence examined:** no method or device changes, consents or rules, and no theft signal on her laptop or in her mail. Whether her password was taken is the open question, and it is recorded as a gap, not answered.
 4. **The alert's own alternatives checked clean:** the spray, other addresses, other accounts, the legacy-protocol door, and the re-run of the blind window.
-5. **Gaps bounded.** Named: who was at 203.0.113.163; how the hotel's network reached the internet; her personal laptop, outside the SOC's reach and not examined. Reopen triggers: within 30 days, any sign-in attempt on her account from 203.0.113.163, or from an unregistered device on a hosting-provider address; any MFA prompt she reports she did not start; any MFA method or device change she did not make. The watchlist entry now carries these, with the day-shift lead as owner and an expiry of 2026-10-23.
+5. **Gaps bounded.** Named: who was at 203.0.113.163; how the hotel's network reached the internet; her personal laptop, outside the <DefineTerm term="Security Operations Center (SOC)" display="SOC" />'s reach and not examined. <DefineTerm term="Reopen Trigger" display="Reopen triggers" />: within 30 days, any sign-in attempt on her account from 203.0.113.163, or from an unregistered device on a hosting-provider address; any MFA prompt she reports she did not start; any MFA method or device change she did not make. The watchlist entry now carries these, with the day-shift lead as owner and an expiry of 2026-10-23.
 
 **Verdict:** detection, false positive (data); activity, undetermined; status, closed.
 
@@ -222,35 +222,35 @@ An undetermined alert closes only with its gaps named and a reopen trigger writt
 
 ## Documentation: what one false positive found
 
-The analyst finalized the [alert report](/docs/documentation/templates/) at 18:40, with the ledger, both priority changes and their reasons, the handback receipt, the shift handover line and the communication record. Then the findings went where the [routing table](/docs/detection-feedback/#the-routing-table) sends them:
+The analyst finalized the [alert report](/docs/documentation/templates/) at 18:40, with the ledger, both priority changes and their reasons, the handback receipt, the <DefineTerm term="Shift Handover" display="shift handover" /> line and the <DefineTerm term="Communication Record" display="communication record" />. Then the findings went where the [routing table](/docs/detection-feedback/#the-routing-table) sends them:
 
 <div class="table-scroll">
 
 | Finding | Route | Artifact |
 |---|---|---|
-| The parser stamped event time from the batch receipt | Pipeline owner | Tuning request DE-0418, data or pipeline fix: v2.3.1 (live at 12:34) plus a regression test that replays a delayed batch and fails if `@timestamp` differs from `published` |
+| The parser stamped event time from the batch receipt | Pipeline owner | <DefineTerm term="Tuning Request" display="Tuning request" /> DE-0418, data or pipeline fix: v2.3.1 (live at 12:34) plus a regression test that replays a delayed batch and fails if `@timestamp` differs from `published` |
 | The connector was silent for 7 h 19 min and nothing paged | Pipeline owner | DE-0418, second part: alert when connector lag passes 15 minutes, and track secret expiry dates. This secret expired a year to the minute after it was created |
-| Every identity rule was blind, then mistimed, for the window | Detection engineering | The 13:08 re-run and its result, attached to the alert. In the [per-rule numbers](/docs/detection-feedback/#per-rule-numbers-both-teams-share) this fire counts as a false positive (data), work for the pipeline rather than a mark against the rule's logic |
-| Tier 1 scored missing evidence as High | SOC lead | The handback, logged by reason, counted in the <a href="/templates/monthly-triage-report.md" download>monthly triage report</a> |
-| The 05:48 attempt | No rule change | The close record and the entity watch. No rule change rides on an undetermined verdict. A detection for "password accepted from an address new to the tenant, MFA not completed" is worth having, and [Example C](/docs/documentation/example/#example-c) is its evidence: there, the same log shape came from an AiTM proxy |
+| Every identity rule was blind, then mistimed, for the window | <DefineTerm term="Detection Engineering" display="Detection engineering" /> | The 13:08 re-run and its result, attached to the alert. In the [per-rule numbers](/docs/detection-feedback/#per-rule-numbers-both-teams-share) this fire counts as a <DefineTerm term="False Positive" display="false positive" /> (data), work for the pipeline rather than a mark against the rule's logic |
+| Tier 1 scored missing evidence as High | <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> lead | The handback, logged by reason, counted in the <a href="/templates/monthly-triage-report.md" download>monthly triage report</a> |
+| The 05:48 attempt | No rule change | The close record and the entity watch. No rule change rides on an undetermined verdict. A detection for "password accepted from an address new to the tenant, <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> not completed" is worth having, and [Example C](/docs/documentation/example/#example-c) is its evidence: there, the same log shape came from an <DefineTerm term="Adversary-in-the-Middle (AiTM)" display="AiTM" /> proxy |
 | MFA held because a push went unanswered | Control owner, by reference | The record points to Example C's control-gap recommendation (phishing-resistant MFA) rather than filing a duplicate |
 
 </div>
 
-The ATT&CK line is written as conditional: under H2 only, the attempt maps to T1078.004 Valid Accounts: Cloud Accounts (ATT&CK Enterprise v19), attempted and not achieved; under H1, no technique applies. A mapping on an undetermined alert says which branch it belongs to.
+The <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> line is written as conditional: under H2 only, the attempt maps to T1078.004 Valid Accounts: Cloud Accounts (ATT&CK Enterprise v19), attempted and not achieved; under H1, no technique applies. A mapping on an undetermined alert says which branch it belongs to.
 
 ## What would have changed the verdict
 
 - **The phone's refreshes coming from 203.0.113.163:** H1 at High. The activity would be benign-confirmed and the alert closed by mid-morning, without the P3.
 - **203.0.113.163 trying other accounts:** a spray. The alert becomes one of several from the same tenant-level activity, the riskiest sets the band, and the question changes from "who was it?" to "did any of them get in?".
 - **"No, I didn't try to sign in anywhere":** likelihood High, now on evidence. Her current password is in someone else's hands, so item 3 of the closure check fails. Medium/High, P2: escalate within 4 hours, with the password change done first on her approval. The P2 from 09:40 would have been right at 17:42, on evidence rather than on its absence.
-- **The push approved, a second password success, or an MFA method added from a new address:** an unknown party holding a session or a foothold that no control stopped. At High confidence that is criterion 1, and the escalation tripwire makes the alert P1 whatever the cell. [Exercise 4](/docs/exercises/#exercise-4--the-push-that-finally-said-yes) works the approved-push branch.
+- **The push approved, a second password success, or an MFA method added from a new address:** an unknown party holding a session or a foothold that no control stopped. At High confidence that is criterion 1, and the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" /> makes the alert P1 whatever the cell. [Exercise 4](/docs/exercises/#exercise-4-the-push-that-finally-said-yes) works the approved-push branch.
 
 <Reveal summary="What a less experienced analyst could miss" variant="example">
 
-- **Closing at 08:19.** The false positive (data) is a complete detection verdict and no activity verdict at all.
+- **Closing at 08:19.** The <DefineTerm term="False Positive" display="false positive" /> (data) is a complete detection verdict and no activity verdict at all.
 - **Reading the 54 seconds as fact.** The first check on any correlation rule is whether its timestamps are event time.
-- **Treating the connector outage as plumbing.** An attacker who wants the SOC blind produces the same silence; the expiry date and the audit log are what rule it out.
+- **Treating the connector outage as plumbing.** An attacker who wants the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> blind produces the same silence; the expiry date and the audit log are what rule it out.
 - **Trusting a quiet night.** With the rules blind for seven hours, "nothing else fired" meant nothing until the re-run.
 - **Asking in the wrong place or the wrong way.** A message to her mailbox asks whoever holds the password; "Was that you at 06:46?" invites a yes.
 - **Holding a P3 with no trigger, or closing an undetermined alert without removing its exposure.**
@@ -264,12 +264,12 @@ The ATT&CK line is written as conditional: under H2 only, the attempt maps to T1
 
 | | [Example A](/docs/alert/example/#example-a) | [Example B](/docs/alert/example/#example-b) | [Example C](/docs/alert/example/#example-c) | Example D |
 |---|---|---|---|---|
-| Criterion confirmed in Uncover | Yes, 09:24; acted on at 14:00 | No | Yes, 09:20; acted on at 09:22 | No |
-| Detection | true positive | true positive | true positive | false positive (data) |
+| Criterion confirmed in Uncover | Yes, 09:24; acted on at 09:30 | No | Yes, 09:20; acted on at 09:22 | No |
+| Detection | <DefineTerm term="True Positive" display="true positive" /> | true positive | true positive | <DefineTerm term="False Positive" display="false positive" /> (data) |
 | Activity | malicious | authorized (benign true positive) | malicious | undetermined |
-| Priority | P1 by the escalation tripwire | High/Low, P3 on the high-impact clock | P1 by the escalation tripwire | P2 handed back, then P3, then P4 |
-| Decision | Escalate | Documented close after a clean forward watch | Escalate | Documented close with gaps and reopen triggers |
-| Teaches | The late P1 | The benign true positive and the context-side fix | Ordered identity containment | The data false positive, the open P3, the handback |
+| Priority | P1 by the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" /> | High/Low, P3 on the <DefineTerm term="High-Impact Clock" display="high-impact clock" /> | P1 by the escalation tripwire | P2 handed back, then P3, then P4 |
+| Decision | Escalate | <DefineTerm term="Documented Close" display="Documented close" /> after a clean <DefineTerm term="Forward Watch" display="forward watch" /> | Escalate | Documented close with gaps and <DefineTerm term="Reopen Trigger" display="reopen triggers" /> |
+| Teaches | Looking back over the window, then escalating at once | The <DefineTerm term="Benign True Positive" display="benign true positive" /> and the context-side fix | Ordered identity containment | The data false positive, the open P3, the handback |
 
 </div>
 

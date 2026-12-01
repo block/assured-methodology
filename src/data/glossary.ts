@@ -299,7 +299,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Anomaly-Based Detection": {
     "term": "Anomaly-Based Detection",
-    "definition": "One of the four detection families ASSURED teaches: the engine learns a baseline and alerts on deviations from it. It can catch activity no signature describes, at the price of firing on legitimate change. Ask what baseline the engine used and how long it had to learn. See Anomaly-based detection.",
+    "definition": "One of the five detection families ASSURED teaches: the engine learns a baseline and alerts on deviations from it. It can catch activity no signature describes, at the price of firing on legitimate change. Ask what baseline the engine used and how long it had to learn. See Anomaly-based detection.",
     "source": "clear"
   },
   "Ansible": {
@@ -514,7 +514,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Benign True Positive": {
     "term": "Benign True Positive",
-    "definition": "An alert that fired on exactly the activity its detection logic describes, where that activity turns out to be authorized or expected in the local context: a red-team exercise, an admin's sanctioned use of a dual-use tool, a scanner doing its job. In the verdict record it is a true positive on the detection axis and authorized on the activity axis. The detection worked; the context clears it. Distinct from a false positive, where the logic matched something it should not have, so never record it as one. The close does not tune the rule, which is healthy. It feeds context instead: a pattern-entry proposal, or a scoped, expiring exception keyed to the tool version, extension or plugin ID and destination set, with an owner and re-fire triggers. Platform labels differ: Microsoft Sentinel calls this verdict Benign Positive, and Defender XDR calls it Informational, expected activity. Full entry: ASSURED terms.",
+    "definition": "An alert that fired on exactly the activity its detection logic describes, where that activity turns out to be authorized: a red-team exercise, an admin's sanctioned use of a dual-use tool, a scanner doing its job. In the verdict record it is a true positive on the detection axis and authorized on the activity axis. The test in ASSURED: if only who acted and whether they were allowed sets the activity apart from an attack, the rule is right, so it is a benign true positive and is not tuned; if something in the alert itself sets it apart, the rule is too broad and it is a false positive. A benign true positive needs knowledge of the subject, so it is never decided at Alert. Platform labels differ: Microsoft Sentinel's Benign Positive and Defender XDR's Informational, expected activity cover both cases, so map them with the same test. Full entry: ASSURED terms.",
     "source": "clear"
   },
   "Benign-Confirmed": {
@@ -1338,7 +1338,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Detection Mechanism": {
     "term": "Detection Mechanism",
-    "definition": "The kind of detection logic that produced an alert. ASSURED teaches four families (signature, anomaly, rule-based, behavioral), and real detections often combine more than one. Machine-learning classifiers sit beside them as a sibling: a trained model scores the input and, like anomaly detection, rarely explains itself. Naming the mechanism tells the analyst what the engine could and could not see, which sets how far to trust the alert.",
+    "definition": "The kind of detection logic that produced an alert. ASSURED teaches five families (signature, anomaly, rule-based, behavioral, machine-learning classifier), and real detections often combine more than one. Machine-learning classifiers sit beside them as a sibling: a trained model scores the input and, like anomaly detection, rarely explains itself. Naming the mechanism tells the analyst what the engine could and could not see, which sets how far to trust the alert.",
     "source": "clear"
   },
   "Detection Strategy (ATT&CK)": {
@@ -1877,7 +1877,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "False Positive": {
     "term": "False Positive",
-    "definition": "A detection-axis verdict: the alert's logic matched something it should not have, because the behavior the rule claims did not occur. ASSURED records two kinds: false positive (logic), a logic flaw or an over-broad pattern, and false positive (data), a parsing error, a missing field or bad telemetry. The fix is detection-side: tune, refine, or repair the data feed. Distinct from a benign true positive, where the behavior really happened but was authorized; that is never a false positive. Platform labels differ: Microsoft Sentinel's False Positive and Defender XDR's False positive mean this, while their Benign Positive and Informational, expected activity mean a benign true positive.",
+    "definition": "A detection-axis verdict: the rule should not have fired on this. ASSURED records two kinds: false positive (logic), a rule too broad for this business or a logic flaw, and false positive (data), a parsing error, a missing field or bad telemetry. The fix is detection-side: tune, refine, or repair the data feed. The test that separates it from a benign true positive: if something in the alert itself tells the expected activity apart (a signed tool, a known path, a vendor destination), it is a false positive. It is the only close available at Alert. Platform labels differ: Microsoft Sentinel's False Positive and Defender XDR's False positive mean the logic or data failed; their Benign Positive and Informational, expected activity can be either a false positive (logic) or a benign true positive under this test.",
     "source": "clear"
   },
   "False-Benign Rate": {
@@ -1887,7 +1887,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "False-Positive-as-Finding": {
     "term": "False-Positive-as-Finding",
-    "definition": "In ASSURED, the doctrine that every false positive is a defect report against the detection, not just a closed ticket: the close records whether the logic or the data failed and routes a tuning request to detection engineering. A benign true positive is not a false positive and does not tune the rule. See What a benign close teaches. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the doctrine that every false positive is a defect report against the detection, not just a closed alert: the close records whether the logic or the data failed and routes a tuning request to detection engineering. A benign true positive does not tune the rule. See What a benign close teaches. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3902,7 +3902,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Rule-Based Detection": {
     "term": "Rule-Based Detection",
-    "definition": "One of the four detection families ASSURED teaches: explicit logic over events (thresholds, sequences, field conditions), written as SIEM correlation rules or Sigma. Rules are transparent, so the analyst can read exactly why one fired, and brittle, so small variations slip past. See Rule-based detection.",
+    "definition": "One of the five detection families ASSURED teaches: explicit logic over events (thresholds, sequences, field conditions), written as SIEM correlation rules or Sigma. Rules are transparent, so the analyst can read exactly why one fired, and brittle, so small variations slip past. See Rule-based detection.",
     "source": "clear"
   },
   "Runbook": {
@@ -4223,7 +4223,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Signature-Based Detection": {
     "term": "Signature-Based Detection",
-    "definition": "One of the four detection families ASSURED teaches: matching activity against known-bad patterns such as hashes, byte sequences, YARA rules or network signatures. Precise and cheap, but blind to anything new or modified. See Signature-based detection.",
+    "definition": "One of the five detection families ASSURED teaches: matching activity against known-bad patterns such as hashes, byte sequences, YARA rules or network signatures. Precise and cheap, but blind to anything new or modified. See Signature-based detection.",
     "source": "clear"
   },
   "Silk Typhoon": {

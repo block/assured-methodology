@@ -162,7 +162,7 @@ const chapters: NavItem[] = [
         href: "/docs/alert/detection-mechanisms/",
         kind: "pillar",
         description:
-          "Signature, anomaly, rule and behavioral logic, organized by how each one fails.",
+          "Signature, anomaly, rule, behavioral and machine-learning logic, organized by how each one fails.",
       },
       {
         title: "Alert validation: four validation checks",
@@ -186,7 +186,7 @@ const chapters: NavItem[] = [
         href: "/docs/alert/intake/",
         kind: "companion",
         description:
-          "Cases no rule raised: user reports, external notices, hunts and referrals.",
+          "Reports no rule raised: user reports, external notices, hunts and referrals.",
       },
       ...chapterTail("alert", "Subject"),
     ],
@@ -463,12 +463,12 @@ const readingTelemetry: NavItem = {
       href: "/docs/alert/parsing/process-relationships/",
     },
     {
-      title: "Network correlation",
+      title: "Network alert fields",
       shortTitle: "Network",
       href: "/docs/alert/parsing/network/",
     },
     {
-      title: "File system activity",
+      title: "File alert fields",
       shortTitle: "File system",
       href: "/docs/alert/parsing/file-system/",
     },

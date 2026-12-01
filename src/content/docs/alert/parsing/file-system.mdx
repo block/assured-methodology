@@ -1,7 +1,7 @@
 ---
-title: "File system activity"
-description: "Track the file lifecycle. Persistence, payload deployment, ransomware staging, and exfiltration staging."
-techVerified: "2026-10-13"
+title: "File alert fields"
+description: "Read the fields a file alert carries: path, name, hash, size, signer, creating process, timestamps and the Mark of the Web. What each one tells you and what stands out."
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -17,41 +17,43 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="File system telemetry exposes persistence, payload deployment, ransomware staging and exfiltration staging. Tracking create, modify, delete and (where captured) read events, plus file metadata, reconstructs what landed, when, and from where."
+  lede="A file alert names a file and what happened to it. This page reads the fields it carries: path, name, hash, size, signer, the process that wrote it, timestamps and the Mark of the Web. Rebuilding a file's history is Uncover."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
 
-Adversaries modify legitimate files, hide payloads among ordinary ones, and lean on living-off-the-land techniques (abusing the system's own trusted utilities) to do it. A seemingly benign file like `C:\ProgramData\1.dat` followed by registry modifications under `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run` fits the persistence-staging pattern exactly. Tying that to a parent process and outbound connection completes the picture.
+File detections look for persistence, payload deployment, ransomware staging and exfiltration staging. Adversaries modify legitimate files, hide payloads among ordinary ones, and lean on living-off-the-land techniques (abusing the system's own trusted utilities) to do it. A file called `C:\ProgramData\1.dat` is unremarkable by itself. The alert's job is to tell you why the rule thought otherwise, and the fields below are how it does that.
 
-## The four lifecycle events
+## Event types a file alert reports
+
+Every file alert is about one of four kinds of event. Which one fired tells you what the detection was looking for.
 
 <div class="lifecycle-grid">
   <div class="lifecycle-card">
     <span class="lifecycle-card__num">01</span>
     <h3>Creation</h3>
-    <p>New executables, DLLs, or configuration files in non-standard locations. <code>%APPDATA%</code>, <code>%LOCALAPPDATA%</code>, <code>%PROGRAMDATA%</code>, <code>%TEMP%</code>. PowerShell creating DLLs in user directories. <code>regsvr32.exe</code> writing unexpected files.</p>
+    <p>New executables, DLLs, or configuration files in non-standard locations: <code>%APPDATA%</code>, <code>%LOCALAPPDATA%</code>, <code>%PROGRAMDATA%</code>, <code>%TEMP%</code>. PowerShell creating DLLs in user directories. <code>regsvr32.exe</code> writing unexpected files.</p>
   </div>
   <div class="lifecycle-card">
     <span class="lifecycle-card__num">02</span>
     <h3>Modification</h3>
-    <p>Unexpected changes to system binaries, DLLs, or configuration files. Monitor <code>C:\Windows\System32</code> for tampering. Watch trusted application directories for sideloading.</p>
+    <p>Unexpected changes to system binaries, DLLs, or configuration files, such as tampering under <code>C:\Windows\System32</code> or a trusted application directory gaining a DLL it can sideload.</p>
   </div>
   <div class="lifecycle-card">
     <span class="lifecycle-card__num">03</span>
     <h3>Deletion</h3>
-    <p>Sudden removal of logs, binaries, or staging files often signals cleanup (ATT&CK T1070). Watch for log clearing (Security 1102, System 104; on Linux, truncated <code>/var/log</code> files or a stopped journald), which is itself logged and survives the clear.</p>
+    <p>Removal of logs, binaries, or staging files often signals cleanup (ATT&CK T1070). Log clearing (Security 1102, System 104; on Linux, truncated <code>/var/log</code> files or a stopped journald) is itself logged, and that record survives the clear.</p>
   </div>
   <div class="lifecycle-card">
     <span class="lifecycle-card__num">04</span>
     <h3>Access patterns</h3>
-    <p>Large-scale sequential reads of sensitive datasets (customer databases, financial records, intellectual property) point to data staging, where you can see them. Windows logs file reads (event 4663) only for objects with an auditing SACL, and Sysmon has no ordinary file-read event, so read visibility usually needs SACLs or a DLP or file-activity product. Missing read telemetry is a visibility gap, not evidence that no access happened.</p>
+    <p>Large-scale sequential reads of sensitive datasets (customer databases, financial records, intellectual property) point to data staging, where they are visible at all. Windows logs file reads (event 4663) only for objects with an auditing SACL, and Sysmon has no ordinary file-read event, so read visibility usually needs SACLs or a DLP or file-activity product. Missing read telemetry is a visibility gap, not evidence that no access happened.</p>
   </div>
 </div>
 
 ### Know your source
 
-None of the four events above exists unless something recorded it, and most of them are not recorded by default. Know which source feeds your console before you read an empty result as "nothing happened."
+None of the four events above exists unless something recorded it, and most are not recorded by default. Know which source produced the alert before you read a missing field as "nothing happened."
 
 <div class="source-grid">
   <div class="source-card">
@@ -85,14 +87,14 @@ Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl
 
 - The <code>:Zone.Identifier</code> suffix is the alternate data stream that carries the Mark of the Web. <code>Contents</code> holds its text, which Sysmon records for small streams.
 - <code>ZoneId=3</code> is the Internet zone. That is what makes Office block the document's macros by default, and what SmartScreen and other controls key on.
-- <code>HostUrl</code> and <code>ReferrerUrl</code> say where the file came from and which page linked to it: treat the host as an IOC and pivot on it in proxy and DNS logs.
-- <code>Image</code> is the process that wrote the file, and its <code>ProcessGuid</code> links the download to the process tree. A file that arrived from the internet with no Zone.Identifier stream at all had its mark stripped somewhere (an archive tool, a container, or a user unblocking it), and that is worth a line in the record.
+- <code>HostUrl</code> and <code>ReferrerUrl</code> say where the file came from and which page linked to it. Note the host as an indicator; searching proxy and DNS logs for it is Uncover.
+- <code>Image</code> is the process that wrote the file, and <code>ProcessGuid</code> identifies that process instance. A file that arrived from the internet with no Zone.Identifier stream at all had its mark stripped somewhere (an archive tool, a container, or a user unblocking it), which is worth noting.
 
 </Reveal>
 
 ---
 
-## Suspicious patterns by category
+## What file detections look for
 
 <div class="patterns-grid">
   <div class="patterns-card">
@@ -113,26 +115,26 @@ Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl
       <li>New or unsigned executables in <code>C:\Windows\System32</code> (compare against the gold image), and executables in folders under <code>C:\Windows</code> that standard users can write to by default, such as <code>C:\Windows\Tasks</code>, <code>C:\Windows\Temp</code>, or <code>C:\Windows\System32\spool\drivers\color</code>, which attackers use to slip past path-based allowlisting</li>
       <li>Files with double extensions (<code>invoice.pdf.exe</code>)</li>
       <li>DLLs created in temporary or user folders</li>
-      <li>Origin markers: the Mark of the Web (the <code>Zone.Identifier</code> stream records that a file came from the internet, and often the URL it came from) missing from a file that was downloaded, and on macOS the quarantine extended attribute removed from a downloaded binary</li>
+      <li>Origin markers (the Mark of the Web, or the macOS quarantine attribute) missing from a file that was downloaded</li>
     </ul>
   </div>
 
   <div class="patterns-card">
     <h3>Ransomware activity</h3>
     <ul>
-      <li>Backup and recovery destruction just before encryption (<code>vssadmin delete shadows</code>, <code>wbadmin delete catalog</code>, <code>bcdedit /set recoveryenabled no</code>; T1490), seen in process telemetry, usually minutes before the encryption starts</li>
+      <li>Backup and recovery destruction just before encryption (<code>vssadmin delete shadows</code>, <code>wbadmin delete catalog</code>, <code>bcdedit /set recoveryenabled no</code>; T1490), usually minutes before the encryption starts</li>
       <li>One process rewriting thousands of files at high rate, with a newly appended extension (often random or family-specific, such as <code>.akira</code>) or none; high-volume partial overwrites with no rename are intermittent encryption</li>
       <li>Ransom notes appearing across many directories</li>
       <li>On ESXi hosts, VMDK files under <code>/vmfs/volumes</code> renamed or rewritten after VMs are killed, often where no EDR agent runs</li>
       <li>In cloud storage, objects rewritten with customer-provided keys (AWS SSE-C)</li>
-      <li>Most ransomware operations steal data before they encrypt (double extortion), so an encryption finding also opens the exfiltration question: look for archives and transfer tools in the days before (see Exfiltration staging). Theft-only extortion leaves no encryption artifacts at all.</li>
+      <li>Most ransomware operations steal data before they encrypt (double extortion), so an encryption alert also raises the exfiltration question, which is answered later by looking at the days before. Theft-only extortion leaves no encryption artifacts at all.</li>
     </ul>
   </div>
 
   <div class="patterns-card">
     <h3>Exfiltration staging</h3>
     <ul>
-      <li>Large compressed archives (<code>.zip</code>, <code>.rar</code>, <code>.7z</code>) containing sensitive data appearing shortly before outbound transfers (T1074, T1560)</li>
+      <li>Large compressed archives (<code>.zip</code>, <code>.rar</code>, <code>.7z</code>) containing sensitive data (T1074, T1560); the alert may mention a nearby outbound transfer, but tying the two together is later work</li>
       <li>Sync and transfer tools (rclone, MEGA clients) appearing on a host that has never used them</li>
     </ul>
   </div>
@@ -140,26 +142,42 @@ Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl
 
 ---
 
-## File metadata that matters
+## Fields on a file alert
 
-<DefineTerm term="Parsing" /> has to do more than catch file events. The metadata on each file is where the signal often lives.
+An alert may carry only some of these. For each one, the question is whether it matches what the business expects for a file like this.
 
 <div class="metadata-list">
   <div class="metadata-item">
+    <span class="metadata-item__label">Path and name</span>
+    <span class="metadata-item__detail">Where the file sits and what it is called. Program directories and the user's documents are ordinary homes for ordinary files. Standard-user-writable places (<code>%TEMP%</code>, <code>%PROGRAMDATA%</code>, <code>C:\Windows\Tasks</code>) and names that imitate system files (<code>svch0st.exe</code>) stand out.</span>
+  </div>
+  <div class="metadata-item">
+    <span class="metadata-item__label">Creating process</span>
+    <span class="metadata-item__detail">The process that wrote the file (<code>Image</code> in Sysmon), with the parent and user when the alert carries them. A browser or an installer writing a download is routine. An interpreter, an Office application or <code>regsvr32.exe</code> writing an executable is not.</span>
+  </div>
+  <div class="metadata-item">
+    <span class="metadata-item__label">Mark of the Web</span>
+    <span class="metadata-item__detail">The <code>Zone.Identifier</code> stream, which records that a file came from the internet and often the URL it came from. On macOS the equivalent is the quarantine extended attribute. A mark that is present explains why security controls reacted. A mark that is missing from a file that was obviously downloaded means it was stripped.</span>
+  </div>
+  <div class="metadata-item">
     <span class="metadata-item__label">File hashes</span>
-    <span class="metadata-item__detail">SHA-256 for file identity and integrity; MD5 and SHA-1 only as lookup keys for threat-intelligence and older tools (both are collision-broken); imphash and fuzzy hashes (ssdeep, TLSH) to cluster variants of the same malware family.</span>
+    <span class="metadata-item__detail">SHA-256 for file identity and integrity; MD5 and SHA-1 only as lookup keys for threat-intelligence and older tools (both are collision-broken); imphash and fuzzy hashes (ssdeep, TLSH) to cluster variants of the same malware family. A hash known to the company as a vendor build is expected; a hash threat intelligence knows is the reason many alerts fire.</span>
   </div>
   <div class="metadata-item">
     <span class="metadata-item__label">Digital signatures</span>
-    <span class="metadata-item__detail">Unsigned, self-signed, revoked, or signer-mismatched binaries (for example, a file presenting itself as a Microsoft component but signed by someone else) flag commodity malware and tampering. An expired certificate is normal when the signature carries a valid timestamp. A valid signature is not a clean bill of health: supply-chain compromises (SolarWinds SUNBURST, 3CX) shipped with the vendor's own valid signature, and stolen certificates make malware look vendor-signed. A valid signature proves who signed the file, not that its content is safe, so pair the signature check with known-good version hashes and behavior.</span>
+    <span class="metadata-item__detail">Unsigned, self-signed, revoked, or signer-mismatched binaries (for example, a file presenting itself as a Microsoft component but signed by someone else) flag commodity malware and tampering. An expired certificate is normal when the signature carries a valid timestamp. A valid signature is not a clean bill of health: supply-chain compromises (SolarWinds SUNBURST, 3CX) shipped with the vendor's own valid signature, and stolen certificates make malware look vendor-signed. A valid signature proves who signed the file, not that its content is safe, so compare it with the vendor's known-good version hashes.</span>
   </div>
   <div class="metadata-item">
-    <span class="metadata-item__label">Entropy scores</span>
+    <span class="metadata-item__label">Size</span>
+    <span class="metadata-item__detail">Binaries padded to hundreds of MB to exceed scanner limits, or a system-named binary far from its known size range.</span>
+  </div>
+  <div class="metadata-item">
+    <span class="metadata-item__label">Entropy score</span>
     <span class="metadata-item__detail">Section entropy above about 7.0 bits per byte is the common packer threshold (it is the Detect It Easy default); values near the 8.0 ceiling mean compressed or encrypted data. Treat high entropy as a reason to look, not a verdict: installers and compressed resources score high too, and many packers deliberately keep entropy below 7.0 to slip under that threshold (Mantovani et al., NDSS 2020).</span>
   </div>
   <div class="metadata-item">
     <span class="metadata-item__label">Timestamps</span>
-    <span class="metadata-item__detail">Timestomping (T1070.006: <code>$STANDARD_INFORMATION</code> times that predate the <code>$FILE_NAME</code> times, or end in suspiciously round values), creation outside business hours, irregular modification patterns.</span>
+    <span class="metadata-item__detail">Timestomping (T1070.006) is visible when <code>$STANDARD_INFORMATION</code> times predate the <code>$FILE_NAME</code> times, or end in suspiciously round values. Most alerts carry only the event time, which says when the sensor recorded the event.</span>
   </div>
   <div class="metadata-item">
     <span class="metadata-item__label">Permissions and ownership</span>
@@ -169,30 +187,24 @@ Contents=[ZoneTransfer]  ZoneId=3  ReferrerUrl=https://webmail.example/  HostUrl
     <span class="metadata-item__label">Gold-image drift</span>
     <span class="metadata-item__detail">A system binary whose hash differs from the version-pinned gold image. Specific byte counts vary with build and patch level, so the hash, not the size, is the reliable comparison.</span>
   </div>
-  <div class="metadata-item">
-    <span class="metadata-item__label">Size anomalies</span>
-    <span class="metadata-item__detail">Binaries padded to hundreds of MB to exceed scanner limits, or a system-named binary far from its known size range.</span>
-  </div>
 </div>
-
----
-
-## The residue of fileless and LOLBin tradecraft
-
-Fileless and LOLBin tradecraft is covered under [process relationships](/docs/alert/parsing/process-relationships/); on the file system, look for its residue: the WMI repository (<code>OBJECTS.DATA</code>) changing, certutil's URL cache, and prefetch entries for LOLBins.
-
-File system activity frequently precedes exfiltration. Creating compressed archives in `%TEMP%` shortly before outbound connections to low-reputation domains is a near-canonical pattern, especially when 7-Zip or WinRAR runs with a password flag and rclone or a MEGA client follows.
 
 ## Check yourself
 
 A Sysmon Event 11 shows <code>C:\Windows\Tasks\svch0st.exe</code> created by <code>powershell.exe</code> under a standard user. The file is signed, the signature validates, and the signer is a small software company nobody in the fleet has heard of. Its section entropy is 7.4. Parse it before you open the answer: which of these facts carry weight, and which do not?
 
 <Reveal summary="One way to answer">
-The weight sits in the path and the name: <code>C:\Windows\Tasks</code> is writable by standard users and is a classic allowlisting bypass, and <code>svch0st.exe</code> imitates a system binary that never lives there. The creator (PowerShell, standard user) says a script dropped it. The valid signature only says who signed it; a signer no peer uses is closer to a stolen or throwaway certificate than to a vendor, so it clears nothing. Entropy of 7.4 says "look", not "malicious". Next: the PowerShell process's command line and its 4104 script blocks, the file's Mark of the Web, and whether the binary ran.
+The weight sits in the path and the name: <code>C:\Windows\Tasks</code> is writable by standard users and is a classic allowlisting bypass, and <code>svch0st.exe</code> imitates a system binary that never lives there. The creator (PowerShell, standard user) says a script dropped it. The valid signature only says who signed it; a signer no peer uses is closer to a stolen or throwaway certificate than to a vendor, so it clears nothing. Entropy of 7.4 says "look", not "malicious". The alert cannot say whether the binary ran or what the script did. Those are Uncover questions.
 </Reveal>
 
+---
+
+## When you reach Uncover
+
+Everything that needs more than the alert moves to Uncover: what else landed around the same time, what happened to the file afterward, whether it ran, and the residue that fileless and LOLBin tradecraft leaves (changes to the WMI repository, certutil's URL cache, prefetch entries for LOLBins). The [data sources](/docs/uncover/data-sources/) page lists where each of those lives. Fileless and LOLBin tradecraft itself is covered under [process relationships](/docs/alert/parsing/process-relationships/).
+
 <KeyTakeaway>
-File system parsing gives you the longest tail of intrusion evidence. Combined with process and network telemetry, it is the layer that turns "something happened" into "here is exactly what happened, in order, with timestamps."
+A file alert gives you a path, a creator and some metadata. Read what each field says about the file, weigh path and creator above signature and entropy, and treat a missing field as a visibility question before you treat it as an answer. What the file did next is Uncover.
 </KeyTakeaway>
 
 <ContinueCard

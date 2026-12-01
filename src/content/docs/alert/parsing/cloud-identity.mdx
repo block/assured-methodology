@@ -1,7 +1,7 @@
 ---
 title: "Cloud and identity logs"
-description: "Parse the control plane: CloudTrail record anatomy, role chains and STS mechanics, the IMDS credential-theft pattern, IdP sign-in logs, and identity attacks at protocol depth, cloud and Kerberos."
-techVerified: "2026-10-13"
+description: "Read the control plane: CloudTrail record anatomy, the IMDS credential-theft pattern, IdP sign-in logs, and identity attacks at protocol depth, cloud and Kerberos."
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -18,12 +18,12 @@ import "@/styles/pages/alert-parsing.css";
   parentLetter="A"
   chapterHref="/docs/field-reference/#reading-telemetry"
   chapterLabel="Field reference: Reading telemetry"
-  lede="On an endpoint the unit of behavior is the process. In the cloud it is the API call, and the lineage that matters is a chain of identities, not a tree of processes. This surface has its own anatomy, and modern intrusions live on it."
+  lede="On an endpoint the unit of behavior is the process. In the cloud it is the API call, and the actor is an identity, not a process. This surface has its own anatomy, and modern intrusions live on it."
 />
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
 
-The four endpoint surfaces share an assumption: there is a host, and the host records what ran on it. Control-plane activity breaks that assumption. When an attacker with stolen keys enumerates your S3 buckets, no process tree exists anywhere you can see. The only record is the audit log of the cloud provider or identity provider, so parsing that record *is* the investigation. This page uses <DefineTerm term="AWS CloudTrail" /> and the major IdPs as the worked vocabulary; Azure (the Activity log for the control plane, Entra sign-in and audit logs for identity) and Google Cloud Audit Logs differ in field names and logging defaults, not in concept.
+The four endpoint surfaces share an assumption: there is a host, and the host records what ran on it. Control-plane activity breaks that assumption. When an attacker with stolen keys enumerates your S3 buckets, no process tree exists anywhere you can see. The only record is the audit log of the cloud provider or identity provider, so the alert is built from that record and nothing else. This page uses <DefineTerm term="AWS CloudTrail" /> and the major IdPs as the worked vocabulary; Azure (the Activity log for the control plane, Entra sign-in and audit logs for identity) and Google Cloud Audit Logs differ in field names and logging defaults, not in concept.
 
 ## Anatomy of a CloudTrail record
 
@@ -58,11 +58,11 @@ Most fields are noise for triage; these are the ones that decide verdicts:
 <div class="field-cards">
   <div class="field-card">
     <h3><code>eventSource</code> + <code>eventName</code></h3>
-    <p>The verb. Which service, which API call. Reads (<code>List*</code>, <code>Describe*</code>, <code>Get*</code>) have the shape of reconnaissance. They also have the shape of every inventory scanner, cost tool, and monitoring agent in the account, which produce most of them. Writes (<code>Create*</code>, <code>Put*</code>, <code>Attach*</code>, <code>Update*</code>) change the environment. A burst of reads followed by a policy write, from an identity with no history of either, is the cloud shape of recon-then-privilege-escalation: a hypothesis worth the next pivot, not a verdict. The <code>readOnly</code> flag sorts the two for you.</p>
+    <p>The verb. Which service, which API call. Reads (<code>List*</code>, <code>Describe*</code>, <code>Get*</code>) have the shape of reconnaissance. They also have the shape of every inventory scanner, cost tool, and monitoring agent in the account, which produce most of them. Writes (<code>Create*</code>, <code>Put*</code>, <code>Attach*</code>, <code>Update*</code>) change the environment. A burst of reads followed by a policy write, from an identity with no history of either, is the cloud shape of recon-then-privilege-escalation: a hypothesis, not a verdict. The <code>readOnly</code> flag sorts the two for you.</p>
   </div>
   <div class="field-card">
     <h3><code>userIdentity</code></h3>
-    <p>The actor, and the field juniors misread most. <code>type</code> tells you what kind of principal acted: <code>IAMUser</code> (long-lived user), <code>AssumedRole</code> (temporary role session), <code>Root</code>, <code>AWSService</code> or <code>AWSAccount</code> (a service, or another account, assuming a role you own), <code>FederatedUser</code> (<code>GetFederationToken</code> credentials), or <code>IdentityCenterUser</code>. That last one appears on IAM Identity Center sign-in, portal and CLI-login events. It carries no ARN: the person is an opaque <code>onBehalfOf.userId</code> GUID that you resolve with <code>aws identitystore describe-user</code>, and AWS warns the same events can also arrive as <code>Unknown</code>. What an Identity Center user then does inside an account logs as <code>AssumedRole</code> on the permission-set role. For <code>AssumedRole</code>, the ARN names both the role and the session; <code>sessionContext.sessionIssuer</code> names where the session came from.</p>
+    <p>The actor, and the field juniors misread most. <code>type</code> tells you what kind of principal acted: <code>IAMUser</code> (long-lived user), <code>AssumedRole</code> (temporary role session), <code>Root</code>, <code>AWSService</code> or <code>AWSAccount</code> (a service, or another account, assuming a role you own), <code>FederatedUser</code> (<code>GetFederationToken</code> credentials), or <code>IdentityCenterUser</code>. That last one appears on IAM Identity Center sign-in, portal and CLI-login events. It carries no ARN: the person is an opaque <code>onBehalfOf.userId</code> GUID that you resolve with <code>aws identitystore describe-user</code>, and AWS warns the same events can also arrive as <code>Unknown</code>. What an Identity Center user then does inside an account logs as <code>AssumedRole</code> on the permission-set role. For <code>AssumedRole</code>, the ARN names both the role and the session; <code>sessionContext.sessionIssuer</code> names where the session came from. If the organization enforces <code>sts:SourceIdentity</code>, <code>sessionContext.sourceIdentity</code> names the original human or workload.</p>
   </div>
   <div class="field-card">
     <h3><code>accessKeyId</code> prefix</h3>
@@ -74,11 +74,11 @@ Most fields are noise for triage; these are the ones that decide verdicts:
   </div>
   <div class="field-card">
     <h3><code>errorCode</code></h3>
-    <p>Failures are telemetry. A spray of <code>AccessDenied</code> across many services from one identity has the shape of permission enumeration: someone mapping what a credential can do. Check the identity's baseline first: a misconfigured scanner or a role whose policy just shrank sprays the same way every day. If the spray is genuinely new, treat silence after it as the hypothesis that they found what works, and confirm it by pivoting to what <em>succeeded</em> next. The silence itself proves nothing.</p>
+    <p>Failures are telemetry. A spray of <code>AccessDenied</code> across many services from one identity has the shape of permission enumeration: someone mapping what a credential can do. A misconfigured scanner or a role whose policy just shrank sprays the same way every day, and the identity's baseline (a Subject question) says which this is. What succeeded after the spray is an Uncover question, and silence itself proves nothing.</p>
   </div>
   <div class="field-card">
     <h3><code>requestParameters</code> + <code>readOnly</code></h3>
-    <p>The object of the verb: which bucket, which policy, which user the call touched. <code>readOnly</code> separates looking from changing. A write's <code>requestParameters</code> is what you will hand to Scope as the list of things to check or roll back.</p>
+    <p>The object of the verb: which bucket, which policy, which user the call touched. <code>readOnly</code> separates looking from changing. A write's <code>requestParameters</code> names the objects the change touched, which later become the list of things to check or roll back.</p>
   </div>
   <div class="field-card">
     <h3><code>awsRegion</code> + <code>recipientAccountId</code></h3>
@@ -86,42 +86,9 @@ Most fields are noise for triage; these are the ones that decide verdicts:
   </div>
   <div class="field-card">
     <h3><code>mfaAuthenticated</code></h3>
-    <p>Inside <code>sessionContext.attributes</code>. Whether this session was backed by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> <em>as far as AWS saw it</em>. Federated sessions report <code>false</code> even when the upstream IdP enforced MFA, because the challenge happened outside AWS. Sensitive actions from non-MFA sessions deserve a harder look, but check the IdP's sign-in log before recording "no MFA" as a fact.</p>
+    <p>Inside <code>sessionContext.attributes</code>. Whether this session was backed by <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> <em>as far as AWS saw it</em>. Federated sessions report <code>false</code> even when the upstream IdP enforced MFA, because the challenge happened outside AWS. Sensitive actions from non-MFA sessions deserve a harder look, but "no MFA" is not a fact until the IdP's sign-in log (an Uncover lookup) says so.</p>
   </div>
 </div>
-
----
-
-## Follow the identity chain, not the process tree
-
-The cloud equivalent of parent-child lineage is role chaining. An identity assumes a role, that session assumes another role, and each hop is a separate <code>AssumeRole</code> event in the trail. Reconstructing the chain answers the question the process tree used to answer: who is actually acting here?
-
-<div class="chain-steps">
-  <div class="chain-step">
-    <span class="chain-step__num">1</span>
-    <p>Check for a shortcut first. If your organization enforces <code>sts:SourceIdentity</code>, read <code>userIdentity.sessionContext.sourceIdentity</code>: it names the original human or workload across every hop. The steps below confirm it, or replace it when it is absent.</p>
-  </div>
-  <div class="chain-step">
-    <span class="chain-step__num">2</span>
-    <p>Start at the suspicious event. <code>userIdentity.sessionContext.sessionIssuer</code> names the role the session came from.</p>
-  </div>
-  <div class="chain-step">
-    <span class="chain-step__num">3</span>
-    <p>Search the trail for the <code>AssumeRole</code> call that created that session. Join on the stable key: the temporary <code>accessKeyId</code> in your event's <code>userIdentity</code> equals the <code>accessKeyId</code> in the <code>AssumeRole</code> call's <code>responseElements.credentials</code>. The session name is attacker-chosen and nonunique: often a tell worth reading, never a join key. Search all regions, because regional STS endpoints log <code>AssumeRole</code> in the region where they were called. AWS also notes that <code>accessKeyId</code> can be missing or empty in some events; when it is, fall back to the role ARN, source IP and time window, and record the join as weaker.</p>
-  </div>
-  <div class="chain-step">
-    <span class="chain-step__num">4</span>
-    <p>That event's own <code>userIdentity</code> is the previous link. Repeat until you reach a human, a long-term key, or a workload. That endpoint of the chain is your Subject-phase entity.</p>
-  </div>
-</div>
-
-For Entra service principals, GCP impersonation and federated workloads, see [Non-human identities](/docs/subject/non-human-identities/#answering-who-is-behind-this).
-
-<Callout variant="info" title="Parse from the organization trail">
-Each account's local trail can be silenced by anyone with admin in that account, and attackers know it. The organization-level trail aggregates every member account into storage the compromised account cannot touch, which makes it both the tamper-resistant copy and the only place a cross-account role chain appears end to end. If your alert came from one account's console, re-run the pivot against the org trail before trusting an absence.
-
-Silencing leaves fingerprints: <code>StopLogging</code>, <code>DeleteTrail</code>, <code>UpdateTrail</code> and <code>PutEventSelectors</code> are logged events worth alerting on, and the account's 90-day Event history keeps management events even after a trail is stopped.
-</Callout>
 
 ---
 
@@ -184,7 +151,7 @@ Trimmed and fictional; the field names are those of the Entra sign-in log.
 
 - <code>isInteractive</code> <code>false</code> means this row lives in the non-interactive log (<code>AADNonInteractiveUserSignInLogs</code> in Sentinel), not in <code>SigninLogs</code>. It records a token being used, not a person signing in.
 - <code>errorCode</code> 0 is success, and <code>conditionalAccessStatus</code> <code>success</code> says policy passed. Neither says the right person is holding the token.
-- <code>sessionId</code> is the join key. Search both logs for it: if it leads back to an interactive sign-in from the user's managed device this morning, and this row comes from a hosting ASN in another country, the session has moved, which is the replay pattern described below.
+- <code>sessionId</code> identifies the session across both logs. If the same ID also appears on an interactive sign-in from the user's managed device this morning, and this row comes from a hosting ASN in another country, the session has moved, which is the replay pattern described below. Making that comparison is a search across both logs, so it belongs to Uncover.
 
 </Reveal>
 
@@ -192,37 +159,31 @@ Trimmed and fictional; the field names are those of the Entra sign-in log.
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Outcome plus MFA result, read against sign-in type.</strong> A success with no new MFA event is routine for noninteractive sign-ins (token refreshes, service flows, sessions whose earlier MFA claim still satisfies policy), and providers log those separately from interactive ones. The session-token-replay hypothesis starts when a session shows up with no authentication event behind it at all. Only the replay skips authentication. With adversary-in-the-middle phishing, the session was born minutes earlier in an interactive, MFA-satisfied sign-in from the proxy's hosting IP; hunt for it, because the same proxy IP finds the kit's other victims. Microsoft Entra ID Protection also raises an offline "Attacker in the Middle" user-risk detection when a session is linked to a malicious reverse proxy (it needs E5-tier licensing). Check for it tenant-wide, but do not wait for it: it arrives after the fact, and the proxy-IP sweep does not depend on it. With an infostealer, it was born in the victim's own sign-in on their own device. The hypothesis stays a hypothesis until corroborated: the same session ID surfacing from a new device or ASN mid-life, or session activity the legitimate device never produced. ATT&CK files the theft as T1539 and the replay as T1550.004.
+      <strong>Outcome plus MFA result, read against sign-in type.</strong> A success with no new MFA event is routine for non-interactive sign-ins (token refreshes, service flows, sessions whose earlier MFA claim still satisfies policy), and providers log those separately from interactive ones. A session with no authentication event behind it at all is the pattern of session-token replay. With adversary-in-the-middle phishing, the session was born minutes earlier in an interactive, MFA-satisfied sign-in from the proxy's hosting IP; with an infostealer, it was born in the victim's own sign-in on their own device. Microsoft Entra ID Protection can also raise an offline "Attacker in the Middle" user-risk detection (it needs E5-tier licensing), but it arrives after the fact. Either way the replay stays a hypothesis until the same session ID surfaces from a new device or ASN mid-life, and that comparison is Uncover work. ATT&CK files the theft as T1539 and the replay as T1550.004.
     </div>
   </div>
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Denial patterns before an approval.</strong> A run of push-notification denials followed by a small-hours approval is MFA fatigue (ATT&CK T1621): the user gave in, not logged in. The timeline of factor events tells that story; the final "success" alone hides it. Number matching (now enforced for every Microsoft Authenticator push, and an option in Okta Verify) blunts pure fatigue: the number appears on the sign-in screen, which in an attack is the attacker's screen, and has to be entered on the user's phone. The modern variant therefore pairs the push storm with a call or chat in which the attacker, posing as IT, tells the user which number to enter. Check help-desk tickets and call or Teams logs around the approval before you write it off as a user mistake.
+      <strong>Denial patterns before an approval.</strong> A run of push-notification denials followed by a small-hours approval is MFA fatigue (ATT&CK T1621): the user gave in, not logged in. The timeline of factor events tells that story; the final "success" alone hides it. Number matching (now enforced for every Microsoft Authenticator push, and an option in Okta Verify) blunts pure fatigue, so the modern variant pairs the push storm with a call or chat in which the attacker, posing as IT, tells the user which number to enter.
     </div>
   </div>
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Client, device, and network novelty.</strong> New device fingerprint, new OS, new ASN, or geography inconsistent with the user's last sign-in. Any one alone is weak (VPNs and travel exist); novelty across several fields at once, against the user's own baseline, is what earns a closer look.
+      <strong>Client, device, and network novelty.</strong> New device fingerprint, new OS, new ASN, or geography inconsistent with the user's last sign-in. Any one alone is weak (VPNs and travel exist); novelty across several fields at once is what earns a closer look. Judging it against the user's own baseline is a Subject question.
     </div>
   </div>
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Factor changes before a new device.</strong> The other route around number matching is the help desk: an attacker posing as the user calls to have MFA reset or a new method added. <DefineTerm term="Scattered Spider" display="Scattered Spider" /> made this its signature move, often with personal details gathered beforehand to pass the help desk's identity checks. An MFA method registered or reset shortly before the first sign-in from a new device is the pattern (ATT&CK T1098.005), and the help-desk ticket behind the reset is part of the evidence: who called, from what number, how the caller was verified, and whether the request came in close to a shift change or outside the user's working hours.
+      <strong>Factor changes before a new device.</strong> The other route around number matching is the help desk: an attacker posing as the user calls to have MFA reset or a new method added. <DefineTerm term="Scattered Spider" display="Scattered Spider" /> made this its signature move, often with personal details gathered beforehand to pass the help desk's identity checks. An MFA method registered or reset shortly before the first sign-in from a new device is the pattern (ATT&CK T1098.005). The help-desk records behind a reset are where it is confirmed, and that is Uncover work.
     </div>
   </div>
   <div class="idp-item">
     <span class="idp-item__bullet"></span>
     <div>
-      <strong>Device-code sign-ins nobody asked for.</strong> In Entra, a sign-in with <code>authenticationProtocol</code> set to <code>deviceCode</code> that the user did not initiate is a current phishing pattern (Storm-2372, 2025): the attacker starts the flow, and the user types the code into a genuine Microsoft page. Look for error 50199 followed by a success within about five minutes for the same user, or the Microsoft Authentication Broker client ID in a device-code sign-in followed by a device registration, which is the route to a Primary Refresh Token.
-    </div>
-  </div>
-  <div class="idp-item">
-    <span class="idp-item__bullet"></span>
-    <div>
-      <strong>What the session did next.</strong> The sign-in is only the entry. Follow the session ID forward: consent granted to a new OAuth app, a mail rule or forwarding created, a new MFA method registered or an existing one reset, a device registered or joined, an API token minted. Those follow-on events are where a compromised session becomes a compromised account. The <a href="/docs/reference/identity-sweep/">identity sweep</a> lists each check in order.
+      <strong>Device-code sign-ins nobody asked for.</strong> In Entra, a sign-in with <code>authenticationProtocol</code> set to <code>deviceCode</code> that the user did not initiate is a current phishing pattern (Storm-2372, 2025): the attacker starts the flow, and the user types the code into a genuine Microsoft page. The signature in the log is error 50199 followed by a success within about five minutes for the same user, or the Microsoft Authentication Broker client ID in a device-code sign-in followed by a device registration, which is the route to a Primary Refresh Token.
     </div>
   </div>
 </div>
@@ -259,11 +220,11 @@ Cloud flows get the attention, but most enterprises still run Active Directory, 
 
 First, tickets are credentials. A stolen TGT impersonates the account until it expires, with no password touched (T1550.003, Pass the Ticket; a password reset does not invalidate tickets already issued). A <DefineTerm term="Kerberoasting" display="Kerberoasting" /> burst (one account requesting service tickets, event 4769, for many accounts that carry a service principal name in a short window; T1558.003) is credential theft in progress, whatever the encryption type. Tools prefer RC4 (etype 0x17) tickets because they crack fastest, but AES tickets crack too. On domains that applied Microsoft's 2026 RC4 changes (CVE-2026-20833), RC4 service tickets should be rare and limited to accounts explicitly allowed RC4, so any that appear deserve a look.
 
-Second, delegation is a trust path. A service configured for unconstrained delegation holds the TGTs of everyone who authenticates to it, so "web server compromised" can quietly mean "any admin who authenticated to it while their ticket is still valid is captured too." When the entity lives in AD, its delegation configuration and recent ticket-grant pattern belong on the relationship map alongside group memberships.
+Second, delegation is a trust path. A service configured for unconstrained delegation holds the TGTs of everyone who authenticates to it, so "web server compromised" can quietly mean "any admin who authenticated to it while their ticket is still valid is captured too." When the entity lives in AD, its delegation configuration is part of understanding the subject.
 
 ### Where to look, by platform
 
-The Entra and Okta sign-in fields are in the table above. The other sources an authentication question usually needs:
+The Entra and Okta sign-in fields are in the table above. The other sources an authentication alert may come from, and the fields worth reading in each:
 
 | Platform | Sources and events | Fields worth reading |
 | --- | --- | --- |
@@ -272,7 +233,31 @@ The Entra and Okta sign-in fields are in the table above. The other sources an a
 | Okta | System Log event types <code>user.session.start</code>, <code>user.authentication.auth_via_mfa</code>, <code>system.push.send_factor_verify_push</code>, <code>user.mfa.factor.activate</code> | <code>outcome.result</code>, <code>client.ipAddress</code>, <code>securityContext.isProxy</code> |
 | AWS | CloudTrail <code>ConsoleLogin</code>, <code>AssumeRole</code>, <code>AssumeRoleWithWebIdentity</code> | <code>userIdentity.type</code>, <code>userIdentity.arn</code>, <code>sourceIPAddress</code>, <code>additionalEventData.MFAUsed</code> |
 
-A starting query in Microsoft Sentinel: every sign-in for one account over 30 days, grouped by where and how. A source, app or ASN with a first-seen date inside the alert window is the row to read first.
+<Callout variant="info" title="Where this shows up in the worked examples">
+Two worked examples run this surface end to end. Case C, the replayed session, reads the IdP sign-in chain and tenant audit trail in the <a href="/docs/alert/example/#case-c">Alert</a> and <a href="/docs/uncover/example/#the-third-case-pulling-the-evidence-on-the-hijacked-session">Uncover</a> examples. The <a href="/docs/uncover/example/#a-cloud-native-mini-example-the-iam-role-assumption">IAM role-assumption mini-example</a> runs a GuardDuty finding, the CloudTrail pivot, and the IdP cross-check. This page gives you the field-level anatomy both walkthroughs assume.
+</Callout>
+
+## Check yourself
+
+A web server's instance role, <code>web-app-role</code>, shows up in CloudTrail calling <code>GetCallerIdentity</code> and then <code>ListBuckets</code>. The session ARN ends in the instance ID, <code>accessKeyId</code> starts with <code>ASIA</code>, <code>sourceIPAddress</code> is <code>198.51.100.77</code>, and <code>userAgent</code> is a current <code>aws-cli</code> string. Parse it before you open the answer: what does each field tell you, and which questions does the alert leave open?
+
+<Reveal summary="One way to answer">
+The session name ending in an instance ID and the <code>ASIA</code> prefix say these are the instance role's temporary credentials, which should only ever be used from that instance. A public IP that is not the instance's is the IMDS tell, the same comparison GuardDuty's <code>InstanceCredentialExfiltration</code> findings make. <code>GetCallerIdentity</code> then <code>ListBuckets</code> is the classic "what am I, what can I reach" opening. The <code>aws-cli</code> agent proves nothing either way, because the client sets it. If the record carries <code>sessionContext.ec2RoleDelivery</code>, it says whether the credentials came from IMDSv1 or v2. Left open, and Uncover work: the web app's logs for SSRF, whether the IP belongs to another AWS account, and every call made with that <code>accessKeyId</code> across all regions.
+</Reveal>
+
+## When you reach Uncover
+
+An alert shows one hop of an identity chain. Role chaining means an identity assumes a role, that session assumes another role, and each hop is a separate <code>AssumeRole</code> event in the trail. Walking the chain back to a human, a long-term key or a workload answers who is actually acting, and it is Uncover work.
+
+<span id="follow-the-identity-chain-not-the-process-tree"></span>
+
+1. Start at the suspicious event. <code>userIdentity.sessionContext.sessionIssuer</code> names the role the session came from.
+2. Search the trail, in every region, for the <code>AssumeRole</code> call that created the session. Join on the stable key: the temporary <code>accessKeyId</code> in your event equals the <code>accessKeyId</code> in the call's <code>responseElements.credentials</code>. The session name is attacker-chosen and nonunique, so it is never a join key. When <code>accessKeyId</code> is missing, fall back to the role ARN, source IP and time window, and record the join as weaker.
+3. That event's own <code>userIdentity</code> is the previous link. Repeat until you reach a human, a long-term key, or a workload.
+
+Each account's local trail can be silenced by anyone with admin in that account. The organization-level trail aggregates every member account into storage the compromised account cannot touch, so run the same search against it before trusting an absence. Silencing leaves fingerprints: <code>StopLogging</code>, <code>DeleteTrail</code>, <code>UpdateTrail</code> and <code>PutEventSelectors</code> are logged events, and the account's 90-day Event history keeps management events even after a trail is stopped. For Entra service principals, GCP impersonation and federated workloads, see [Non-human identities](/docs/subject/non-human-identities/#answering-who-is-behind-this). After a sign-in, the follow-on events (consent granted, a mail rule, an MFA change, a device registered) are listed in order in the [identity sweep](/docs/reference/identity-sweep/).
+
+A starting query in Microsoft Sentinel for that search: every sign-in for one account over 30 days, grouped by where and how. A source, app or ASN with a first-seen date inside the alert window is the row to read first.
 
 ```kql
 union SigninLogs, AADNonInteractiveUserSignInLogs
@@ -283,26 +268,14 @@ union SigninLogs, AADNonInteractiveUserSignInLogs
 | order by FirstSeen desc
 ```
 
-<Callout variant="info" title="Where this shows up in the worked examples">
-Two worked examples run this surface end to end. Case C, the replayed session, reads the IdP sign-in chain and tenant audit trail in the <a href="/docs/alert/example/#case-c">Alert</a> and <a href="/docs/uncover/example/#the-third-case-pulling-the-evidence-on-the-hijacked-session">Uncover</a> examples. The <a href="/docs/uncover/example/#a-cloud-native-mini-example-the-iam-role-assumption">IAM role-assumption mini-example</a> runs a GuardDuty finding, the CloudTrail pivot, and the IdP cross-check. This page gives you the field-level anatomy both walkthroughs assume.
-</Callout>
-
-## Check yourself
-
-A web server's instance role, <code>web-app-role</code>, shows up in CloudTrail calling <code>GetCallerIdentity</code> and then <code>ListBuckets</code>. The session ARN ends in the instance ID, <code>accessKeyId</code> starts with <code>ASIA</code>, <code>sourceIPAddress</code> is <code>198.51.100.77</code>, and <code>userAgent</code> is a current <code>aws-cli</code> string. Parse it before you open the answer: what does each field tell you, and what do you check next?
-
-<Reveal summary="One way to answer">
-The session name ending in an instance ID and the <code>ASIA</code> prefix say these are the instance role's temporary credentials, which should only ever be used from that instance. A public IP that is not the instance's is the IMDS tell, the same comparison GuardDuty's <code>InstanceCredentialExfiltration</code> findings make. <code>GetCallerIdentity</code> then <code>ListBuckets</code> is the classic "what am I, what can I reach" opening. The <code>aws-cli</code> agent proves nothing either way, because the client sets it. Next: check <code>ec2RoleDelivery</code> (IMDSv1 or v2) and the web app's logs for SSRF; whether the IP belongs to another AWS account; and every call made with that <code>accessKeyId</code>, across all regions, during the credential's lifetime.
-</Reveal>
-
 <KeyTakeaway>
-The control plane is a first-class parsing surface. Read the verb (<code>eventName</code>), identify the actor (<code>userIdentity</code>, and the role chain behind it, joined on stable identifiers), compare where the call came from against where it should come from, and treat failures and missing MFA events as signal to check against the identity's baseline and the provider's semantics, not as verdicts. No process tree will come to save you here; the log is all there is.
+The control plane is a first-class reading surface. Read the verb (<code>eventName</code>), identify the actor (<code>userIdentity</code>), compare where the call came from against where it should come from, and treat failures and missing MFA events as signals read against the provider's semantics, not as verdicts. Following the role chain and checking baselines is later work. No process tree will come to save you here; the log is all there is.
 </KeyTakeaway>
 
 <ContinueCard
   current="alert"
   nextHref="/docs/alert/example/"
   nextLabel="Alert working example"
-  nextDescription="Three cases worked side by side through the Alert phase: a real phishing intrusion, a developer-workstation benign true positive, and a SaaS token theft read entirely from identity logs. All three threads continue on every later chapter's example."
+  nextDescription="Three worked examples side by side through the Alert phase: a real phishing intrusion, a developer-workstation benign true positive, and a SaaS token theft read entirely from identity logs. All three threads continue on every later chapter's example."
   ctaLabel="See the worked examples"
 />

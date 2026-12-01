@@ -1,7 +1,7 @@
 ---
 title: "Alert chapter quiz"
-description: "Check what you've learned. Twelve questions on detection mechanisms, validation, parsing, identity cases, and the Alert handoff."
-techVerified: "2026-10-13"
+description: "Check what you've learned. Twelve questions on detection mechanisms, reading an alert, what Alert closes, and moving on to Subject."
+techVerified: "2026-11-30"
 ---
 
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -21,30 +21,31 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
 <Quiz title="Quiz: did the chapter stick?" subtitle="No grades. The point is to push your thinking. Some questions are harder than they look.">
 
   <QuizItem
-    prompt="An EDR anomaly engine fires at 02:14 local time with 64% confidence. The user's baseline shows they routinely work overnight. What is the right next step?"
+    prompt="A rule fires on a nightly backup job. The alert shows a registered service account, the job's documented install path, and its usual schedule, and your company's app registry lists the job and what it does. What is the right way to end Alert?"
     options={[
-      { value: "validate",   label: "Run the other three validation checks before deciding." },
-      { value: "close",      label: "Close it. The overnight baseline already explains the timing.", why: "The overnight baseline answers only the environmental check; the other three are still open." },
-      { value: "escalate",   label: "Escalate now. Activity at 02:14 on an anomaly alert is suspicious enough.", why: "For a user who routinely works overnight, the hour alone is not evidence; validate first." },
-      { value: "parse",      label: "Decode the command line in full before doing anything else.", why: "Parsing comes later; first, three validation checks are still unanswered." },
+      { value: "close", label: "Close it as a false positive, with a tuning request so the rule stops firing on this documented job." },
+      { value: "tp",    label: "Record it as a true positive, because the rule matched exactly the behavior it was written to describe.", why: "A true positive is not something the alert alone can show, and here the point is that the activity is expected for this business." },
+      { value: "sub",   label: "Move on to Subject, because every alert needs a look at the user before it can be closed.", why: "Nothing requires that. When the alert and company records show the activity is expected, Alert can close it." },
+      { value: "esc",   label: "Escalate, because a job that reads every file in a share is exfiltration until proven otherwise.", why: "Alert never escalates, and nothing here is unexplained: the company's own records describe the job." },
     ]}
-    answer="validate"
-    explanation="The user's overnight baseline speaks to one validation check: environmental context. Agreement on one check is not validation. Technical fidelity, threat intelligence, and business impact are still unchecked; check all four, then decide. The 64% is the engine reporting how unusual the activity is, not a verdict on whether it is malicious; it does not stand in for the other three checks. And if context does clear it, the close is a benign true positive, not a false positive: the engine saw a real deviation."
-    source={{ href: "/docs/alert/validation/#the-four-validation-checks", label: "Alert validation: the four validation checks" }}
+    answer="close"
+    explanation="Alert closes an alert only when the alert, the detection, and company records show that the activity is expected for this business. That is a false positive, and the tuning request is what makes the close useful: the rule's owner can account for the documented job so it stops firing. Alert cannot call anything a true positive or malicious, because that takes evidence from Uncover, and it never escalates."
+    hint="Which phase can show that activity was malicious? Which can only show that it is expected?"
+    source={{ href: "/docs/alert/transition/#two-ways-alert-ends", label: "Transition to Subject: two ways Alert ends" }}
   />
 
   <QuizItem
-    prompt="Two alerts land at once, and you can open only one in the next 15 minutes. Alert 1: a lobby kiosk laptop with no sensitive access, where an Office-to-PowerShell chain is corroborated by a proxy record and a beacon is still running. Alert 2: a domain controller with a single low-confidence anomaly, a login at an unusual hour and nothing else. Which do you open first?"
+    prompt="While reading an EDR alert, an analyst wants to know everything else the PowerShell process did after it started, so they query the process tree and file events for its process ID. Which phase does that work belong to?"
     options={[
-      { value: "criticality", label: "Alert 2. Criticality always wins: a domain controller outranks any kiosk.", why: "Criticality weighs what is at stake if an alert is real; it does not let a lone weak anomaly outrank a live, corroborated intrusion." },
-      { value: "blast",       label: "Alert 2. The weak signal on the critical host has the larger blast radius.", why: "Blast radius matters once the activity is real, and a single unusual-hour login is not yet evidence of anything." },
-      { value: "neither",     label: "Neither until both are validated; picking one now would be guesswork.", why: "Alert 1 is already validated: an independent proxy record corroborates it and the beacon is still running." },
-      { value: "kiosk",       label: "Alert 1. A corroborated chain with a live beacon is uncontained activity." },
+      { value: "alert",   label: "Alert, because understanding the alert means seeing everything the process did.", why: "Alert reads the data points the alert carries. Seeing what a process did afterward means going into the logs." },
+      { value: "subject", label: "Subject, because the process belongs to a user and Subject is about who is involved.", why: "Subject is about the user, the role, and what the account is, not about what a process did." },
+      { value: "scope",   label: "Scope, because it decides what to look at and for how long.", why: "Scope plans the boundaries of the work in advance. It does not run the queries." },
+      { value: "uncover", label: "Uncover, because it means running queries and pulling logs." },
     ]}
-    answer="kiosk"
-    explanation="Criticality weighs how much an alert matters if it is real; it does not make a weak signal strong. Alert 1 is malicious activity corroborated by an independent record and not contained by any control: the beacon is still running. That meets escalation criterion 1 on any host, so the escalation tripwire applies whatever the host's criticality. Alert 2 comes next, and its criticality is why it should not wait long, but a single unusual-hour login is an anomaly to validate, not an intrusion in progress. In a post-mortem, leaving a live beacon running to look at a lone anomaly is the choice you could not defend."
-    hint="What would you have to defend in a post-mortem?"
-    source={{ href: "/docs/alert/validation/#3-weigh-by-criticality", label: "Alert validation: weigh by criticality" }}
+    answer="uncover"
+    explanation="Alert reads what the alert carries: the parent process, the command line, the file path, and the other data points in the record, plus a decoded command if one is obfuscated. Running a query to see everything a process did, rebuilding the tree beyond what the alert shows, or checking what landed on disk is investigation, and that is Uncover. Scope sets the plan for it first."
+    hint="Is the analyst reading the alert, or going into the logs?"
+    source={{ href: "/docs/uncover/", label: "Uncover: the evidence phase" }}
   />
 
   <QuizItem
@@ -64,27 +65,27 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   <QuizItem
     prompt="A signature engine reports an exact match on a known-bad SHA-256. At the same moment, a UEBA (user and entity behavior analytics) engine flags the same host for 'unusual process activity'. Before any investigation, how should the analyst calibrate trust in the two signals?"
     options={[
-      { value: "equal",     label: "Treat both equally: every alert deserves identical skepticism until it is validated.", why: "Skepticism is right, but the mechanism sets a different starting prior." },
-      { value: "signature", label: "The signature hit starts with the higher prior; the anomaly needs corroboration." },
+      { value: "equal",     label: "Treat both equally: every alert deserves identical skepticism until it is validated.", why: "Skepticism is right, but the mechanism sets a different starting level of trust." },
+      { value: "signature", label: "The signature hit starts with more trust; the anomaly needs corroboration." },
       { value: "anomaly",   label: "Trust the anomaly more: it is learned from this environment, and signatures are generic.", why: "A learned anomaly is real signal, but it stays ambiguous until something corroborates it." },
       { value: "recent",    label: "Trust whichever engine was tuned most recently, since it reflects current technique.", why: "How recently an engine was tuned says nothing about how precise its signal is." },
     ]}
     answer="signature"
-    explanation="This is the trust-calibration posture from the detection-mechanisms page. The mechanism label sets a prior, not a verdict. An exact indicator match starts higher because it is precise about the artifact, but turning that prior into confidence requires the calibration facts: is the indicator fresh, from a credible source, and rare here, or a stale hash on a dual-use tool? The anomaly is genuine signal that stays ambiguous until something corroborates it. Either way, the label is a prompt to read the logic that fired, not proof."
-    hint="The chapter assigns each detection family a starting posture: a prior, not a verdict."
+    explanation="This is the trust-calibration posture from the detection-mechanisms page. The mechanism label sets a starting level of trust, not a verdict. An exact indicator match starts higher because it is precise about the artifact, but turning that starting trust into confidence requires the calibration facts: is the indicator fresh, from a credible source, and rare here, or a stale hash on a dual-use tool? The anomaly is genuine signal that stays ambiguous until something corroborates it. Either way, the label is a prompt to read the logic that fired, not proof."
+    hint="The chapter assigns each detection family a starting posture, not a verdict."
     source={{ href: "/docs/alert/detection-mechanisms/#trust-calibration", label: "How detections work: trust calibration" }}
   />
 
   <QuizItem
-    prompt="An alert reports an outbound TLS connection to a domain registered three days ago. The process is signed certutil.exe. The user is a developer. What would most raise your confidence that this is malicious?"
+    prompt="An alert reports an outbound TLS connection to a domain registered three days ago. The process is signed certutil.exe, and your company documents no business use of certutil for downloads. What would most raise your confidence that this is malicious?"
     options={[
-      { value: "combined",   label: "Domain age, certutil, and no documented build process that downloads with certutil." },
+      { value: "combined",   label: "Domain age, certutil downloading, and no documented business use of that behavior." },
       { value: "domain-age", label: "The domain age alone. Domains registered within a week are suspicious enough to act on.", why: "New domains have many benign uses; age alone is weak." },
       { value: "process",    label: "The process alone. certutil making any outbound TLS connection is enough to act on.", why: "certutil legitimately connects out to fetch CRLs and certificate updates." },
       { value: "tls",        label: "Domain age plus the TLS encryption. Encrypted traffic to a new domain hides the payload.", why: "Most outbound traffic is encrypted, so TLS does not separate malicious from benign." },
     ]}
     answer="combined"
-    explanation="In this environment each signal is weak alone: new domains and certutil both have benign uses (certutil fetches CRLs and certificate updates). The combination of a new domain, a download utility this user has no reason to run, and no documented business reason is the classic certutil-as-LOLBin pattern. That combination is what raises confidence, not any single signal. TLS adds nothing: most outbound traffic is encrypted, so it does not separate malicious connections from benign ones."
+    explanation="In this environment each signal is weak alone: new domains and certutil both have benign uses (certutil fetches CRLs and certificate updates). The combination of a new domain, a download utility with no documented business reason to run it that way is the classic certutil-as-LOLBin pattern. That combination is what raises confidence, not any single signal. TLS adds nothing: most outbound traffic is encrypted, so it does not separate malicious connections from benign ones."
     source={{ href: "/docs/alert/parsing/process-relationships/#evasion-to-know-about", label: "Process relationships: evasion to know about" }}
   />
 
@@ -111,13 +112,13 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "none",     label: "None. Every process in both branches is a signed Microsoft binary, so all of it is expected.", why: "Signed binaries can still form an abnormal lineage; that is why lineage, not identity, is parsed." },
     ]}
     answer="winword"
-    explanation="Explorer launching Word is a normal user double-click. svchost.exe launching sdiagnhost.exe (the Scripted Diagnostics host) with a conhost.exe child is how Windows normally runs troubleshooters. The break in the story is the middle link of the first branch: a word processor has no business spawning the Microsoft Support Diagnostic Tool, and that parent-child pair is the signature of the Follina exploit (CVE-2022-30190). In a live Follina case the payload then appears as a shell or LOLBin child of sdiagnhost.exe, which is the second place to look. Every node being signed by Microsoft is exactly why lineage, not identity, is what you parse. Follina was patched in 2022 and Microsoft has deprecated MSDT itself, but the lesson outlives the bug: an Office application spawning a system utility is the anomaly to parse for, whatever the utility."
+    explanation="Explorer launching Word is a normal user double-click. svchost.exe launching sdiagnhost.exe (the Scripted Diagnostics host) with a conhost.exe child is how Windows normally runs troubleshooters. The break in the story is the middle link of the first branch: a word processor has no business spawning the Microsoft Support Diagnostic Tool, and that parent-child pair is the signature of the Follina exploit (CVE-2022-30190). Every node being signed by Microsoft is exactly why lineage, not identity, is what you parse. Follina was patched in 2022 and Microsoft has deprecated MSDT itself, but the lesson outlives the bug: an Office application spawning a system utility is the anomaly to parse for, whatever the utility."
     hint="Ask what business each parent has spawning its child. The process-relationships parsing page covers this lineage."
     source={{ href: "/docs/alert/parsing/process-relationships/#what-to-flag", label: "Process relationships: what to flag" }}
   />
 
   <QuizItem
-    prompt="An analyst pivots to Windows Security Event 4688 to reconstruct process creations, but the CommandLine field is blank on every event. What is the most likely reason?"
+    prompt="An alert is built from Windows Security Event 4688 process-creation records, but the CommandLine field is blank on every event. What is the most likely reason?"
     options={[
       { value: "fileless",  label: "The activity was fileless, so there were no command lines to record in the event.", why: "Fileless activity still creates processes, and 4688 records a command line for each one once capture is on." },
       { value: "policy",    label: "Command-line capture is a separate policy setting, off by default and never enabled." },
@@ -125,12 +126,12 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "sysmon",    label: "Event 4688 has no command-line field at all; only Sysmon Event 1 can record one.", why: "4688 has a CommandLine field; it stays blank until the Group Policy setting is enabled." },
     ]}
     answer="policy"
-    explanation="4688 does have a CommandLine field, but populating it requires the Group Policy setting 'Include command line in process creation events' (Computer Configuration > Administrative Templates > System > Audit Process Creation), which is off by default, on top of the Audit Process Creation audit policy that makes 4688 fire at all. If it was never enabled, every historical event is blank and no retroactive fix exists. It is a telemetry gap you discover exactly when you need the data. The compensating sources are EDR process telemetry and Sysmon Event 1 (now also a built-in optional feature on Windows 11 and Windows Server 2025), and only if they were already running when the activity happened. This is why parsing includes knowing what your telemetry was configured to capture."
+    explanation="4688 does have a CommandLine field, but populating it requires the Group Policy setting 'Include command line in process creation events' (Computer Configuration > Administrative Templates > System > Audit Process Creation), which is off by default, on top of the Audit Process Creation audit policy that makes 4688 fire at all. If it was never enabled, every historical event is blank and no retroactive fix exists. It is a telemetry gap you discover exactly when you need the data. The compensating sources are EDR process telemetry and Sysmon Event 1 (now also a built-in optional feature on Windows 11 and Windows Server 2025), and only if they were already running when the activity happened. This is why reading an alert includes knowing what your telemetry was configured to capture."
     source={{ href: "/docs/alert/parsing/command-line/#when-there-is-no-command-line-to-parse", label: "Command line analysis: when there is no command line to parse" }}
   />
 
   <QuizItem
-    prompt="An identity provider flags a session token for a sales manager, presented from a new hosting-provider ASN with no sign-in prompt. Twelve minutes later the mail tenant's audit log records a new inbox rule on her mailbox. No host or process appears in either record. What should you join the two events on?"
+    prompt="A SIEM correlation rule raises one alert from two records. An identity provider flagged a session token for a sales manager, presented from a new hosting-provider ASN with no sign-in prompt. Twelve minutes later the mail tenant's audit log records a new inbox rule on her mailbox. No host or process appears in either record. Which field ties the two records together in the alert?"
     options={[
       { value: "session", label: "The account plus the session ID carried in both the sign-in and the audit record." },
       { value: "ip",      label: "The source IP alone. If both records show one address, they are the same actor.", why: "Addresses change with proxies and VPNs, and the attacker can switch networks between events." },
@@ -144,16 +145,16 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   />
 
   <QuizItem
-    prompt="A rule fires on exactly the behavior it describes: a signed backup agent reads every file in a user's home directory and uploads over TLS. Validation shows the agent is approved, deployed by IT, and behaving as its vendor documents. How should the alert be recorded?"
+    prompt="Which of these is a valid way to close an alert at the Alert phase?"
     options={[
-      { value: "fp-logic",     label: "False positive (logic): the rule matched something it was never meant to match.", why: "The rule matched exactly what it was written to match; its logic did not misfire." },
-      { value: "fp-data",      label: "False positive (data): bad telemetry made a normal agent look like exfiltration.", why: "The telemetry was accurate: the agent really did read and upload the files." },
-      { value: "btp",          label: "True positive on detection, authorized on activity: a benign true positive." },
-      { value: "undetermined", label: "Undetermined: approved software can still be abused, so no call is possible yet.", why: "Validation already showed the agent is approved and behaving as documented; record that evidence and close." },
+      { value: "role",   label: "An alert on a developer's laptop, closed because developers are trusted to run unusual commands.", why: "A user's role is Subject, and trust in a role does not show that this activity is expected." },
+      { value: "decode", label: "An alert whose decoded command downloads a payload, closed as a true positive because the rule was right.", why: "Alert cannot call a true positive or malicious activity from the alert alone, and a decoded command does not show whether it ran." },
+      { value: "fp",     label: "An alert whose activity the alert and company records show is expected for this business, closed as a false positive with a tuning request." },
+      { value: "btp",    label: "An alert whose behavior matched the rule exactly, closed as a benign true positive because the rule worked.", why: "The benign true positive call needs more than the alert, and it is made in a later phase." },
     ]}
-    answer="btp"
-    explanation="The detection did its job: the behavior it describes really happened. On the detection axis that is a true positive, and the activity axis records why it is not a threat: authorized, which ASSURED calls a benign true positive. A false positive means the rule matched something it was not meant to match (logic) or fired on bad telemetry (data); neither is the case here. The label matters downstream: a benign true positive is cleared by context (a pattern entry or a scoped, expiring exception) and the rule stays as written, while a false positive is a defect in the rule or the data. Record the evidence that showed the activity was authorized, so the close stays defensible."
-    source={{ href: "/docs/alert/validation/#what-validation-decides", label: "Alert validation: what validation decides" }}
+    answer="fp"
+    explanation="Alert closes an alert when its own data and company knowledge show that the activity is expected for this business, which is a false positive that earns a tuning request. A duplicate of an alert already being worked is attached to it instead of closed on its own. Everything else moves on: a role, a decoded command, or a rule that matched exactly are all reasons to keep going, not reasons to close, because only Uncover can show whether activity was malicious or benign."
+    source={{ href: "/docs/alert/transition/#two-ways-alert-ends", label: "Transition to Subject: two ways Alert ends" }}
   />
 
   <QuizItem
@@ -165,21 +166,21 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "port",      label: "The destination port. Traffic on port 443 is normal and needs no further parsing.", why: "Port 443 carries most traffic, good and bad; it does not say what code opened the connection." },
     ]}
     answer="script"
-    explanation="The IDE runs extension code, MCP servers and agent commands under the vendor's signature, so the signature, the parent name, and the port all describe the container, not the code. The child's script path (inside the signed app bundle, in a user-writable directory, or in a third-party extension folder) is what tells you which code launched the connections. It also points to the next lookups: the extension inventory, the MDM record for the installed version and hash, and the destinations against the vendor's published allowlist. Signed and notarized proves who published the binary, not what it ran."
+    explanation="The IDE runs extension code, MCP servers and agent commands under the vendor's signature, so the signature, the parent name, and the port all describe the container, not the code. The child's script path (inside the signed app bundle, in a user-writable directory, or in a third-party extension folder) is what tells you which code launched the connections. The extension inventory and the installation record are later questions. Signed and notarized proves who published the binary, not what it ran."
     source={{ href: "/docs/alert/parsing/process-relationships/#reading-a-macos-tree-signatures-and-notarization", label: "Process relationships: reading a macOS tree" }}
   />
 
   <QuizItem
-    prompt="A draft Alert handoff reads: 'Validated alert: encoded PowerShell from Word, beacon to a new domain, corroborated by proxy logs. Recommendation: isolate the host and reset the user's password.' What is the main problem with it?"
+    prompt="A draft Alert note for encoded PowerShell launched from Word reads: 'The rule looks for an Office process starting PowerShell with an encoded command and a connection to a new domain. Decoded: a download-and-run cradle. Recommendation: escalate to IR and isolate the host.' What is the main problem with it?"
     options={[
-      { value: "nothing",     label: "Nothing. A containment recommendation is the most useful thing Alert can hand to IR.", why: "Containment belongs to IR; Alert hands forward leads and flags, and without approval only reversible pre-authorized actions run." },
-      { value: "length",      label: "It is too long. A handoff should name the alert and leave everything else to Subject.", why: "Leads and flags are what Subject needs; a handoff that names only the alert forces a cold read." },
-      { value: "source",      label: "It names the evidence source. Proxy logs belong in Uncover, not in the Alert handoff.", why: "Naming the corroborating source belongs in the validated alert; it is what makes the claim checkable." },
-      { value: "containment", label: "Containment replaced the leads and flags, and the escalation tripwire went unchecked." },
+      { value: "short",  label: "It is too short: an Alert note must also list leads, known gaps, depth, and confidence.", why: "Alert has no such fields. The alert already holds most of what a longer note would copy, and confidence is recorded only when an alert closes." },
+      { value: "decode", label: "It records the decoded command, and decoding belongs to Uncover.", why: "Decoding with a tool is part of understanding the alert, and it is one of the two things worth writing down." },
+      { value: "logic",  label: "It restates what the rule looks for, which the alert already says.", why: "What the alert looks for and why it fired, in your own words, is the first thing worth writing down." },
+      { value: "esc",    label: "It recommends escalation and containment, which Alert never does." },
     ]}
-    answer="containment"
-    explanation="Alert hands forward the validated alert, leads for Subject and Uncover (including the working hypothesis and known gaps), and flags for Scope, Risk, and Escalation. This draft skips the leads and flags and puts a containment plan in their place. Unless the alert closes at intake (a Level 0 pattern close, or a no-signal false-positive close), the verdict belongs to later phases, and containment always does. Here the evidence describes confirmed malicious activity that no control has contained, so the flag that matters is escalation criterion 1, met: the escalation tripwire fires, IR is paged, evidence is preserved, and only pre-authorized actions run. A password reset needs IR approval. A confirmed escalation criterion escalates from any phase, but escalation is a handoff, not a verdict."
-    source={{ href: "/docs/alert/transition/#the-handoff-contract", label: "Transition to Subject: the handoff contract" }}
+    answer="esc"
+    explanation="The first two sentences are exactly what an Alert note holds: what the rule looks for, and the decoded command. The recommendation does not belong. Alert never escalates and never contains: escalation is decided after Uncover and Risk, and containment belongs to incident response. Even a strong alert moves on to Subject."
+    source={{ href: "/docs/alert/transition/#what-is-worth-writing-down", label: "Transition to Subject: what is worth writing down" }}
   />
 
 </Quiz>

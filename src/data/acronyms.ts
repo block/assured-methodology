@@ -210,11 +210,7 @@ export const acronyms: AcronymEntry[] = [
     "expansion": "Common Event Format",
     "href": "/docs/glossaries/clear/#C",
     "source": "clear",
-    "sourceTitle": "C.L.E.A.R. glossary",
-    "firstUse": {
-      "href": "/docs/alert/parsing/multi-format/",
-      "title": "Formats and normalization"
-    }
+    "sourceTitle": "C.L.E.A.R. glossary"
   },
   {
     "acronym": "CIRCIA",
@@ -1298,11 +1294,7 @@ export const acronyms: AcronymEntry[] = [
     "expansion": "Tactics, Techniques, and Procedures",
     "href": "/docs/glossaries/clear/#T",
     "source": "clear",
-    "sourceTitle": "C.L.E.A.R. glossary",
-    "firstUse": {
-      "href": "/docs/alert/detection-mechanisms/",
-      "title": "How detections work"
-    }
+    "sourceTitle": "C.L.E.A.R. glossary"
   },
   {
     "acronym": "UEBA",

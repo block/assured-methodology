@@ -1,87 +1,54 @@
 ---
 title: "Transition to Subject"
-description: "What Alert leaves behind, and what Subject picks up. The handoff contract that keeps the methodology coherent."
-techVerified: "2026-10-13"
+description: "Moving on from Alert to Subject needs no handoff: what you now understand, and the one or two things worth writing down."
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
 import SevenQuestions from "@/components/assured/SevenQuestions.astro";
 import SubPageHero from "@/components/assured/SubPageHero.astro";
 import PillNav from "@/components/assured/PillNav.astro";
-import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/alert.css";
 
 <SubPageHero
   phase="alert"
   pillarIndex="Transition"
-  lede="Alert ends with three deliverables and one decision: hand the case to Subject, close it at intake, or escalate it now. This page is the handoff contract: what to carry forward, what to leave behind, and how to know you are ready."
+  lede="Moving from Alert to Subject is a change in what you are asking, not a handoff. This page says what you now understand, and the one or two things worth writing down."
 />
 
 <PillNav chapter="alert" />
 
-## The handoff contract
+## What you now understand
 
-One deliverable is finished work; the other two are honest lead lists. Alert does not classify assets, reconstruct the chain, or score impact, but no later phase should start from a cold read. The [alert report template](/templates/alert-report.md) has a field for each item.
+Alert ends when you understand the alert. You can say what the detection looks for and why it fired. You know what each data point in the alert means, and you have decoded anything obfuscated. You have compared the activity with how this business works. The alert already holds its rule, its time, its entities, and its raw fields, so there is nothing to copy out of it and no packet to fill in.
 
-<div class="deliverables-grid deliverables-grid--alert">
-  <div class="deliverable-card">
-    <h3>Finished: the validated alert</h3>
-    <ul>
-      <li><strong>Detection read:</strong> what fired, by what logic, with its <a href="/docs/alert/detection-mechanisms/#trust-calibration">trust prior</a>.</li>
-      <li><strong>Parsed fields:</strong> each one traceable to its raw record.</li>
-      <li><strong>All four validation checks:</strong> every result, including the ones that disagree.</li>
-      <li><strong>Known gaps:</strong> named rather than skipped.</li>
-      <li><strong>Receipt, for a case no rule raised:</strong> channel, reporter or notifier, and the UTC time it reached the organization and the SOC (see <a href="/docs/alert/intake/">Other intake</a>).</li>
-    </ul>
-  </div>
+## What is worth writing down
 
-  <div class="deliverable-card">
-    <h3>Leads for Subject and Uncover</h3>
-    <ul>
-      <li><strong>Working hypothesis:</strong> the favored explanation, at least one competitor, and what would separate them.</li>
-      <li><strong>Named entities:</strong> primary, secondary or downstream, with privilege flagged.</li>
-      <li><strong>Temporal anchors</strong> and the leads worth chasing.</li>
-    </ul>
-  </div>
+Write down only what the alert does not already say:
 
-  <div class="deliverable-card">
-    <h3>Flags for Scope, Risk, and Escalation</h3>
-    <ul>
-      <li><strong>Regulated data in reach:</strong> a Scope flag, not an escalation.</li>
-      <li><strong>Control gaps</strong> and early severity signals. No impact score here.</li>
-      <li><strong>Escalation criteria:</strong> a criterion confirmed at High confidence fires the <a href="/docs/escalation/criteria/#tripwire">escalation tripwire</a> now; one that only looks close is named, with what would confirm it.</li>
-    </ul>
-  </div>
-</div>
+- What the alert looks for and why it fired, in a sentence or two of your own words.
+- Anything you had to decode or look up: a decoded command, the meaning of a field, or what a registry entry or the rule's history told you.
 
-**Close path.** Alert closes only at intake, and each close is an early escalation decision recorded in the E fields: a Level 0 pattern close, a false positive (logic or data) with detection feedback, or a benign true positive with a pattern-entry proposal (the rule stays as written). Everything else goes to Subject.
+A note on the alert itself is enough. Most documentation happens later, at [Escalation](/docs/escalation/).
 
-**What Subject asks.** *Who is involved?* It needs the role behind each user, each system's classification, and the trust relationships between them, over a stated window.
+## Two ways Alert ends
 
-**Depth.** Record the level on the [depth ladder](/docs/fast-path/) and why. Any surprise moves it up; it never slides back down.
+<ul>
+  <li><strong>Closed here.</strong> The activity is expected for this business. The alert closes as a false positive, and the detection gets a tuning request. A duplicate of an alert already being worked is attached to it instead. An alert alone cannot show that activity was malicious, so Alert never makes that call.</li>
+  <li><strong>On to Subject.</strong> Anything else moves on. Even an alarming alert moves on, because escalation is decided after Uncover and Risk, never at Alert.</li>
+</ul>
 
-**Leave behind** unsupported tool or actor names, raw noise already summarized, and unlabeled speculation. An inference travels forward only labeled as one, with confidence per claim on the [shared rubric](/docs/documentation/standards/#confidence).
+## What Subject asks
 
-## You are ready if
+Subject asks who is involved: the user, their role, and what the account is. The same command reads differently from an engineer and from a salesperson. A tool built to parse GitHub that parses GitHub is expected, and a tool built to fill in forms that searches GitHub is odd. That comparison belongs to [Subject](/docs/subject/), because it depends on who the subject is, which the alert alone does not tell you.
 
-1. A peer could pick up the case tomorrow from your record alone.
-2. The escalation tripwire is checked: no criterion is confirmed, or the case has already escalated.
-
-The full exit checklist closes the [Alert working example](/docs/alert/example/#side-by-side).
-
-<Reveal summary="Case C handoff, filled in" variant="example">
-**Validated alert (finished).** SIEM correlation at 09:15 UTC: an IdP risk event (session S2 presented at 09:03:12 from 198.51.100.77, AS64502, new fingerprint, no authentication ceremony) joined on account and session to a new inbox rule at 09:06:55. All four validation checks agree. Parsed records: the 08:53:37 sign-in that minted S2 through 203.0.113.41 a minute after a gateway-recorded click on <code>docs-share-portal[.]example</code>, the inbox rule named <code>.</code>, and the 09:09:30 consent to "Mail Backup Sync" (Mail.Read, offline_access), all from S2. Known gaps: the gateway's URL verdict is still pending; mail-access records for the consented app had not reached the SIEM at handoff.
-
-**Leads for Subject and Uncover.** Working hypothesis: an adversary-in-the-middle proxy captured rvega's 08:53 session, the attacker replayed it from a VPS, hid payment-themed mail, and granted consent to an OAuth app for persistent mailbox access. Alternatives ruled out by a 09:19 phone call (no VPN, no rule, no app approval). Open questions: who else received the link and reached the credential step, what the app has already read, and whether the attacker registered MFA methods or devices.
-
-**Flags for Scope, Risk, and Escalation.** Criterion 1, confirmed malicious activity not fully contained by a control: met at High confidence (IdP sign-in log and tenant audit, two independent sources). The escalation tripwire fired at 09:22: P1 by criterion, recorded as an early escalation decision, with the IR lead paged by pager and phone bridge rather than tenant email or chat. Regulated data: customer personal data in the mailbox, with delegate rights on the shared billing mailbox. Control gaps: push MFA rather than a phishing-resistant method, the IdP risk policy in report-only mode, and user consent allowed for unverified publishers. Depth: Level 2, because an attacker reading a mailbox of customer personal data makes access to regulated data plausible, not merely reachable.
-
-**Confidence.** High on the replayed session; medium on the AiTM delivery mechanism, pending the gateway verdict.
+<Reveal summary="Case C, moving on to Subject" variant="example">
+The alert looks for an identity-provider risk event (a session presented from a new network with a new browser fingerprint and no sign-in behind it) joined to a new inbox rule on the same account within 30 minutes. It fired because both happened to rvega's account: a flagged session at 09:03 UTC and an inbox rule at 09:06. Either signal alone is noisy; together they describe a stolen session being used and then hidden. What the alert showed that needed reading: a session ID, S2, that appears in both records, which is why they were joined. The activity is not expected for this business, so Case C moves on to Subject with the strong signals noted.
 </Reveal>
 
 <KeyTakeaway>
-Alert ends with the validated alert and its gaps, leads led by the working hypothesis, and flags for Scope, Risk, and Escalation. Subject builds on that work instead of re-deriving it.
+Alert ends with an analyst who understands the alert and, at most, a two-line note. There is no handoff: Subject asks its own question, who is involved, and builds on what you already understand.
 </KeyTakeaway>
 
 <SevenQuestions current="alert" />

@@ -24,7 +24,7 @@ All names, addresses and domains are fictional.
 ## The draft
 
 ```
-Assistant draft: Uncover summary, case prt-01, generated 04:02 UTC
+Assistant draft: Uncover summary, alert prt-01, generated 04:02 UTC
 
 1. Service account svc-printmgmt authenticated to prt-01 from 10.20.8.114
    (wkst-hr-22) with a network logon (type 3) at 03:22:17 UTC, then opened

@@ -1784,7 +1784,7 @@ export const vendors: VendorEntry[] = [
     successor: "Cortex AgentiX",
     source: "https://www.paloaltonetworks.com/cortex/agentix",
     note: "Palo Alto markets Cortex AgentiX as the next generation; SOAR is also built into Cortex XSIAM.",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#cortex-xsoar-palo-alto",
   },
   {
@@ -1799,7 +1799,7 @@ export const vendors: VendorEntry[] = [
     source:
       "https://cloud.google.com/blog/products/identity-security/raising-the-bar-in-security-operations",
     note: "Google acquired Siemplify in January 2022; it became Chronicle SOAR, then Google Security Operations SOAR in 2024.",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary:
       "/docs/glossaries/cat/#google-security-operations-soar-formerly-siemplify-chronicle-soar",
   },
@@ -1811,7 +1811,7 @@ export const vendors: VendorEntry[] = [
     formerNames: [],
     owner: "ServiceNow",
     asOf: "2026-10-06",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#servicenow-secops",
   },
   {
@@ -1826,7 +1826,7 @@ export const vendors: VendorEntry[] = [
     source:
       "https://newsroom.cisco.com/c/r/newsroom/en/us/a/y2024/m03/cisco-completes-acquisition-of-splunk.html",
     note: "Splunk acquired Phantom in April 2018 and later renamed it Splunk SOAR; Cisco completed its acquisition of Splunk on 2024-03-18.",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#splunk-soar-formerly-splunk-phantom",
   },
   {
@@ -1840,7 +1840,7 @@ export const vendors: VendorEntry[] = [
     changed: "2021-05",
     source:
       "https://www.sec.gov/Archives/edgar/data/1643269/000164326921000033/sumo-20210731.htm",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary:
       "/docs/glossaries/cat/#sumo-logic-cloud-soar-formerly-dflabs-incman",
   },
@@ -1854,7 +1854,7 @@ export const vendors: VendorEntry[] = [
     asOf: "2026-10-13",
     source: "https://swimlane.com/",
     note: "Swimlane remains the company name; Turbine is the platform.",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#swimlane",
   },
   {
@@ -1867,7 +1867,7 @@ export const vendors: VendorEntry[] = [
     asOf: "2026-10-06",
     source: "https://strangebee.com/thehive/",
     note: "Proprietary since v5; open-source TheHive 4 reached end of support in December 2022.",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#thehive-project",
   },
   {
@@ -1878,7 +1878,7 @@ export const vendors: VendorEntry[] = [
     formerNames: [],
     owner: "Tines",
     asOf: "2026-10-06",
-    category: "SOAR, case management & automation",
+    category: "SOAR, alert queues & automation",
     glossary: "/docs/glossaries/cat/#tines",
   },
   {

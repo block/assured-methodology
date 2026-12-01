@@ -6,7 +6,7 @@
      ASSURED hands-on exercise, learner packet
      (https://assured-methodology.vercel.app/docs/exercises). -->
 
-**Genuine false positive · Level 1 · 20-30 minutes.** Work every task in
+**Genuine false positive · closes at Alert · 20-30 minutes.** Work every task in
 writing before you open the answer key. The key, with the traps planted in
 this packet and a scoring grid, is on the exercises page:
 https://assured-methodology.vercel.app/docs/exercises
@@ -49,11 +49,11 @@ Rule change record, rule-lolbin-certutil
 1. **Alert.** What does the rule claim happened? Did it happen? Write the
    verdict on both axes, and say why it is not a benign true positive.
 
-2. **Subject → Risk.** What level does this run at, what cell does it land
-   in, and why is a pattern entry the wrong tool?
+2. **Alert.** Where does this alert close, and why is a standing suppression
+   keyed to the host or account the wrong tool?
 
 3. **Documentation.** Write the tuning request: what goes in it, and what is
    the risk of the change you propose?
 
-4. **Escalation.** Close or escalate, and which reopen condition
-   goes in the record?
+4. **Closing.** Which reopen condition goes in the close record, and what
+   else should be swept?

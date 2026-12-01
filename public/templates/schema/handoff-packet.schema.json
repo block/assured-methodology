@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assured-methodology.vercel.app/templates/schema/handoff-packet.schema.json",
   "title": "Escalation handoff packet",
-  "description": "The escalation handoff packet: case metadata (why it escalated, who owns the next action) and nine sections the receiver navigates by heading.",
+  "description": "The escalation handoff packet: alert metadata (why it escalated, who owns the next action) and nine sections the receiver navigates by heading. An alert escalates only after Uncover and Risk.",
   "x-assured-template": "handoff-packet.md",
   "type": "object",
   "properties": {
-    "caseMetadata": {
-      "x-assured-section": "Case metadata",
+    "alertMetadata": {
+      "x-assured-section": "Alert metadata",
       "x-assured-phase": "escalation",
       "x-assured-clocks": [
         {
@@ -17,10 +17,10 @@
       ],
       "type": "object",
       "properties": {
-        "caseId": {
-          "x-assured-prompt": "Case ID",
-          "$ref": "assured-vocabulary.schema.json#/$defs/caseId",
-          "description": "Case ID"
+        "alertId": {
+          "x-assured-prompt": "Alert ID",
+          "$ref": "assured-vocabulary.schema.json#/$defs/alertIds",
+          "description": "Alert ID (every related alert ID, when several are worked together)"
         },
         "preparedBy": {
           "x-assured-prompt": "Prepared by",
@@ -44,7 +44,10 @@
               "description": "The named owner of the next action."
             }
           },
-          "required": ["team", "owner"],
+          "required": [
+            "team",
+            "owner"
+          ],
           "description": "Handed to (receiving team, and the named owner of the next action)"
         },
         "whyEscalated": {
@@ -59,13 +62,11 @@
               "description": "One line, citing the confirming evidence."
             }
           },
-          "required": ["basis", "rationale"],
+          "required": [
+            "basis",
+            "rationale"
+          ],
           "description": "Why escalated (Escalation criterion met under the escalation tripwire, the matrix cell at P1 or P2, or an operational route), with a one-line rationale citing the confirming evidence"
-        },
-        "depthLevelAtHandoff": {
-          "x-assured-prompt": "Depth level at handoff",
-          "$ref": "assured-vocabulary.schema.json#/$defs/depth",
-          "description": "Depth level at handoff (0 / 1 / 2), and any upward moves with their reason"
         },
         "distributionRestrictions": {
           "x-assured-prompt": "Distribution restrictions",
@@ -75,7 +76,7 @@
         "insiderRoute": {
           "x-assured-prompt": "Insider route",
           "$ref": "assured-vocabulary.schema.json#/$defs/yesNo",
-          "description": "Insider route (yes / no; if yes, case visibility restricted, routed through the insider-risk process, the subject's manager and team not notified)"
+          "description": "Insider route (yes / no; if yes, alert visibility restricted, routed through the insider-risk process, the subject's manager and team not notified)"
         },
         "regulatoryFlags": {
           "x-assured-prompt": "Regulatory flags",
@@ -168,7 +169,10 @@
                   "$ref": "assured-vocabulary.schema.json#/$defs/utc"
                 }
               },
-              "required": ["who", "at"],
+              "required": [
+                "who",
+                "at"
+              ],
               "description": "Paged (who, channel, time UTC)"
             },
             "acknowledgedAt": {
@@ -198,7 +202,11 @@
               "description": "Warm handoff held (call or bridge, time UTC)"
             }
           },
-          "required": ["paged", "acknowledgedAt", "warmHandoffHeld"]
+          "required": [
+            "paged",
+            "acknowledgedAt",
+            "warmHandoffHeld"
+          ]
         },
         "receipt": {
           "x-assured-section": "Receipt (filled by the receiver)",
@@ -215,7 +223,10 @@
                   "$ref": "assured-vocabulary.schema.json#/$defs/utc"
                 }
               },
-              "required": ["name", "at"],
+              "required": [
+                "name",
+                "at"
+              ],
               "description": "Accepted by (name), at (UTC)"
             },
             "escalationWarranted": {
@@ -223,13 +234,19 @@
               "type": "object",
               "properties": {
                 "answer": {
-                  "enum": ["yes", "no", "partially"]
+                  "enum": [
+                    "yes",
+                    "no",
+                    "partially"
+                  ]
                 },
                 "why": {
                   "type": "string"
                 }
               },
-              "required": ["answer"],
+              "required": [
+                "answer"
+              ],
               "description": "Escalation warranted? (yes / no / partially, one line why)"
             },
             "reworkRequested": {
@@ -238,16 +255,19 @@
               "description": "Packet sections missing or re-investigated; \"none\"."
             }
           },
-          "required": ["acceptedBy", "escalationWarranted", "reworkRequested"]
+          "required": [
+            "acceptedBy",
+            "escalationWarranted",
+            "reworkRequested"
+          ]
         }
       },
       "required": [
-        "caseId",
+        "alertId",
         "preparedBy",
         "preparedAt",
         "handedTo",
         "whyEscalated",
-        "depthLevelAtHandoff",
         "distributionRestrictions",
         "insiderRoute",
         "regulatoryFlags",
@@ -255,8 +275,8 @@
         "receipt"
       ]
     },
-    "caseSummary": {
-      "x-assured-section": "1. Case summary",
+    "alertSummary": {
+      "x-assured-section": "1. Alert summary",
       "type": "string",
       "minLength": 1
     },
@@ -332,7 +352,9 @@
                 "type": "string"
               }
             },
-            "required": ["entity"]
+            "required": [
+              "entity"
+            ]
           },
           "description": "Entities (each with type, role, criticality, privilege, and assessment)"
         },
@@ -355,6 +377,11 @@
           "x-assured-prompt": "Visibility gaps",
           "type": "string",
           "description": "Visibility gaps (sources missing, retention limits, pending vendor data)"
+        },
+        "insiderPosture": {
+          "x-assured-prompt": "Insider posture",
+          "type": "string",
+          "description": "Insider posture (optional: activity mapped to the Insider Threat Matrix, or \"none observed\")"
         }
       },
       "required": [
@@ -411,7 +438,11 @@
                   },
                   "status": {
                     "x-assured-column": "Status (leading / rejected / open)",
-                    "enum": ["leading", "rejected", "open"]
+                    "enum": [
+                      "leading",
+                      "rejected",
+                      "open"
+                    ]
                   },
                   "decidingEvidence": {
                     "x-assured-column": "Deciding evidence",
@@ -495,7 +526,9 @@
               "type": "string"
             }
           },
-          "required": ["level"],
+          "required": [
+            "level"
+          ],
           "description": "Confidence in that judgment (high / medium / low, shared rubric), and what would change it"
         },
         "matrixCell": {
@@ -513,7 +546,9 @@
               "description": "The confirmed criterion that set P1, when one did."
             }
           },
-          "required": ["band"],
+          "required": [
+            "band"
+          ],
           "description": "Matrix cell (impact / likelihood) and priority (P1-P4), or the confirmed criterion that set P1"
         },
         "overrideAppliedIfAny": {
@@ -527,7 +562,10 @@
               "type": "string"
             }
           },
-          "required": ["override", "reason"],
+          "required": [
+            "override",
+            "reason"
+          ],
           "description": "Override applied, if any (escalation tripwire, high-impact clock, documented departure), with reason"
         },
         "recommendedMove": {
@@ -542,7 +580,9 @@
               "description": "For keep-working: the named finding that would raise or lower the priority."
             }
           },
-          "required": ["move"],
+          "required": [
+            "move"
+          ],
           "description": "Recommended move"
         },
         "openQuestionsThatWould": {
@@ -594,7 +634,10 @@
                 "type": "string"
               }
             },
-            "required": ["action", "at"]
+            "required": [
+              "action",
+              "at"
+            ]
           },
           "description": "Done (time UTC, how verified)"
         },
@@ -635,7 +678,10 @@
                 "description": "Where the original lives, its identifying hash, and who has handled it."
               }
             },
-            "required": ["artifact", "custodyPreservationState"]
+            "required": [
+              "artifact",
+              "custodyPreservationState"
+            ]
           },
           "description": "Artifact"
         },
@@ -659,15 +705,22 @@
                     "$ref": "assured-vocabulary.schema.json#/$defs/yesNo"
                   }
                 },
-                "required": ["source"]
+                "required": [
+                  "source"
+                ]
               },
               "description": "Source, retention window, exported (yes / no)"
             }
           },
-          "required": ["sourceRetentionWindowExported"]
+          "required": [
+            "sourceRetentionWindowExported"
+          ]
         }
       },
-      "required": ["artifact", "evidenceAtRisk"]
+      "required": [
+        "artifact",
+        "evidenceAtRisk"
+      ]
     },
     "openQuestions": {
       "x-assured-section": "8. Open questions",
@@ -681,7 +734,9 @@
           }
         }
       },
-      "required": ["items"]
+      "required": [
+        "items"
+      ]
     },
     "communicationRecord": {
       "x-assured-section": "9. Communication record",
@@ -731,8 +786,8 @@
     }
   },
   "required": [
-    "caseMetadata",
-    "caseSummary",
+    "alertMetadata",
+    "alertSummary",
     "timeline",
     "entities",
     "evidenceChain",

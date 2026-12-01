@@ -1,7 +1,7 @@
 ---
 title: "Scope chapter quiz"
-description: "Seventeen questions on regulatory clocks, time, entity, infrastructure boundaries, restraint, identity boundaries, and the Uncover handoff."
-techVerified: "2026-10-13"
+description: "Seventeen questions on regulatory clocks, time, entity, infrastructure boundaries, restraint, identity boundaries, and the plan for Uncover."
+techVerified: "2026-11-30"
 ---
 
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -13,7 +13,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
 <SubPageHero
   phase="scope"
   pillarIndex="Quiz"
-  lede="Seventeen questions on Scope. Push your thinking on boundaries, restraint, regulatory clocks, processor duties, entity prioritization, identity boundaries, and the Uncover handoff."
+  lede="Seventeen questions on Scope. Push your thinking on boundaries, restraint, regulatory clocks, processor duties, entity prioritization, identity boundaries, and the plan for Uncover."
 />
 
 <PillNav chapter="scope" />
@@ -21,15 +21,15 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
 <Quiz title="Scope chapter quiz" subtitle="Pick the answer that best matches the methodology.">
 
   <QuizItem
-    prompt="A confirmed compromise of a system processing payment card data is detected. The technical investigation will take days. What does Scope require the analyst to do about timing?"
+    prompt="Uncover confirms a compromise of a system processing payment card data, and the technical investigation will take days. What does the regulatory work require the analyst to do about timing?"
     options={[
       { value: "wait", label: "Wait until the technical investigation finishes, so the notification is accurate the first time it goes out." },
-      { value: "skip", label: "Skip the compliance step during triage; regulatory work begins only if the case escalates to IR." },
+      { value: "skip", label: "Skip the compliance step during triage; regulatory work begins only if the alert escalates to IR." },
       { value: "parallel", label: "Engage compliance now and commit the suspicion timestamp, so any notification clocks run in parallel." },
       { value: "only-if", label: "Hold notice until the investigation confirms data actually left; premature notice causes churn for all." },
     ]}
     answer="parallel"
-    explanation="Card-brand rules, not PCI DSS itself, set the notification deadlines, and they are short and run from reasonable suspicion: Visa requires a report within three calendar days, routed through the acquirer, and American Express requires notice immediately and no later than 72 hours. Each brand sets its own rules and acquirer contracts can be stricter, so the figure that binds you (Mastercard's included) comes from your acquirer agreement. That clock runs from suspicion, not from the end of a days-long investigation, so waiting for accuracy or for proof that data left both miss it. Analysts do not start or stop the clocks; law and contract do. Scope's job is to recognize the obligation, engage compliance, and commit the timestamp so compliance can run the clock in parallel with the technical work. Deferring it until a case reaches IR spends days the clock does not give back."
+    explanation="Card-brand rules, not PCI DSS itself, set the notification deadlines, and they are short and run from reasonable suspicion: Visa requires a report within three calendar days, routed through the acquirer, and American Express requires notice immediately and no later than 72 hours. Each brand sets its own rules and acquirer contracts can be stricter, so the figure that binds you (Mastercard's included) comes from your acquirer agreement. That clock runs from suspicion, not from the end of a days-long investigation, so waiting for accuracy or for proof that data left both miss it. Analysts do not start or stop the clocks; law and contract do. The analyst's job is to recognize the obligation, engage compliance, and commit the timestamp so compliance can run the clock in parallel with the technical work. Deferring it until the alert reaches IR spends days the clock does not give back."
     source={{ href: "/docs/scope/regulatory/#pci", label: "Regulatory boundaries: PCI DSS" }}
   />
 
@@ -42,7 +42,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "execution", label: "At the first confirmed malicious action, because activity before execution is background noise." },
     ]}
     answer="artifact"
-    explanation="The window follows the threat type and the evidence, not the alert time. The 24-to-72-hour default for phishing assumes initial access was recent; when the evidence shows the lure landed five days earlier, the backward edge moves to that artifact, and the worked examples pair the primary window with a longer look at the primary entities (4 weeks in the finance-team case) to rule out earlier staging. Stopping at 72 hours cuts off the delivery and everything between it and the alert. Starting at execution misses the delivery and any reconnaissance. Reading back to the start of retention is the opposite error: a window with no evidence-based edge is a fishing expedition."
+    explanation="The window follows the threat type and the evidence, not the alert time. The 24-to-72-hour default for phishing assumes initial access was recent; when the evidence shows the lure landed five days earlier, the backward edge moves to that artifact, and the worked examples pair the primary window with a longer look at the primary entities (4 weeks in Example A) to rule out earlier staging. Stopping at 72 hours cuts off the delivery and everything between it and the alert. Starting at execution misses the delivery and any reconnaissance. Reading back to the start of retention is the opposite error: a window with no evidence-based edge is a fishing expedition."
     source={{ href: "/docs/scope/time/#choosing-the-historical-window", label: "Time boundaries: choosing the historical window" }}
   />
 
@@ -55,20 +55,20 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "months", label: "1 to 6 months. The compromise may predate the alert by weeks, and earlier silent activity matters." },
     ]}
     answer="months"
-    explanation="The window follows the threat type, not a default. Supply-chain compromises often predate their first alert by weeks or months: the malicious component may have shipped in an update long since deployed. The 1-to-6-month window is bounded by what the SOC actually retains, and if retention falls short, the gap is documented in the Scope output rather than ignored. The insider option borrows the right length of window for the wrong reason: a compromised pipeline is not an insider."
+    explanation="The window follows the threat type, not a default. Supply-chain compromises often predate their first alert by weeks or months: the malicious component may have shipped in an update long since deployed. The 1-to-6-month window is bounded by what the SOC actually retains, and if retention falls short, the gap is noted in the plan rather than ignored. The insider option borrows the right length of window for the wrong reason: a compromised pipeline is not an insider."
     source={{ href: "/docs/scope/time/#choosing-the-historical-window", label: "Time boundaries: choosing the historical window" }}
   />
 
   <QuizItem
     prompt="The Subject phase identified seven identities connected to the alert. How many should be primary in scope?"
     options={[
-      { value: "all", label: "All seven at full depth. Anything less leaves a potentially compromised identity unexamined." },
-      { value: "depends", label: "Directly involved identities get full depth; trust-path-connected ones get baseline checks." },
+      { value: "all", label: "All seven, investigated in full. Anything less leaves a potentially compromised identity unexamined." },
+      { value: "depends", label: "Directly involved identities are investigated in full; trust-path-connected ones get baseline checks." },
       { value: "one", label: "One, the identity named in the alert. The others belong to Uncover if evidence points there." },
       { value: "three", label: "Three, the number one analyst can profile within the Scope phase's time budget." },
     ]}
     answer="depends"
-    explanation="Primary entities are those directly involved in the alert, plus any other credential of the same principal that the compromise could plausibly carry over to (which is why dlin's federated cloud identity is primary in the worked example). Secondary entities are connected through trust paths but not in the alert. The split keeps investigation depth proportional to evidence rather than spending equal time on every identity in the map. A fixed count, high or low, ignores the evidence the split is supposed to follow."
+    explanation="Primary entities are those directly involved in the alert, plus any other credential of the same principal that the compromise could plausibly carry over to (which is why dlin's federated cloud identity is primary in the worked example). Secondary entities are connected through trust paths but not in the alert. The split keeps the work proportional to evidence rather than spending equal time on every identity in the map. A fixed count, high or low, ignores the evidence the split is supposed to follow."
     source={{ href: "/docs/scope/entity/#primary-vs-secondary", label: "Entity boundaries: primary vs. secondary" }}
   />
 
@@ -81,8 +81,8 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "skip", label: "Skip the formal boundary: a probable benign close does not need scoping, so go straight to Uncover." },
     ]}
     answer="narrow"
-    explanation="This is restraint scoping, and it is as much a Scope skill as expansion. Access alone is topology, not evidence, and every entity added spends Uncover's depth where there is no signal. The narrow boundary is defensible precisely because the expansion path exists: if Uncover surfaces evidence touching another system, the decision tree grows the boundary with a documented justification. Restraint is not the same as skipping checks: a bounded check that answers the verdict question, like the extension-layer check in the Cursor case, stays in. Sprawl on a benign-leaning case is how a fast close becomes a five-hour one."
-    source={{ href: "/docs/scope/example/#case-b", label: "Scope working example: Case B, the Cursor IDE alert" }}
+    explanation="This is restraint scoping, and it is as much a Scope skill as expansion. Access alone is topology, not evidence, and every entity added spends Uncover's time where there is no signal. The narrow boundary is defensible precisely because the expansion path exists: if Uncover surfaces evidence touching another system, the decision tree grows the boundary with a documented justification. Restraint is not the same as skipping checks: a bounded check that answers the verdict question, like the extension-layer check in Example B, stays in. Sprawl on a benign-leaning alert is how a fast close becomes a five-hour one."
+    source={{ href: "/docs/scope/example/#example-b", label: "Scope working example: Example B, the Cursor IDE alert" }}
   />
 
   <QuizItem
@@ -91,10 +91,10 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "ignore", label: "Work with what is available; visibility gaps are universal and not worth a line in the record." },
       { value: "stop", label: "Pause the investigation until the vendor data arrives, so conclusions rest on full evidence." },
       { value: "guess", label: "Reconstruct the in-app activity from authentication patterns, which is close enough for triage." },
-      { value: "document", label: "Name the gap explicitly in the Scope output and submit the vendor data request now." },
+      { value: "document", label: "Name the gap explicitly in the plan and submit the vendor data request now." },
     ]}
     answer="document"
-    explanation="Naming what cannot be seen is part of Scope. It prevents wasted effort on impossible queries, it keeps the record from reading a gap as quiet, and it lets the analyst submit vendor or external-team requests early so the data arrives in parallel. Pausing the case for the vendor stalls everything else the boundary allows Uncover to do."
+    explanation="Naming what cannot be seen is part of Scope. It prevents wasted effort on impossible queries, it keeps the record from reading a gap as quiet, and it lets the analyst submit vendor or external-team requests early so the data arrives in parallel. Pausing the investigation for the vendor stalls everything else the plan allows Uncover to do."
     source={{ href: "/docs/scope/infrastructure/#naming-what-is-invisible", label: "Infrastructure boundaries: naming what is invisible" }}
   />
 
@@ -102,38 +102,38 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     prompt="A hospital SOC confirms a compromised workstation had access to systems holding PHI. When does HIPAA's 60-day individual-notification clock start?"
     options={[
       { value: "confirmed", label: "When the technical investigation confirms that PHI actually left the covered entity's own environment." },
-      { value: "case-open", label: "When the privacy officer formally opens a breach case in the compliance system and assigns an owner." },
+      { value: "record-open", label: "When the privacy officer formally opens a breach record in the compliance system and assigns an owner." },
       { value: "discovery", label: "At discovery: when any workforce member knew or reasonably should have known, which can be the alert." },
       { value: "assessment", label: "When counsel signs off on the four-factor risk assessment concluding that a breach occurred." },
     ]}
     answer="discovery"
-    explanation="The 60-day clock (45 CFR §164.404) runs from discovery, not from confirmation; discovery is a knew-or-should-have-known standard applied to the whole workforce. The alert that starts triage can be the discovery event, which is why Scope commits the timestamp and engages the privacy officer early. The four-factor assessment (§164.402) decides whether notification is required at all; it does not pause the clock. Sixty days is the outer limit; the standard is without unreasonable delay."
+    explanation="The 60-day clock (45 CFR §164.404) runs from discovery, not from confirmation; discovery is a knew-or-should-have-known standard applied to the whole workforce. The alert that starts triage can be the discovery event, which is why the candidate timestamp is recorded and the privacy officer engaged without waiting for a final verdict. The four-factor assessment (§164.402) decides whether notification is required at all; it does not pause the clock. Sixty days is the outer limit; the standard is without unreasonable delay."
     source={{ href: "/docs/scope/regulatory/#hipaa", label: "Regulatory boundaries: HIPAA" }}
   />
 
   <QuizItem
-    prompt="During Scope, the analyst confirms that a compromised account assumed a cloud role during the investigation window. The decision-tree response is..."
+    prompt="While working the plan, the analyst finds that the account named in the alert assumed a cloud role during the investigation window. The decision-tree response is..."
     options={[
       { value: "ignore", label: "Note it but stay focused on the originating endpoint until Uncover produces evidence." },
-      { value: "add-role", label: "Add the role and its reachable resources into scope; review AssumeRole patterns vs. normal." },
+      { value: "add-role", label: "Add the role and its reachable resources to the plan; review AssumeRole patterns vs. normal." },
       { value: "isolate", label: "Immediately isolate every system the role can access before the session can be used again." },
       { value: "wait", label: "Keep scope as-is until Uncover finds evidence of misuse; expansion without evidence is churn." },
     ]}
     answer="add-role"
-    explanation="The IF/THEN decision-tree pattern is Scope's structured way of evolving the boundary. A cloud-role assumption is evidence; the methodology says incorporate it now and document the three-line justification (evidence, risk, required actions) so the expansion is defensible. The role itself gets full depth and the resources it can reach start at baseline, upgraded on any signal. Waiting for Uncover to surface it would mean Uncover queries outside its own scope to find what Scope should have already framed."
+    explanation="The IF/THEN decision-tree pattern is Scope's structured way of evolving the boundary. A cloud-role assumption is evidence; the methodology says incorporate it now and note the justification (evidence, risk, required actions) so the expansion is defensible. The role itself gets a full investigation and the resources it can reach start at baseline, upgraded on any signal. Waiting for Uncover to surface it would mean Uncover queries outside its own scope to find what Scope should have already framed."
     source={{ href: "/docs/scope/entity/#scope-evolution-the-decision-tree", label: "Entity boundaries: the scope decision tree" }}
   />
 
   <QuizItem
-    prompt="Scope confirms a compromised identity can reach systems inside the cardholder data environment (CDE). What does the methodology require?"
+    prompt="Scope finds that the identity named in the alert can reach systems inside the cardholder data environment (CDE). What does the methodology require?"
     options={[
       { value: "full-access", label: "Request full CDE access for the analyst so that cardholder-data exposure can be sampled directly and fast." },
       { value: "wait", label: "Wait for confirmed cardholder-data exfiltration before involving compliance or the acquirer." },
       { value: "isolate", label: "Isolate every CDE system immediately; PCI DSS requires containment within one hour of detection." },
-      { value: "recognize", label: "Tag it PCI-relevant, request that CDE logs be held, and tell the acquirer-relationship owner today." },
+      { value: "recognize", label: "Flag it PCI-relevant; once access looks plausible, hold CDE logs and tell the acquirer owner that day." },
     ]}
     answer="recognize"
-    explanation="Card-brand clocks run from reasonable suspicion, not confirmation (Visa: a report within three calendar days; American Express: no later than 72 hours), and they reach the brands through the acquirer, so the acquirer-relationship owner hears the same day. A PCI Forensic Investigator may later re-examine everything preserved in the first hours. If the environment actually meets PCI DSS v4.0.1 Req. 10.5.1 (at least 12 months of audit-log history, the most recent three months immediately available), that is the minimum look-back to expect, but a requirement is not a guarantee: verify that the CDE logs for the window exist and were not tampered with before relying on them. Identifying what will rotate or be cleaned up before the case can use it, and requesting the retention extension or hold through the owning team, is still the analyst's job. Investigative access into the CDE follows the same least-privilege controls as any other access: defaulting to full access is exactly backwards."
+    explanation="Card-brand clocks run from reasonable suspicion, not confirmation (Visa: a report within three calendar days; American Express: no later than 72 hours), and they reach the brands through the acquirer, so the acquirer-relationship owner hears the same day. A PCI Forensic Investigator may later re-examine everything preserved in the first hours. If the environment actually meets PCI DSS v4.0.1 Req. 10.5.1 (at least 12 months of audit-log history, the most recent three months immediately available), that is the minimum look-back to expect, but a requirement is not a guarantee: verify that the CDE logs for the window exist and were not tampered with before relying on them. Identifying what will rotate or be cleaned up before the investigation can use it, and requesting the retention extension or hold through the owning team, is still the analyst's job. Investigative access into the CDE follows the same least-privilege controls as any other access: defaulting to full access is exactly backwards."
     source={{ href: "/docs/scope/regulatory/#pci", label: "Regulatory boundaries: PCI DSS" }}
   />
 
@@ -142,7 +142,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     options={[
       { value: "inregion", label: "Check transfer and residency limits before moving data; the work may run in-region or via a regional team." },
       { value: "move", label: "Copy the EU logs into the US SIEM. Centralized analysis beats jurisdictional caution during an active incident." },
-      { value: "legal-later", label: "Proceed normally. Sovereignty is a legal-team concern that begins only after triage has closed the case." },
+      { value: "legal-later", label: "Proceed normally. Sovereignty is a legal-team concern that begins only after triage has closed the alert." },
       { value: "anonymize", label: "Strip usernames from the logs before transfer; anonymized data is exempt from cross-border transfer rules." },
     ]}
     answer="inregion"
@@ -151,29 +151,29 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   />
 
   <QuizItem
-    prompt="Every handoff in the worked example lists open questions for Uncover. Why does Scope include them?"
+    prompt="Scope's plan lists the questions Uncover has to answer. Why does Scope include them?"
     options={[
-      { value: "format", label: "Standard format: the documentation templates require an open-questions section in every record." },
-      { value: "audit", label: "For the audit trail: reviewers check that every open question was eventually answered in full." },
+      { value: "format", label: "Standard format: the documentation templates require a questions section in every record." },
+      { value: "audit", label: "For the audit trail: reviewers check that every question was eventually answered in full." },
       { value: "focus", label: "To point Uncover at the critical unknowns, because specific questions drive specific queries." },
-      { value: "duplicate", label: "Because Uncover cannot read Subject's findings and needs the open items restated for it." },
+      { value: "duplicate", label: "Because Uncover cannot read the alert and needs the unknowns restated for it." },
     ]}
     answer="focus"
-    explanation="Each open question in the worked example maps to a query Uncover can run. Case C's handoff asks what the session and the app actually read, whether the attacker reached payment threads or the CRM, and whether the tenant sweeps surface other sessions, grants or exposed accounts; Uncover answers each one from the audit log and the sweep. Framing the questions before the data is pulled is what keeps Uncover from running broad queries and hoping. The format and audit options describe side effects, not the purpose, and Uncover reads Subject's findings directly."
+    explanation="Each question in the worked example maps to a query Uncover can run. Example C's plan asks what the session and the app actually read, whether the attacker reached payment threads or the CRM, and whether the tenant sweeps surface other sessions, grants or exposed accounts; Uncover answers each one from the audit log and the sweep. Framing the questions before the data is pulled is what keeps Uncover from running broad queries and hoping. The format and audit options describe side effects, not the purpose, and Uncover starts from what the alert and the earlier phases already established."
     source={{ href: "/docs/scope/transition/#framing-the-uncover-questions", label: "Transition to Uncover: framing the Uncover questions" }}
   />
 
   <QuizItem
-    prompt="An identity-only case has no host in question: a replayed session, an OAuth consent grant, and a hiding inbox rule, all in a SaaS tenant. What does the infrastructure boundary consist of?"
+    prompt="An identity-only alert has no host in question: a replayed session, an OAuth consent grant, and a hiding inbox rule, all in a SaaS tenant. What does the infrastructure boundary consist of?"
     options={[
       { value: "laptop", label: "The user's laptop and its network segment, because every identity is used from some device." },
       { value: "queries", label: "Named log queries over set windows: sessions, grants, rules and mailboxes, plus a tenant sweep." },
       { value: "tenants", label: "Every SaaS tenant the user can reach, held as downstream until its vendor clears each one." },
-      { value: "none", label: "Nothing formal: identity cases have no perimeter, so Uncover follows the session where it leads." },
+      { value: "none", label: "Nothing formal: identity alerts have no perimeter, so Uncover follows the session where it leads." },
     ]}
     answer="queries"
-    explanation="When the infrastructure is someone else's cloud, the boundary is a query set: which sessions, which grants, which mailboxes, over which windows. Case C writes the tenant sweep (proxy-IP sign-ins, attacker-ASN sessions, same-app consents, same-shape rules, MFA registrations) into the boundary so Uncover runs it once, deliberately. The laptop option scopes the wrong plane: rvega's laptop was examined and cleared. Holding every reachable tenant in scope is topology, not evidence, and 'no perimeter' is how an identity case sprawls."
-    source={{ href: "/docs/scope/example/#case-c", label: "Scope working example: Case C, the SaaS token theft" }}
+    explanation="When the infrastructure is someone else's cloud, the boundary is a query set: which sessions, which grants, which mailboxes, over which windows. Example C writes the tenant sweep (proxy-IP sign-ins, attacker-ASN sessions, same-app consents, same-shape rules, MFA registrations) into the plan so Uncover runs it once, deliberately. The laptop option scopes the wrong plane: rvega's laptop was examined and cleared. Holding every reachable tenant in scope is topology, not evidence, and 'no perimeter' is how an identity alert sprawls."
+    source={{ href: "/docs/scope/example/#example-c", label: "Scope working example: Example C, the SaaS token theft" }}
   />
 
   <QuizItem
@@ -185,7 +185,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "gap", label: "A named visibility gap for the dark period, recorded as unknown rather than as no activity." },
     ]}
     answer="gap"
-    explanation="A query against logs that were never kept returns nothing, and nothing looks exactly like a clean result. That is why Scope checks retention before Uncover runs the query. The dark period is a visibility gap: it is named in the boundary statement, it lowers confidence (unknown is not Low), and it is never written up as 'no activity'. Quietly shortening the window hides the gap the record exists to show, and deferring it leaves Uncover and Risk reading silence as evidence."
+    explanation="A query against logs that were never kept returns nothing, and nothing looks exactly like a clean result. That is why Scope checks retention before Uncover runs the query. The dark period is a visibility gap: it is named in the plan, it limits what Uncover can conclude, and it is never written up as 'no activity'. Quietly shortening the window hides the gap the record exists to show, and deferring it leaves Uncover and Risk reading silence as evidence."
     source={{ href: "/docs/scope/infrastructure/#tools-as-boundaries", label: "Infrastructure boundaries: tools as boundaries" }}
   />
 
@@ -198,7 +198,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "closed", label: "When IR closes the incident, so the authority receives a full and accurate account the first time." },
     ]}
     answer="awareness"
-    explanation="Article 33's clock runs from awareness, which the EDPB describes as a reasonable degree of certainty that a security incident has compromised personal data. Unauthorized access is a breach of confidentiality even if nothing left, so 'no exfiltration, no breach' is wrong. The DPO's assessment decides whether to notify, and it has to happen inside the 72 hours, not before they start. In the worked example, Scope records 09:22 as the candidate awareness timestamp in the token-theft case for exactly this reason."
+    explanation="Article 33's clock runs from awareness, which the EDPB describes as a reasonable degree of certainty that a security incident has compromised personal data. Unauthorized access is a breach of confidentiality even if nothing left, so 'no exfiltration, no breach' is wrong. The DPO's assessment decides whether to notify, and it has to happen inside the 72 hours, not before they start. In the worked example, Scope records 09:22 as the candidate awareness timestamp in Example C for exactly this reason."
     source={{ href: "/docs/scope/regulatory/#gdpr", label: "Regulatory boundaries: GDPR" }}
   />
 
@@ -211,7 +211,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "complete", label: "Only once the investigation is complete, so that the filing describes the full impact accurately." },
     ]}
     answer="materiality"
-    explanation="Item 1.05 runs from the company's determination that the incident is material, and that determination must itself be made without unreasonable delay after discovery. Disclosure counsel and executives make the materiality call, but they make it from the case record: scope of access, data classes, business functions affected. Vague or missing facts slow a determination the SEC expects promptly, which is why Scope commits them early rather than waiting for the investigation to finish."
+    explanation="Item 1.05 runs from the company's determination that the incident is material, and that determination must itself be made without unreasonable delay after discovery. Disclosure counsel and executives make the materiality call, but they make it from the record: scope of access, data classes, business functions affected. Vague or missing facts slow a determination the SEC expects promptly, which is why Scope commits them early rather than waiting for the investigation to finish."
     source={{ href: "/docs/scope/regulatory/#sec", label: "Regulatory boundaries: SEC cyber disclosure" }}
   />
 
@@ -237,7 +237,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "confirm", label: "Wait until exfiltration is confirmed, then send the customer one complete and accurate breach report." },
     ]}
     answer="controller"
-    explanation="Article 33(2) gives a processor one duty: notify the controller without undue delay after becoming aware of the breach. The controller is generally treated as aware once its processor tells it, so its 72 hours start from your notice, and every hour your side sits on the finding comes out of the customer's window. Many data-processing agreements set a shorter contractual deadline that runs from your discovery. Notifying the authority is the controller's call (Art. 33(1)), not yours. Waiting for exfiltration repeats the confirmation error: unauthorized access is already a breach of confidentiality. Scope's part is the same as always: commit the timestamp, and get the privacy owner who holds the agreement into the case."
+    explanation="Article 33(2) gives a processor one duty: notify the controller without undue delay after becoming aware of the breach. The controller is generally treated as aware once its processor tells it, so its 72 hours start from your notice, and every hour your side sits on the finding comes out of the customer's window. Many data-processing agreements set a shorter contractual deadline that runs from your discovery. Notifying the authority is the controller's call (Art. 33(1)), not yours. Waiting for exfiltration repeats the confirmation error: unauthorized access is already a breach of confidentiality. Scope's part is the same as always: commit the timestamp, and bring in the privacy owner who holds the agreement."
     source={{ href: "/docs/scope/regulatory/#gdpr", label: "Regulatory boundaries: GDPR" }}
   />
 

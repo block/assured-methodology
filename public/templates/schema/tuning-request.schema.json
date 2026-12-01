@@ -35,7 +35,7 @@
         "routedTo": {
           "x-assured-prompt": "Routed to",
           "type": "string",
-          "description": "Routed to (rule owner, pipeline owner, vendor contact, or pattern-library owner)"
+          "description": "Routed to (rule owner, pipeline owner, or vendor contact)"
         },
         "filedByAndDate": {
           "x-assured-prompt": "Filed by, and date",
@@ -78,10 +78,16 @@
               ]
             },
             "inspectable": {
-              "enum": ["yes", "no"]
+              "enum": [
+                "yes",
+                "no"
+              ]
             }
           },
-          "required": ["provider", "inspectable"],
+          "required": [
+            "provider",
+            "inspectable"
+          ],
           "description": "Provider (in-house · vendor-managed · community Sigma · managed provider) and whether the logic is inspectable (yes · no: vendor-managed)"
         },
         "attAndCkTechnique": {
@@ -89,31 +95,31 @@
           "type": "string",
           "description": "ATT&CK technique ID(s) and version (e.g. Enterprise v19), and the Detection Strategy (DET) and Analytic (AN) IDs where known"
         },
-        "exceptionsSuppressionsAndPattern": {
-          "x-assured-prompt": "Exceptions, suppressions, and pattern entries active on this rule when it fired",
+        "exceptionsAndSuppressions": {
+          "x-assured-prompt": "Exceptions and suppressions active on this rule when it fired",
           "type": "string",
-          "description": "Exceptions, suppressions, and pattern entries active on this rule when it fired (IDs)"
+          "description": "Exceptions and suppressions active on this rule when it fired (IDs)"
         }
       },
       "required": [
         "ruleNameIdAnd",
         "provider",
         "attAndCkTechnique",
-        "exceptionsSuppressionsAndPattern"
+        "exceptionsAndSuppressions"
       ]
     },
     "evidence": {
       "x-assured-section": "3. Evidence",
       "type": "object",
       "properties": {
-        "cases": {
-          "x-assured-prompt": "Cases",
+        "alerts": {
+          "x-assured-prompt": "Alerts",
           "type": "array",
           "items": {
-            "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+            "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
           },
           "minItems": 1,
-          "description": "Cases (every case ID that motivated the request)"
+          "description": "Alerts (every alert ID that motivated the request)"
         },
         "sampleAlertIds": {
           "x-assured-prompt": "Sample alert IDs",
@@ -135,7 +141,10 @@
               "description": "Activity: malicious · policy violation · authorized (benign true positive) · benign-confirmed · undetermined"
             }
           },
-          "required": ["detection", "activity"],
+          "required": [
+            "detection",
+            "activity"
+          ],
           "description": "Verdict on both axes, using the exact values"
         },
         "windowAndVolume": {
@@ -160,7 +169,7 @@
         }
       },
       "required": [
-        "cases",
+        "alerts",
         "sampleAlertIds",
         "verdictOnBothAxes",
         "windowAndVolume",
@@ -216,7 +225,10 @@
           "description": "Malicious sample or emulation that must still fire (event replay, or an Atomic Red Team test ID for the technique)"
         }
       },
-      "required": ["benignSampleThatShould", "maliciousSampleOrEmulation"]
+      "required": [
+        "benignSampleThatShould",
+        "maliciousSampleOrEmulation"
+      ]
     },
     "governance": {
       "x-assured-section": "6. Governance (exceptions and suppressions only)",
@@ -233,9 +245,9 @@
           "description": "A second person, not the author or requester."
         },
         "expiryDate": {
-          "x-assured-prompt": "Expiry date",
+          "x-assured-prompt": "Review or expiry date",
           "$ref": "assured-vocabulary.schema.json#/$defs/date",
-          "description": "Expiry date (by default 90 days; shorter for a tool that updates often)"
+          "description": "Review or expiry date (by default 90 days; shorter for a tool that updates often)"
         },
         "reFireTriggers": {
           "x-assured-prompt": "Re-fire triggers",
@@ -246,11 +258,6 @@
           "x-assured-prompt": "Hit-count monitoring",
           "type": "string",
           "description": "Hit-count monitoring (expected hits per week, and the threshold that forces review)"
-        },
-        "linkedPatternEntry": {
-          "x-assured-prompt": "Linked pattern entry",
-          "type": "string",
-          "description": "Linked pattern entry (PTN-NNN and version), if one exists"
         },
         "reTestAtExpiry": {
           "x-assured-prompt": "Re-test at expiry",
@@ -264,7 +271,6 @@
         "expiryDate",
         "reFireTriggers",
         "hitCountMonitoring",
-        "linkedPatternEntry",
         "reTestAtExpiry"
       ]
     },
@@ -277,13 +283,20 @@
           "type": "object",
           "properties": {
             "decision": {
-              "enum": ["accepted", "accepted with changes", "declined"]
+              "enum": [
+                "accepted",
+                "accepted with changes",
+                "declined"
+              ]
             },
             "reason": {
               "type": "string"
             }
           },
-          "required": ["decision", "reason"],
+          "required": [
+            "decision",
+            "reason"
+          ],
           "description": "Decision (accepted · accepted with changes · declined), with the reason"
         },
         "changeReference": {
@@ -296,10 +309,10 @@
           "type": "string",
           "description": "Tests run, and results (benign sample, malicious sample)"
         },
-        "patternEntriesInvalidatedBy": {
-          "x-assured-prompt": "Pattern entries invalidated by this change, and their owners notified",
+        "exceptionsInvalidatedBy": {
+          "x-assured-prompt": "Exceptions invalidated by this change, and their owners notified",
           "type": "string",
-          "description": "Pattern entries invalidated by this change, and their owners notified"
+          "description": "Exceptions invalidated by this change, and their owners notified"
         },
         "triageNotified": {
           "x-assured-prompt": "Triage notified",
@@ -321,12 +334,18 @@
         "decision",
         "changeReference",
         "testsRunAndResults",
-        "patternEntriesInvalidatedBy",
+        "exceptionsInvalidatedBy",
         "triageNotified",
         "resultAfter30Days",
         "closed"
       ]
     }
   },
-  "required": ["request", "theDetection", "evidence", "proposedChange", "tests"]
+  "required": [
+    "request",
+    "theDetection",
+    "evidence",
+    "proposedChange",
+    "tests"
+  ]
 }

@@ -20,7 +20,7 @@ import "@/styles/pages/subject.css";
 
 <PillNav chapter="subject" />
 
-[Entity types](/docs/subject/entity-types/#applications-and-services) gave the first pass on applications and services. This page goes deeper on the identities behind them. In many cloud tenants, <DefineTerm term="Non-Human Identity (NHI)" display="non-human identities" /> outnumber the people, and the depth ladder already depends on telling them apart: the Level 0 [eligibility gate](/docs/fast-path/#the-depth-ladder) fails any automation with deploy, signing, secrets or repository-write capability, because a CI runner can outrank its owner. To apply that gate, and to run the [four dimensions](/docs/subject/four-dimensions/) on a subject that never types a password, you need four answers: what kind of identity this is, who can become it, who is behind this session, and what its normal looks like.
+[Entity types](/docs/subject/entity-types/#applications-and-services) gave the first pass on applications and services. This page goes deeper on the identities behind them. In many cloud tenants, <DefineTerm term="Non-Human Identity (NHI)" display="non-human identities" /> outnumber the people, and a wrong early close often starts here: automation with deploy, signing, secrets or repository-write capability is a <DefineTerm term="Privileged Identity" display="privileged identity" />, because a CI runner can outrank its owner. To spot that, and to run the [four dimensions](/docs/subject/four-dimensions/) on a subject that never types a password, you need four answers: what kind of identity this is, who can become it, who is behind this session, and what its normal looks like.
 
 ---
 
@@ -38,7 +38,7 @@ An identity used by software rather than a person. The table lists the kinds tri
 | Kubernetes service accounts | The identity a pod runs as. Current clusters issue short-lived tokens bound to the pod. | Projected token mounted in the pod. | API server audit log, where the user reads <code>system:serviceaccount:NAMESPACE:NAME</code>. |
 | AI agents and MCP servers | An <DefineTerm term="AI Agent" display="agent" /> with an identity of its own (Microsoft Entra Agent ID records owners and sponsors for each), or with tokens delegated by a user; an <DefineTerm term="Model Context Protocol (MCP)" display="MCP" /> server holding tokens for the downstream APIs it calls. | Delegated user token, app-only token, or the MCP server's own credentials. | Agent sign-ins in the Entra sign-in logs; the agent's tool-call logs; the MCP gateway's logs. See [AI agents as subjects](/docs/ai-triage/#ai-agents-as-subjects). |
 
-For the Subject handoff, a role, service principal or service account goes in the entity inventory as a <em>service account</em> row, its session or token as a <em>session or token</em> row, and a consented app as an <em>application or OAuth grant</em> row (the [handoff schema](/docs/subject/transition/)).
+What is worth writing down is a line or two: a role, service principal or service account is a <em>service account</em>, its session or token is a <em>session or token</em>, and a consented app is an <em>application or OAuth grant</em>. Name its owner ([Transition to Scope](/docs/subject/transition/)).
 
 ---
 
@@ -63,7 +63,7 @@ A non-human subject still has people behind it. Four facts answer most of the qu
 <div class="nhi-facts">
   <div class="nhi-fact">
     <h3>Owner of record</h3>
-    <p>The team or person accountable for it, from the CMDB, the app registration's owners, or a resource tag. No owner on record is an <DefineTerm term="Orphaned Credentials" display="orphaned" /> identity: record it as a gap, and it fails the eligibility gate.</p>
+    <p>The team or person accountable for it, from the CMDB, the app registration's owners, or a resource tag. No owner on record is an <DefineTerm term="Orphaned Credentials" display="orphaned" /> identity: record it as a gap, and do not close early on the belief that its activity is expected.</p>
   </div>
   <div class="nhi-fact">
     <h3>Creator and creation date</h3>
@@ -75,7 +75,7 @@ A non-human subject still has people behind it. Four facts answer most of the qu
   </div>
   <div class="nhi-fact">
     <h3>Permitted scopes</h3>
-    <p>What it may do and on which resources: its policies, Graph permissions, OAuth scopes or repository rights. Deploy, signing, secrets or repository write makes it a privileged identity for the depth ladder.</p>
+    <p>What it may do and on which resources: its policies, Graph permissions, OAuth scopes or repository rights. Deploy, signing, secrets or repository write makes it a privileged identity.</p>
   </div>
 </div>
 
@@ -89,7 +89,7 @@ Those facts describe the identity. The alert is about one session, and the sessi
 | Google Cloud | <code>authenticationInfo.principalEmail</code> names the service account. | <code>serviceAccountDelegationInfo</code> names the principal impersonating it; <code>serviceAccountKeyName</code> names the key; <code>GenerateAccessToken</code> records who minted a short-lived token, but only with IAM Data Access audit logs enabled. |
 | Kubernetes | The API server audit log entry for the call. | The pod the token is bound to, then whoever created or changed that pod's workload. |
 
-Repeat the hop until the chain ends at a human, a workload, or a long-term key. When it ends at a key, the question becomes who holds the key: where it is stored (a vault, a pipeline secret, a developer's laptop) and who can read that store. Note the confidence of every hop, as with any [identifier-to-identity pivot](/docs/subject/entity-types/#from-identifier-to-identity). The CloudTrail role-chain steps, which are Uncover work, are in [Cloud and identity logs](/docs/alert/parsing/cloud-identity/#follow-the-identity-chain-not-the-process-tree).
+Repeat the hop until the chain ends at a human, a workload, or a long-term key. When it ends at a key, the question becomes who holds the key: where it is stored (a vault, a pipeline secret, a developer's laptop) and who can read that store. Note which hops you verified and which you inferred, as with any [identifier-to-identity pivot](/docs/subject/entity-types/#from-identifier-to-identity). The CloudTrail role-chain steps, which are Uncover work, are in [Cloud and identity logs](/docs/alert/parsing/cloud-identity/#follow-the-identity-chain-not-the-process-tree).
 
 ---
 
@@ -132,30 +132,26 @@ Attackers favor non-human identities for persistence because a password reset on
 | Third-party integration tokens | A vendor's OAuth or API token used to bulk-export data from your tenant: no user password or MFA involved. | T1528, T1550.001 |
 | Agent misuse | An agent calling tools or reading data outside its baseline after reading attacker-written content. Its token is legitimate. | See [AI agents as subjects](/docs/ai-triage/#ai-agents-as-subjects) |
 
-Three real cases show the shapes. In the Midnight Blizzard intrusion (disclosed January 2024), the actor took over a legacy test OAuth app with elevated access, created more OAuth apps, and used the test app to grant the <code>full_access_as_app</code> role in Exchange Online. In March 2025 the compromised <code>tj-actions/changed-files</code> GitHub Action printed CI runner secrets into workflow logs, public by default for public repositories; CISA's guidance was to treat every exposed secret as compromised and rotate it. And in August 2025, OAuth tokens stolen from the <DefineTerm term="Salesloft Drift OAuth-token theft" display="Salesloft Drift integration" /> were used to export data from hundreds of Salesforce instances, then mined for cloud keys.
+Three real incidents show the shapes. In the Midnight Blizzard intrusion (disclosed January 2024), the actor took over a legacy test OAuth app with elevated access, created more OAuth apps, and used the test app to grant the <code>full_access_as_app</code> role in Exchange Online. In March 2025 the compromised <code>tj-actions/changed-files</code> GitHub Action printed CI runner secrets into workflow logs, public by default for public repositories; CISA's guidance was to treat every exposed secret as compromised and rotate it. And in August 2025, OAuth tokens stolen from the <DefineTerm term="Salesloft Drift OAuth-token theft" display="Salesloft Drift integration" /> were used to export data from hundreds of Salesforce instances, then mined for cloud keys.
 
 The MCP specification forbids token passthrough, an MCP server forwarding a client's token to a downstream API, partly because the downstream logs then show the wrong identity. When an agent's actions appear in a downstream audit log, check whether the identity recorded there is the agent, the MCP server, or the user, before you attribute anything.
 
 <Reveal summary="Example: a new secret on a mail-reading app" variant="example">
 A Sentinel rule fires: a credential was added to <code>invoice-sync</code>, a finance integration with the application permission <code>Mail.Read</code> on every mailbox. The initiator is <code>admin-jdoe</code>, who holds Cloud Application Administrator.
 
-**Who is behind the identity.** Owner of record: the finance-integrations team. Created in 2023 through the change process. One certificate, renewed in March, is its only credential. Scope: read any mailbox in the tenant, which makes it a privileged identity for the gate.
-
-**Baseline.** Every 15 minutes, a certificate sign-in from the integration server's fixed egress IP, to Exchange Online only.
-
-**The session.** Thirty-eight minutes after the change, <code>AADServicePrincipalSignInLogs</code> shows <code>invoice-sync</code> signing in with a <code>ServicePrincipalCredentialKeyId</code> that matches the new secret, from a hosting-provider ASN. Credential, source and cadence all break the baseline at once.
-
-**Who is behind the change.** Following <code>InitiatedBy</code> back: <code>admin-jdoe</code> signed in interactively from a new device twelve minutes before the change, shortly after a help-desk reset of the account's MFA. The owner team confirms no rotation was planned, and there is no change ticket. The benign explanations were checked and failed.
-
-**What follows.** An attacker-added credential, used from attacker infrastructure, on an identity that can read every mailbox: confirmed malicious activity at High confidence, not contained by any control. The [escalation tripwire](/docs/escalation/criteria/#tripwire) fires from Subject; the case is P1. Before containment, export the app's credential list, its permissions, the audit events and the sign-ins. Disabling the service principal's sign-in is reversible and stops new tokens for every credential the app holds (tokens already issued run until they expire), but it also stops invoice processing, so the owner is told. Removing the secret and resetting <code>admin-jdoe</code> wait for IR. The admin account goes on the entity map as the upstream subject.
+- **Who is behind the identity.** Owner of record: the finance-integrations team. Created in 2023 through the change process. One certificate, renewed in March, is its only credential. Scope: read any mailbox in the tenant, which makes it a privileged identity.
+- **Baseline.** Every 15 minutes, a certificate sign-in from the integration server's fixed egress IP, to Exchange Online only.
+- **The session.** Thirty-eight minutes after the change, <code>AADServicePrincipalSignInLogs</code> shows <code>invoice-sync</code> signing in with a <code>ServicePrincipalCredentialKeyId</code> that matches the new secret, from a hosting-provider ASN. Credential, source and cadence all break the baseline at once.
+- **Who is behind the change.** Following <code>InitiatedBy</code> back: <code>admin-jdoe</code> signed in interactively from a new device twelve minutes before the change, shortly after a help-desk reset of the account's MFA. The owner team confirms no rotation was planned, and there is no change ticket. The benign explanations were checked and failed.
+- **What follows.** At Subject this is a strong lead, not a confirmation, and Subject never escalates. The alert moves on to Scope, which sets the window and the questions, and Uncover confirms it: an attacker-added credential, used from attacker infrastructure, on an identity that can read every mailbox is confirmed malicious activity at High confidence, not contained by any control. The [escalation tripwire](/docs/escalation/criteria/#tripwire) applies: go straight to Risk, which records P1, and escalate immediately. Before containment, export the app's credential list, its permissions, the audit events and the sign-ins. Disabling the service principal's sign-in is reversible and stops new tokens for every credential the app holds (tokens already issued run until they expire), but it also stops invoice processing, so the owner is told. Removing the secret and resetting <code>admin-jdoe</code> wait for IR. The admin account goes on the entity map as the upstream subject.
 </Reveal>
 
 ---
 
-## What it means for depth and containment
+## What it means for early closes, escalation and containment
 
-- **Depth.** A non-human identity with deploy, signing, secrets or repository-write capability, or broad data access, is a privileged identity: it fails the Level 0 eligibility gate and routes the case to Level 2, whatever the activity looks like. Unknown fails the gate too, and for non-human identities unknown is common, because ownership records are thin. Record which fact was missing.
-- **Escalation.** An attacker-controlled credential on a working identity is ongoing access. Confirmed at High confidence, it is malicious activity not fully contained by a control, and the [E rule](/docs/escalation/criteria/#e-rule) makes it P1 from any phase.
+- **Early closes.** A non-human identity with deploy, signing, secrets or repository-write capability, or broad data access, is a privileged identity, and that raises the stakes of a wrong early close. Do not close it at Subject on the belief that its activity is expected. Unknown is common for non-human identities, because ownership records are thin: note which fact is missing, and let Uncover answer it.
+- **Escalation.** An attacker-controlled credential on a working identity is ongoing access. Confirmed at High confidence, it is malicious activity not fully contained by a control, and the [escalation tripwire](/docs/escalation/criteria/#tripwire) applies once Uncover confirms it: go straight to Risk, P1, and escalate immediately.
 - **Containment.** [Preserve first](/docs/escalation/preserve/#decision-table): snapshot the credential list, trust policy, grants and recent sign-ins before anything changes. Reversible actions, such as disabling a service principal's sign-in or deactivating an access key, can be [pre-authorized](/docs/escalation/triage-vs-ir/#pre-authorized). Deleting a key, removing a grant, or rotating a secret that production consumes cannot be undone and needs IR or owner approval. Every action on a pipeline identity can break production, so check its dependents first ([containment and the entity scope](/docs/scope/entity/#containment-and-the-entity-scope)).
 
 <Callout variant="info" title="Where this maps">
@@ -176,7 +172,7 @@ The page covers the OWASP Non-Human Identities Top 10 (2025) from the triage sid
 - CISA, <a href="https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction" target="_blank" rel="noopener noreferrer">Supply chain compromise of third-party tj-actions/changed-files (CVE-2025-30066)</a> (18 March 2025).
 
 <KeyTakeaway>
-A non-human identity is a subject in its own right. Ask who can become it, then trace the session back through the role chain, the credential that signed in, or the impersonating principal until you reach a person, a workload or a key. Its baseline is narrow, so human use, off-box use, a new credential or a new scope in use is a strong lead. Any one with deploy, signing, secrets, repository-write or broad data access is privileged: it never closes at Level 0.
+A non-human identity is a subject in its own right. Ask who can become it, then trace the session back through the role chain, the credential that signed in, or the impersonating principal until you reach a person, a workload or a key. Its baseline is narrow, so human use, off-box use, a new credential or a new scope in use is a strong lead. Any one with deploy, signing, secrets, repository-write or broad data access is privileged, so be slow to close it early.
 </KeyTakeaway>
 
 <ContinueCard

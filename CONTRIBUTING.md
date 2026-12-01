@@ -15,7 +15,7 @@ The highest-value areas, in rough priority order:
    *Content correction* issue template.
 2. **Content refinement**: sharpen wording, fix factual drift, update tool
    references as the vendor landscape shifts.
-3. **Case studies**: worked examples beyond the three threaded cases,
+3. **Worked examples**: examples beyond the four in the docs,
    in areas like container and Kubernetes intrusions, software supply
    chain, and ransomware precursors.
 4. **Glossary entries**: current threat actors, recent campaigns, new SOC
@@ -64,7 +64,7 @@ also runs `pnpm typecheck` (`astro check`) and `pnpm lint`.
 | Reading order | `check-reading-order.mjs` | A new page is missing from `readingOrder` in `src/data/navigation.ts` (add it there or to the script's exempt list), a page's end-of-page call to action no longer points at the next page in `readingOrder`, or a chapter transition sits after its quiz. |
 | Quiz balance | `check-quiz-balance.mjs` | A quiz's answer key clusters in one position, or the key is the longest option too often: reorder the options (do not reword the values) until the distribution passes. |
 | Quiz CSV | `export-quiz-csv.mjs --check` | `public/templates/assured-quiz-items.csv` no longer matches the chapter quizzes: run `pnpm quiz:csv`. |
-| Reserved names | `check-reserved-names.mjs` | A case narrative, exercise or template uses a registrable domain or a public IP: use `.example`/`.test` names (RFC 2606) and the RFC 5737 / RFC 3849 documentation ranges. |
+| Reserved names | `check-reserved-names.mjs` | A worked example, exercise or template uses a registrable domain or a public IP: use `.example`/`.test` names (RFC 2606) and the RFC 5737 / RFC 3849 documentation ranges. |
 | ATT&CK IDs | `check-attack-ids.mjs` | An ATT&CK ID does not exist in the pinned Enterprise bundle, is revoked or deprecated outside a plainly historical sentence, or the name beside it does not match. Locally it prints SKIP unless `ATTACK_STIX_PATH` points at `enterprise-attack.json`; CI pins v19.2. |
 | Raw headings | `check-raw-headings.mjs` | A JSX `<h2 id=...>` is used in MDX: write it as a markdown `##` heading so it reaches the TOC and gets an anchor. |
 | Template schemas | `check-template-schemas.mjs` | A template in `public/templates`, its JSON Schema in `public/templates/schema`, or the vocabulary in `src/data/priority-matrix.ts` disagree: change all three together. |
@@ -117,10 +117,10 @@ usually come back for revision.
 - **Headings**: one h1 per page (from frontmatter); h3 sits under h2, never
   directly under h1.
 - **No emoji icons** in new markup; components use stroke SVG icons.
-- **Case facts are canonical**: the four cases carry fixed entities,
-  timestamps, and verdicts, held in `src/data/cases.ts` and pinned by
-  content contracts. Check that file and the chapter examples before
-  editing case details.
+- **Example facts are canonical**: the four worked examples carry fixed
+  entities, timestamps, and verdicts, held in `src/data/examples.ts` and
+  pinned by content contracts. Check that file and the chapter examples
+  before editing example details.
 - **Accessibility**: the target is WCAG 2.2 AA. Interactive components must
   work by keyboard and without JavaScript, and must print legibly.
 

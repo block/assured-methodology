@@ -2,7 +2,7 @@
 
 > **A structured methodology designed to help security analysts triage, investigate, and document events with clarity, context, and confidence.**
 
-[![Version](https://img.shields.io/badge/Version-2.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.0.0-blue.svg)](CHANGELOG.md)
 [![Code License: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Content License: CC BY 4.0](https://img.shields.io/badge/Content-CC%20BY%204.0-lightgrey.svg)](LICENSE-CONTENT)
 [![Documentation](https://img.shields.io/badge/Documentation-Live-blue.svg)](https://assured-methodology.vercel.app)
@@ -23,20 +23,20 @@ It is written as a teachable course: seven chapters, each with concept pages, a 
 | Letter | Phase | Anchor question | What it covers |
 |--------|-------|-----------------|----------------|
 | **A** | Alert | What fired, and why? | Understanding the alert, not investigating it: how detections work (signature, anomaly, rule, behavioral, machine learning), whether the alert is expected for this business, reading every data point, intake beyond detections. A close at Alert is a false positive with a tuning request |
-| **S** | Subject | Who is involved? | Entity identification: four dimensions, entity types, non-human identities and cloud roles, behavioral framework, insider analysis |
-| **S** | Scope | Where are the lines? | Investigation boundaries: regulatory (with the notification clock card), time, entity, infrastructure, asset and user criticality |
+| **S** | Subject | Who is involved? | Entity identification: four dimensions, entity types, non-human identities and cloud roles, asset and user criticality, behavioral framework, insider analysis. A close at Subject is always benign |
+| **S** | Scope | Where are the lines? | Investigation boundaries: regulatory (with the notification clock card), time, entity, infrastructure. Scope is a short plan, not a documented handoff |
 | **U** | Uncover | What does the evidence say? | Evidence gathering: data sources, threat intelligence, MITRE ATT&CK, correlation, tooling, the confidence-labeled timeline |
 | **R** | Risk | How bad is it, and how confident are we? | Impact × likelihood (RATM) with analytic confidence recorded beside the cell, the override rules, a priority (P1 to P4) and a recommended move, the two-axis verdict (detection correctness × activity disposition). Risk recommends; Escalation decides |
-| **E** | Escalation | Close or escalate, and who needs to know? | The documented close as a first-class outcome, the escalation tripwire and criteria, protocols, preserve before you contain, talking to people during triage, the triage-vs-IR boundary, the 9-section handoff packet |
+| **E** | Escalation | Close or escalate, and who needs to know? | The documented close as a first-class outcome, escalation only after Uncover and Risk, the tripwire (a criterion confirmed in Uncover makes the alert P1 and escalates it immediately) and criteria, protocols, preserve before you contain, talking to people during triage, the triage-vs-IR boundary, the handoff packet. Most documentation happens here |
 | **D** | Documentation | What did we decide, and what did we learn? | Standards, templates, pitfalls, closure and downstream uses |
 
-Three threaded cases run through every chapter's worked example: a fake invoice page that talks a finance analyst into pasting a PowerShell command into the Run dialog, which escalates to IR; a Cursor IDE alert that turns out to be a benign true positive (the rule fired on exactly what it describes, and the IDE's documented behavior explains it) and closes at triage; and a SaaS-tenant token theft with no endpoint evidence that escalates mid-investigation. A fourth, [Case D](https://assured-methodology.vercel.app/docs/cases/case-d/), has its own page: an identity alert that turns out to be a parser false positive (data), held at P3 on named triggers, handed back by Tier 2 and closed as undetermined. The same methodology produces all four verdicts.
+Three worked examples run through every chapter: a fake invoice page that talks a finance analyst into pasting a PowerShell command into the Run dialog, which escalates to IR; a Cursor IDE alert that turns out to be a benign true positive (the rule fired on exactly what it describes, and the IDE's documented behavior explains it) and closes at triage; and a SaaS-tenant token theft with no endpoint evidence that escalates as soon as Uncover confirms a criterion. A fourth, [Example D](https://assured-methodology.vercel.app/docs/examples/example-d/), has its own page: an identity alert that turns out to be a parser false positive (data), held at P3 on named triggers, handed back by Tier 2 and closed as undetermined. The same methodology produces all four verdicts.
 
 Three themed glossaries support the chapters: **B.A.D.** (Behaviors, Adversaries, Damage: attack techniques, threat actors, campaigns, malware families), **C.A.T.** (Cybersecurity Applications & Tools: named vendor products mapped to the category they belong to), and **C.L.E.A.R.** (Common Lexicon of Essential Analyst References: the core triage vocabulary). Together they define about 1,000 terms, available inline as tooltips (hover, keyboard focus, or tap). A fourth page, **ASSURED terms**, collects the method's own vocabulary, including the verdict crosswalk, and an acronyms index lists every abbreviation the site defines.
 
 ## Using ASSURED
 
-- **On shift**: the one-page [quick reference](https://assured-methodology.vercel.app/docs/reference/), the [fast path](https://assured-methodology.vercel.app/docs/fast-path/) and its depth ladder (Level 0 pattern close, Level 1 standard triage, Level 2 full investigation), and copy-ready templates in [`public/templates/`](public/templates/).
+- **On shift**: the one-page [quick reference](https://assured-methodology.vercel.app/docs/reference/), [closing early](https://assured-methodology.vercel.app/docs/fast-path/) (a close at Alert is a false positive with a tuning request; a close at Subject or Scope is benign; everything else goes on to Uncover), and copy-ready templates in [`public/templates/`](public/templates/).
 - **Leading a SOC**: [Adopting ASSURED](https://assured-methodology.vercel.app/docs/adoption/) (rollout and maturity model), [Measuring triage](https://assured-methodology.vercel.app/docs/measuring-triage/), [AI-assisted triage](https://assured-methodology.vercel.app/docs/ai-triage/) and [Governing automated triage](https://assured-methodology.vercel.app/docs/ai-governance/).
 - **Teaching**: the [facilitator guide](https://assured-methodology.vercel.app/docs/teaching/), eight [exercise packets](https://assured-methodology.vercel.app/docs/exercises/) with answer keys, the [telemetry labs](https://assured-methodology.vercel.app/docs/labs/) and the [facilitator kit](https://assured-methodology.vercel.app/docs/teaching/kit/).
 
@@ -47,7 +47,7 @@ ASSURED sits inside the incident-response frameworks, not against them: it is on
 | | ASSURED | SANS DAIR | NIST SP 800-61r3 | Investigation Theory | SANS SEC450 |
 |---|---|---|---|---|---|
 | **Scope** | From an alert firing to a documented close-or-escalate decision | The whole incident response; triage is one waypoint, Verify and Triage | Incident-response outcomes for a program, as a CSF 2.0 Community Profile | How investigators reason, across alert types | SOC analyst skills: triage, investigation, detection and automation |
-| **Unit of work** | One alert, or a grouped case | The incident | The program | The investigation | The analyst's workflow |
+| **Unit of work** | One alert, or related alerts worked together | The incident | The program | The investigation | The analyst's workflow |
 | **Outputs** | Named phase outputs, a two-axis verdict, a recorded close-or-escalate decision, templates and JSON Schemas | Waypoint guidance and checklists | Recommended outcomes (DE.AE, RS.MA), not a per-alert procedure | Reasoning skills and research papers | Lab practice and a certification (GIAC GSOC) |
 | **Cost and license** | Free; content CC BY 4.0, code MIT | Free book, CC BY 4.0 | Free | Paid training; free papers and talks | Paid course |
 | **Evidence** | Practice-derived and in use; not yet evaluated in a controlled or comparative study | Taught in SANS SEC504 since at least 2024; book published September 2026 | NIST guidance, April 2025, with an online companion | Published derivation studies (*Creative Choices*, *The Analyst Mindset*) | A hands-on course, rebuilt in 2026 |
@@ -83,7 +83,7 @@ src/
 │   │                    #   measuring-triage, operating-variants, standards-mapping,
 │   │                    #   labs, reference, positioning, development, adoption,
 │   │                    #   teaching, exercises
-│   ├── cases/           #   Case files hub and Case D
+│   ├── examples/        #   Worked examples hub and Example D
 │   ├── field-reference/ #   telemetry-sources, tool-families
 │   ├── reference/       #   identity-sweep
 │   ├── teaching/        #   kit (facilitator kit and capstone)
@@ -94,7 +94,7 @@ src/
 ├── data/glossary.ts     # Term registry powering DefineTerm tooltips (generated)
 ├── data/acronyms.ts     # Acronym index (generated)
 ├── data/navigation.ts   # Header navigation and readingOrder
-├── data/priority-matrix.ts, cases.ts, vendors.ts
+├── data/priority-matrix.ts, examples.ts, vendors.ts
 │                        # Shared data the pages render: matrix, clocks, verdict
 │                        # vocabulary, case facts, vendor status
 ├── data/version.ts      # Methodology version shown in the footer
@@ -146,7 +146,7 @@ This repository uses a dual license:
 
 ## Versioning & Citation
 
-The methodology is versioned: the current version is stamped in the site footer, releases are recorded in [CHANGELOG.md](CHANGELOG.md), and the bump rules (what counts as a major vs. minor change) live in [GOVERNANCE.md](GOVERNANCE.md). To cite ASSURED in training material, research, or documentation, use [CITATION.cff](CITATION.cff) (GitHub renders it as APA/BibTeX under "Cite this repository").
+The methodology is versioned: the current version is stamped in the site footer, releases are recorded in [CHANGELOG.md](CHANGELOG.md), and the bump rules (what counts as a major vs. minor change) live in [GOVERNANCE.md](GOVERNANCE.md). The current version is 3.0.0 (November 2026), a major version: triage is on the alert (there is no case), every alert runs ASSURED in order and can close early at Alert, Subject or Scope, escalation comes only after Uncover and Risk, and recurring expected activity goes to detection engineering as a tuning request. Teams that built on 2.0.0 should read the [3.0.0 changelog entry](CHANGELOG.md) before upgrading their runbooks, templates or tooling. To cite ASSURED in training material, research, or documentation, use [CITATION.cff](CITATION.cff) (GitHub renders it as APA/BibTeX under "Cite this repository").
 
 ## Development and evidence
 

@@ -3,81 +3,63 @@
 <!-- ASSURED Methodology by Timothy Zilber, © Block, Inc., CC BY 4.0
      (https://creativecommons.org/licenses/by/4.0/). Reuse and adapt freely
      with attribution; note any changes you make.
-     ASSURED documentation: the core alert reporting template, used for
-     Level 1 cases (https://assured-methodology.vercel.app/docs/documentation/templates).
-     Universal core fields; add specialized fields per event type
-     (phishing, credential compromise, ransomware, ...) as needed. Fields
-     marked (optional) can be left out when they do not apply. -->
+     ASSURED documentation: the record of one alert, short by design, and
+     the close record when the alert does not escalate
+     (https://assured-methodology.vercel.app/docs/documentation/templates).
+     Alert, Subject and Scope are mental steps: write down only what the
+     alert does not already say. Most of this report is written at the end,
+     in Escalation, where the decision is made. When the alert escalates, the
+     escalation handoff packet (handoff-packet.md) carries the detail. Add
+     the phishing or identity variant sections under Uncover when the event
+     type fits. Fields marked (optional) can be left out when they do not
+     apply. -->
 
-## Event title and identifier
+## Alert
+
+<!-- What the alert looks for and why it fired. The raw alert already holds
+     most of this, so do not copy it here. A close at Alert is a false
+     positive: the activity is expected for this business, and a tuning
+     request (tuning-request.md) goes to detection engineering. -->
 
 - Title:
-- Case ID: CASE-YYYYMMDD-NNN
-- Related incident ID (only if declared): INC-YYYYMMDD-NNN
-- Reopens case (optional: the prior case ID, when this alert reopens a
-  closed case):
+- Alert ID (every related alert ID, when several are worked together):
+- Reopens alert (optional: the ID of the earlier closed alert):
+- Related incident ID (optional: only if the alert escalated and an incident was declared):
 - Analyst:
-- Depth level (0 / 1 / 2), and any upward moves with their reason (a case
-  moves up the ladder, never down):
-- Grouped alerts (optional: every member alert ID, when several alerts form
-  this one case; the riskiest member sets the level):
-- Distribution (optional: TLP, the Traffic Light Protocol, and any
-  need-to-know limits):
-- Regulatory flags (optional: data classes plausibly involved, candidate
-  awareness timestamp, owner engaged):
-- Material AI use (assistant and version, and which sections began as AI
-  drafts; "none" if unassisted):
-
-## Detection timestamp and source
-
 - Detected (UTC):
-- Local time (optional):
-- Detection source (tool or control, e.g. EDR / SIEM / CSPM):
-- Detection rule (name, ID, and version):
-- Intake channel (detection / user report / external notification /
-  bug-bounty report / hunt finding / provider escalation / internal
-  referral) and source grade (optional):
-- Received (UTC): when the report or notice reached the organization, when
-  it reached the SOC, and who received it:
+- Detection source and rule (tool or control, rule name, ID and version):
+- Intake channel (detection / user report / external notification / bug-bounty report / hunt finding / provider escalation / internal referral):
+- What the rule looks for, and why it fired:
+- Decoded or looked up (optional: anything decoded, deobfuscated or looked up that the alert did not state):
+- Material AI use (assistant and version, and which sections began as AI drafts; "none" if unassisted):
 
-## Activity summary
+## Subject
 
-<!-- The observable behavior that triggered the alert. Specific indicators
-     and anomalies, technical but readable. Defang indicators in prose.
-     Label each claim's confidence (high / medium / low, shared rubric). -->
+<!-- Who or what the alert is about, in a line or two. -->
 
-## Initial triage outcome
+- Who or what, and the asset's criticality (user or service account, role, what the account or host is, owner, criticality):
 
-<!-- Two axes: detection (true positive / false positive (logic) /
-     false positive (data)) and activity (malicious / policy violation /
-     authorized (benign true positive) / benign-confirmed / undetermined),
-     with a concise justification grounded in observable behavior and
-     detection logic. A correct detection of authorized behavior is a
-     benign true positive, not a false positive. When no rule fired, the
-     report is the detection: a report whose claim holds is a true
-     positive; a misread report is a false positive (logic); a notice built
-     on bad data is a false positive (data). -->
+## Scope
 
-- Classification, detection axis:
-- Classification, activity axis:
-- Justification:
+<!-- The short plan, a few lines. It keeps the investigation inside its
+     boundary. Skip it when the alert closed at Alert or Subject. -->
 
-### Hypothesis ledger (optional)
+- Questions to answer:
+- Time window, sources and tools:
 
-| Hypothesis | Status (leading / rejected / open) | Deciding evidence | Confidence |
-| --- | --- | --- | --- |
-|  |  |  |  |
+## Uncover
 
-- ATT&CK techniques, if mapped (with the ATT&CK version, e.g. Enterprise v19):
+<!-- One row per finding, with the source and query (or artifact ID) behind
+     it, so the next analyst can re-run it. Defang indicators in prose.
+     Record negative findings with what was examined. -->
 
-## Affected systems
+| Finding | Source and query (evidence) |
+| --- | --- |
+|  |  |
 
-<!-- Endpoints, accounts, infrastructure involved, with business context:
-     function, criticality, ownership. -->
+- ATT&CK techniques, if mapped (optional, with the ATT&CK version, e.g. Enterprise v19):
 
--
-
-## Risk assessment
+## Risk
 
 <!-- Impact is the higher of asset criticality and business impact.
      Likelihood is how probable it is that the activity is malicious or
@@ -88,35 +70,32 @@
 - Likelihood (H/M/L):
 - Confidence in the likelihood judgment (high / medium / low):
 - Matrix cell (impact / likelihood) and priority (P1-P4):
-- Recommended move (close, escalate, or keep working to a named re-score
-  trigger):
-
-## Actions taken
-
-<!-- One row per action. Timestamps in UTC. Actor is a named human, an
-     automated system (SOAR or platform automation, EDR, IAM), or an AI
-     agent (product and version, plus the human who authorized the action). -->
-
-| Timestamp (UTC) | Actor | Action taken | Rationale | Outcome / result |
-| --- | --- | --- | --- | --- |
-|  |  |  |  |  |
+- Recommended move (close, escalate, or keep working to a named re-score trigger):
 
 ## Escalation and final disposition
 
-<!-- Escalate if a criterion is confirmed or the matrix places the case at P1
-     or P2. At P3, keep working to the named re-score trigger, then close or
-     escalate. Close at P4. Record the cell either way. -->
+<!-- Escalation decides. Escalate if a criterion is confirmed or the matrix
+     places the alert at P1 or P2. At P3, keep working to the named re-score
+     trigger, then close or escalate. Close at P4. Record the cell either way.
+     A criterion confirmed in Uncover makes the alert P1 whatever the cell: go
+     straight to Risk and escalate immediately. An alert that closes at Alert,
+     Subject or Scope skips the Risk section, and the close is recorded here.
+     Two axes: detection (true positive / false positive (logic) / false
+     positive (data)) and activity (malicious / policy violation / authorized
+     (benign true positive) / benign-confirmed / undetermined). A correct
+     detection of authorized behavior is a benign true positive, not a false
+     positive. When no rule fired, the report is the detection: a report whose
+     claim holds is a true positive; a misread report is a false positive
+     (logic); a notice built on bad data is a false positive (data). "Attached
+     to an open alert" is a status, not a verdict. -->
 
 - Escalated: yes / no; to whom, and why (or why not):
 - Decided by, at (UTC):
-- Escalation basis, if escalated (confirmed criterion under the escalation
-  tripwire / matrix cell at P1 or P2 / operational route such as capacity):
-- Closure justification, if closed (the closure check: no criterion confirmed
-  or suspected; the cell allows it; no persistence or credential access seen;
-  the case's own alternatives checked clean; gaps bounded):
-- Gaps, and the condition that would reopen the case:
-- Final disposition, both axes, and status (closed / escalated / merged into case):
-- Key times (UTC): detected / acknowledged / verdict / escalated or closed /
-  reopened:
-- Next action (tuning request, pattern-entry proposal, handoff, or "nothing
-  further", with the reason):
+- Phase it closed or escalated at (Alert / Subject / Scope / Risk):
+- Escalation basis, if escalated (confirmed criterion under the escalation tripwire / matrix cell at P1 or P2 / operational route such as capacity):
+- Handoff packet, if escalated (link):
+- Closure justification, if closed (the closure check: no criterion confirmed or suspected; the cell allows it, when Risk ran; no persistence or credential access seen; the alert's own alternatives checked clean; gaps bounded):
+- Gaps, and the condition that would reopen the alert:
+- Final disposition, both axes, and status (closed / escalated / attached to an open alert):
+- Key times (UTC): detected / acknowledged / verdict / escalated or closed / reopened:
+- Next action (tuning request, handoff, or "nothing further", with the reason):

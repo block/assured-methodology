@@ -28,7 +28,8 @@ SIEM alert, 03:41:02 UTC
   principal: svc-printmgmt
 ```
 
-Pulling the host's authentication log and the proxy log for context:
+The authentication log and the proxy log for the host are the evidence
+Uncover would pull. The packet hands them over up front:
 
 ```
 Authentication log excerpt, prt-01
@@ -49,8 +50,9 @@ Proxy log excerpt
 Work each phase in order, in writing.
 
 1. **Alert.** State the claim the rule makes, and which detection mechanism
-   this is. What is your first parsing action on the alert payload? Which of
-   the three artifacts carries the most validation weight, and why?
+   this is. What is your first parsing action on the alert payload? Does
+   anything in the alert itself show this activity is expected, so that it
+   could close here?
 
 2. **Subject.** The named principal is a service account. Who acted? List the
    candidate answers and the evidence that discriminates between them. Run the
@@ -64,6 +66,7 @@ Work each phase in order, in writing.
    each answers. What are the two questions your timeline must answer before
    Risk can score this? Where does your hypothesis ledger stand: what is the
    leading hypothesis, and what is the strongest surviving alternative?
+   Which of the three artifacts carries the most weight, and why?
 
 5. **Risk.** Score impact and likelihood separately, one paragraph of
    justification each, and label your confidence in the likelihood judgment.
@@ -75,7 +78,7 @@ Work each phase in order, in writing.
    what basis, on what clock, and what would change the answer?
 
 7. **Documentation.** Write the record's summary paragraph. Then write one
-   detection-engineering feedback item this case earns, and say which event
+   detection-engineering feedback item this alert earns, and say which event
    it targets.
 
 8. **Stretch: the handoff.** Fill sections 1, 5, 6 and 8 of the handoff

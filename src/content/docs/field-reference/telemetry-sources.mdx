@@ -1,7 +1,7 @@
 ---
 title: "Telemetry sources"
 description: "Every evidence source an investigation pulls from, one by one: when to reach for it, what it records, and where its visibility ends."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import "@/styles/pages/field-reference.css";
@@ -22,7 +22,7 @@ import PillNav from "@/components/assured/PillNav.astro";
 <PillNav section="/docs/field-reference/" phase="uncover" />
 
 <Callout variant="info" title="Start from the question, not this list">
-On a live case, the [question-to-source table](/docs/uncover/data-sources/#start-from-the-question) and the [blind-spot summary](/docs/uncover/data-sources/#sources) are faster. Default retention by source is on the pillar too: [typical default retention](/docs/uncover/data-sources/#retention). Vendor defaults change, so verify every retention and logging default in your own tenant. Export before containment or the calendar destroys it: [Preserve before you contain](/docs/escalation/preserve/).
+On a live alert, the [question-to-source table](/docs/uncover/data-sources/#start-from-the-question) and the [blind-spot summary](/docs/uncover/data-sources/#sources) are faster. Default retention by source is on the pillar too: [typical default retention](/docs/uncover/data-sources/#retention). Vendor defaults change, so verify every retention and logging default in your own tenant. Export before containment or the calendar destroys it: [Preserve before you contain](/docs/escalation/preserve/).
 </Callout>
 
 ## The sources at a glance
@@ -57,14 +57,14 @@ On a live case, the [question-to-source table](/docs/uncover/data-sources/#start
 <a id="security-logs"></a>
 ## SIEM alerts and correlated detections
 
-The alert layer: the detections and correlation-rule outputs the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> raises from the sources below, plus the alerts that IDS/IPS and other security products forward to it. This is usually where the case starts, and it shows what else fired around the same entity and window. The raw firewall, proxy and IDS device logs behind those alerts are covered under <a href="#network">network traffic</a>.
+The alert layer: the detections and correlation-rule outputs the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> raises from the sources below, plus the alerts that IDS/IPS and other security products forward to it. This is usually where the alert starts, and it shows what else fired around the same entity and window. The raw firewall, proxy and IDS device logs behind those alerts are covered under <a href="#network">network traffic</a>.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
       <li>Establishing the initial alert trail and identifying upstream/downstream events.</li>
-      <li>Grouping related alerts on the same entity and window into one case.</li>
+      <li>Grouping related alerts on the same entity and window together.</li>
       <li>Reviewing the rule's fidelity history and triage metadata.</li>
       <li>Building a first-pass timeline across security products.</li>
     </ul>
@@ -115,7 +115,7 @@ EDR platforms monitor <DefineTerm term="Endpoint" display="endpoint" /> activity
       <li>Requires an agent: unmanaged and BYOD endpoints have little or no coverage.</li>
       <li>Legitimate binaries abused by attackers (<DefineTerm term="LOLBins" /> such as rundll32, mshta, certutil, regsvr32) are recorded but often not flagged: they blend into normal activity unless hunted for.</li>
       <li>Sensors can be disabled or blinded (EDR-killer tools, vulnerable-driver abuse; ATT&amp;CK T1685). Check sensor health for the whole window before treating silence as absence; the <a href="/docs/uncover/correlation/#when-to-stop">dry-thread checks</a> walk through it.</li>
-      <li>Console retention is often days to weeks depending on license; export what the case needs early.</li>
+      <li>Console retention is often days to weeks depending on license; export what the investigation needs early.</li>
     </ul>
   </div>
 </div>
@@ -323,7 +323,7 @@ Cloud-native logs: <DefineTerm term="AWS CloudTrail" />, Azure Activity Logs, GC
 <a id="saas"></a>
 ## SaaS audit logs
 
-Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unified audit log, Google Workspace audit logs, and the per-app equivalents in Salesforce, Slack, GitHub, and the rest. This is where tenant-level attacker behavior lives: inbox rules created, files shared or mass-downloaded, OAuth applications granted consent, admin settings changed. For a business-email-compromise or token-theft case, this source is the investigation.
+Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unified audit log, Google Workspace audit logs, and the per-app equivalents in Salesforce, Slack, GitHub, and the rest. This is where tenant-level attacker behavior lives: inbox rules created, files shared or mass-downloaded, OAuth applications granted consent, admin settings changed. For a business-email-compromise or token-theft alert, this source is the investigation.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -349,7 +349,7 @@ Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unifie
 </div>
 
 <Callout variant="info" title="The identity chain is the join">
-SaaS audit events rarely share a host or PID with anything. They join to the rest of the case through the identity chain: the user, the session ID, and the source IP and user agent the IdP recorded at sign-in. The <a href="/docs/alert/parsing/cloud-identity/">cloud and identity parsing page</a> covers reading that chain.
+SaaS audit events rarely share a host or PID with anything. They join to the rest of the evidence through the identity chain: the user, the session ID, and the source IP and user agent the IdP recorded at sign-in. The <a href="/docs/alert/parsing/cloud-identity/">cloud and identity parsing page</a> covers reading that chain.
 </Callout>
 
 ---
@@ -414,7 +414,7 @@ Source-control, pipeline and package-registry audit trails: GitHub or GitLab aud
 <a id="ai-agents"></a>
 ## AI assistant and agent activity logs
 
-Assistant interaction events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and MCP gateway logs, and each agent's connector inventory with the scopes it holds. When an AI agent is a subject of the case, this is where its actions and its data diet are recorded; see <a href="/docs/subject/entity-types/">entity types</a> and <a href="/docs/ai-triage/#ai-agents-as-subjects">AI agents as subjects</a>. When the agent is your own triage automation, the same logs are the audit trail for the <a href="/docs/ai-triage/#governed-automation">governed automation tier</a>, and <a href="/docs/ai-governance/">governing automated triage</a> samples its tool-call log as evidence for the logging gate.
+Assistant interaction events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and MCP gateway logs, and each agent's connector inventory with the scopes it holds. When an AI agent is the subject of the alert, this is where its actions and its data diet are recorded; see <a href="/docs/subject/entity-types/">entity types</a> and <a href="/docs/ai-triage/#ai-agents-as-subjects">AI agents as subjects</a>. When the agent is your own triage automation, the same logs are the audit trail for the <a href="/docs/ai-triage/#governed-automation">governed automation tier</a>, and <a href="/docs/ai-governance/">governing automated triage</a> samples its tool-call log as evidence for the logging gate.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -546,9 +546,9 @@ The variant these logs are weakest against is the one that carries no payload. <
 - **First-contact flag:** a sender seen for the first time who claims an established relationship.
 - **A reply inside a legitimate thread:** the counterparty's mailbox is compromised and the attacker answers in the real conversation (thread hijacking).
 
-When the case smells like BEC, pivot next to the <a href="#saas">SaaS audit logs</a> above for the inbox rules and sign-in anomalies that usually travel with it.
+When the alert smells like BEC, pivot next to the <a href="#saas">SaaS audit logs</a> above for the inbox rules and sign-in anomalies that usually travel with it.
 
-User reports are a second way into the same mail. A <a href="/docs/alert/intake/#user-reported-phishing">user-reported phishing</a> case starts from the message the user forwarded, and these logs answer who else received it and who clicked. Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed.
+User reports are a second way into the same mail. A <a href="/docs/alert/intake/#user-reported-phishing">user-reported phishing</a> alert starts from the message the user forwarded, and these logs answer who else received it and who clicked. Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed.
 
 <Reveal summary="Key email security data points" variant="info">
 
@@ -632,7 +632,7 @@ Application and database logs offer visibility into use and abuse of business-cr
 <a id="cmdb"></a>
 ## Asset inventory, configuration and IP assignment
 
-ServiceNow CMDB, <DefineTerm term="Lansweeper" />, AWS Config. Current and historical asset state: ownership, software versions, hardware specs, business functions. Analysts use these to assess <DefineTerm term="Asset Criticality" display="asset criticality" />, validate baselines, and map IPs/hostnames to physical or virtual systems. DHCP leases and IPAM records belong here too: they answer the question every network-based alert eventually asks, which host held this IP at that moment.
+ServiceNow CMDB, <DefineTerm term="Lansweeper" />, AWS Config. Current and historical asset state: ownership, software versions, hardware specs, business functions. Analysts use these to understand the asset's <DefineTerm term="Asset Criticality" display="criticality" /> (Subject work), validate baselines, and map IPs/hostnames to physical or virtual systems. DHCP leases and IPAM records belong here too: they answer the question every network-based alert eventually asks, which host held this IP at that moment.
 
 <Reveal summary="Key asset data elements" variant="info">
 
@@ -794,7 +794,7 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
       <li>Visibility is limited to the systems and storage the backup actually protects.</li>
-      <li>Often managed by separate IT or operations teams; request access early in the case.</li>
+      <li>Often managed by separate IT or operations teams; request access early in the investigation.</li>
       <li>Metadata for cloud-based or offsite backups is often incomplete.</li>
     </ul>
   </div>
@@ -808,7 +808,7 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
 Badge swipes, biometric authentication, visitor records, video surveillance, secure-zone access. These logs add a dimension digital telemetry cannot. By establishing the physical location of individuals at specific times, they help validate or refute hypotheses about who performed certain actions.
 
 <Callout variant="info" title="Badge data and local sessions">
-If an interactive console logon happens on a workstation inside a badge-controlled area while the owner's badge places them somewhere else, someone else probably used the credentials. That inference holds only for local, physical sessions: badge data says nothing about VPN or remote sessions, absence from the building is normal for hybrid staff, tailgating leaves no badge record, and an insider who shares credentials produces the same pattern. Treat the correlation as one input, and follow the <a href="/docs/subject/insider-analysis/">insider-analysis guardrails</a> (HR and legal involvement) before badge or video data enters a case.
+If an interactive console logon happens on a workstation inside a badge-controlled area while the owner's badge places them somewhere else, someone else probably used the credentials. That inference holds only for local, physical sessions: badge data says nothing about VPN or remote sessions, absence from the building is normal for hybrid staff, tailgating leaves no badge record, and an insider who shares credentials produces the same pattern. Treat the correlation as one input, and follow the <a href="/docs/subject/insider-analysis/">insider-analysis guardrails</a> (HR and legal involvement) before badge or video data enters an investigation.
 </Callout>
 
 <div class="src-detail">

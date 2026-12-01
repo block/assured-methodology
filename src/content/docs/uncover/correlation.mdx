@@ -1,7 +1,7 @@
 ---
 title: "Correlation and the timeline"
 description: "The verb at the center of Uncover: join keys, clock skew, timeline construction, pivot discipline, and the rules for stopping."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -23,7 +23,7 @@ The data-sources page tells you where evidence lives. This page teaches what you
 
 ## Join keys: how two events meet
 
-Two events from different sources correlate when they share an identifier inside a plausible time window. "Plausible" is a number you state, not a feeling: seconds for sources on the same host or the same network path, a minute or more across organizations or vendors whose clocks you do not control, and always written in the case file. These are the keys, and each has a trap:
+Two events from different sources correlate when they share an identifier inside a plausible time window. "Plausible" is a number you state, not a feeling: seconds for sources on the same host or the same network path, a minute or more across organizations or vendors whose clocks you do not control, and always written in your notes. These are the keys, and each has a trap:
 
 <div class="joinkey-grid">
   <div class="joinkey-card">
@@ -33,7 +33,7 @@ Two events from different sources correlate when they share an identifier inside
   </div>
   <div class="joinkey-card">
     <h3>User</h3>
-    <p>Account name or directory SID joins authentication, endpoint, email, and SaaS events. Prefer immutable IDs (AD objectGUID or SID, Entra object ID, Okta user ID) over UPNs, which change on rename, and map each namespace (directory account, UPN, IdP user ID, SaaS principal) once in the case file.</p>
+    <p>Account name or directory SID joins authentication, endpoint, email, and SaaS events. Prefer immutable IDs (AD objectGUID or SID, Entra object ID, Okta user ID) over UPNs, which change on rename, and map each namespace (directory account, UPN, IdP user ID, SaaS principal) once in your notes.</p>
     <p class="joinkey-card__trap"><strong>Trap:</strong> the account is not the person. Shared accounts, service accounts, and a second account for the same human all break the assumption. Subject-phase entity work is what keeps this join honest.</p>
   </div>
   <div class="joinkey-card">
@@ -73,7 +73,7 @@ edr_network
 | where abs(datetime_diff('second', edr_time, proxy_time)) <= 2   // window: 2 s, same host
 | project edr_time, proxy_time, process_name, local_port, request, bytes_out, bytes_in`}</code></pre>
 
-The same shape joins identity to activity. In the replayed-session case (Case C), the identity provider's sign-in log and the tenant audit log meet on the session ID, and a session that acts from a network other than the one it signed in from is the replay:
+The same shape joins identity to activity. In the replayed-session example (Example C), the identity provider's sign-in log and the tenant audit log meet on the session ID, and a session that acts from a network other than the one it signed in from is the replay:
 
 <pre><code>{`// IdP interactive sign-ins for the account, joined to tenant audit events on session ID
 idp_signins
@@ -82,7 +82,7 @@ idp_signins
 | where audit_client_ip != signin_ip      // same session, different network
 | project session_id, signin_time, signin_ip, audit_time, audit_client_ip, operation`}</code></pre>
 
-Run against the case, it returns session S2: issued at 08:53:37 through the proxy address, then acting from 198.51.100.77 from 09:06 onward. One join, two sources, and the replay is a corroborated row rather than a single-source suspicion.
+Run against the data, it returns session S2: issued at 08:53:37 through the proxy address, then acting from 198.51.100.77 from 09:06 onward. One join, two sources, and the replay is a corroborated row rather than a single-source suspicion.
 
 Joins at scale depend on normalization: a schema such as OCSF, ECS, ASIM, or UDM gives the same entity the same field name across sources, which is what lets one query join them.
 
@@ -99,11 +99,11 @@ Whether the login preceded the download or followed it can decide a verdict, so 
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">02</span>
-    <p><strong>Use event time, not ingest time.</strong> The SIEM's index timestamp records when the log arrived, and forwarders batch, retry, and fall behind. Sorting by ingest time can order a Tuesday event after a Wednesday one. Know the field names: Splunk <code>_time</code> versus <code>_indextime</code>; Microsoft Sentinel <code>TimeGenerated</code> versus <code>ingestion_time()</code> (for some custom tables <code>TimeGenerated</code> is the ingestion time unless a transform sets it); Elastic <code>@timestamp</code> versus <code>event.ingested</code>. If event time equals ingest time on every row, the parser failed and you are looking at arrival order. <a href="/docs/cases/case-d/#alert-an-arrival-not-a-burst">Case D</a> shows what this looks like in an alert: seven hours of sign-ins arriving in 54 seconds.</p>
+    <p><strong>Use event time, not ingest time.</strong> The SIEM's index timestamp records when the log arrived, and forwarders batch, retry, and fall behind. Sorting by ingest time can order a Tuesday event after a Wednesday one. Know the field names: Splunk <code>_time</code> versus <code>_indextime</code>; Microsoft Sentinel <code>TimeGenerated</code> versus <code>ingestion_time()</code> (for some custom tables <code>TimeGenerated</code> is the ingestion time unless a transform sets it); Elastic <code>@timestamp</code> versus <code>event.ingested</code>. If event time equals ingest time on every row, the parser failed and you are looking at arrival order. <a href="/docs/examples/example-d/#alert-an-arrival-not-a-burst">Example D</a> shows what this looks like in an alert: seven hours of sign-ins arriving in 54 seconds.</p>
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">03</span>
-    <p><strong>Pick a spine clock.</strong> Choose the best-synchronized source that spans the case (usually EDR or the cloud provider) as the timeline's backbone, and hang other sources' events off it. Note which source provided each timestamp.</p>
+    <p><strong>Pick a spine clock.</strong> Choose the best-synchronized source that spans the incident window (usually EDR or the cloud provider) as the timeline's backbone, and hang other sources' events off it. Note which source provided each timestamp.</p>
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">04</span>
@@ -121,7 +121,7 @@ Every entry carries the same fields:
 
 <div class="corr-table-wrap">
 <table class="corr-table corr-table--timeline">
-  <caption>Timeline rows from the finance case (Case A)</caption>
+  <caption>Timeline rows from the finance alert (Example A)</caption>
   <thead>
     <tr><th scope="col">Time (UTC)</th><th scope="col">Source</th><th scope="col">Entity</th><th scope="col">What happened</th><th scope="col">Provenance</th><th scope="col">Confidence</th></tr>
   </thead>
@@ -136,11 +136,11 @@ Every entry carries the same fields:
 </table>
 </div>
 
-Three habits make the artifact trustworthy. Label provenance on every row (corroborated, single-source, inferred, or gap), then map it onto the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>: corroborated by an independent source with the alternatives tested is HIGH; a single trusted source or strong inference is MEDIUM; circumstantial inference is LOW; a gap gets no label and becomes an open question, which under Risk's unknown-is-not-Low rule lowers confidence rather than likelihood. That is the same scale the handoff to Risk uses, so each row's label travels with it. Record gaps as rows: "no telemetry between X and Y" is a finding, and hiding it makes the narrative look more complete than the evidence is. And never let a row smuggle in a conclusion: "attacker exfiltrated data" is a hypothesis; "7.2 GB outbound to an unknown host over 40 minutes" is an event.
+Three habits make the artifact trustworthy. Label provenance on every row (corroborated, single-source, inferred, or gap). Risk then maps provenance onto the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>: corroborated by an independent source with the alternatives tested is HIGH; a single trusted source or strong inference is MEDIUM; circumstantial inference is LOW; a gap gets no label and becomes an open question, which under Risk's unknown-is-not-Low rule lowers confidence rather than likelihood. Confidence itself is recorded at Risk, not on the timeline. Record gaps as rows: "no telemetry between X and Y" is a finding, and hiding it makes the narrative look more complete than the evidence is. And never let a row smuggle in a conclusion: "attacker exfiltrated data" is a hypothesis; "7.2 GB outbound to an unknown host over 40 minutes" is an event.
 
-Any tool that keeps these fields will do: the case-management system's timeline, a shared spreadsheet with these six columns, or a super-timeline tool such as Timesketch fed by Plaso when host artifacts run into the thousands. What matters is that it is one artifact, built as you go.
+Any tool that keeps these fields will do: the SIEM's or SOAR tool's timeline, a shared spreadsheet with these six columns, or a super-timeline tool such as Timesketch fed by Plaso when host artifacts run into the thousands. What matters is that it is one artifact, built as you go.
 
-One case, one timeline. When grouped alerts form a single case (the <a href="/docs/fast-path/#correlated-cases">correlated-cases rules</a>), every member's evidence lands on the same timeline and the same ledger, while each member alert keeps its own detection-axis verdict.
+One timeline per piece of work. When several related alerts are worked together (see <a href="/docs/fast-path/">closing early</a>), every alert's evidence lands on the same timeline and the same ledger, while each alert keeps its own detection-axis verdict.
 
 ---
 
@@ -148,11 +148,11 @@ One case, one timeline. When grouped alerts form a single case (the <a href="/do
 
 A pivot is a query run to test a hypothesis. That definition is the discipline: if you cannot name the hypothesis your current query tests, you are browsing, not investigating.
 
-The working tool is a hypothesis ledger kept next to the timeline. Each hypothesis gets a line: what you think happened, the evidence for it, the evidence against it, and its status. Open every ledger with at least two hypotheses, one of them the most plausible benign explanation, so the first query has something to discriminate between: a ledger with one line is a conclusion, not a test. A hunt finding arrives with its first line already written (see <a href="/docs/alert/intake/#hunt-findings">Other intake</a>). The ledger below is the finance case's as it stood at 10:35 UTC, before the identity pull.
+The working tool is a hypothesis ledger kept next to the timeline. Each hypothesis gets a line: what you think happened, the evidence for it, the evidence against it, and its status. Open every ledger with at least two hypotheses, one of them the most plausible benign explanation, so the first query has something to discriminate between: a ledger with one line is a conclusion, not a test. A hunt finding arrives with its first line already written (see <a href="/docs/alert/intake/#hunt-findings">Other intake</a>). The ledger below is Example A's as it stood at 10:35 UTC, before the identity pull.
 
 <div class="corr-table-wrap">
 <table class="corr-table corr-table--ledger">
-  <caption>Hypothesis ledger, finance case, 10:35 UTC</caption>
+  <caption>Hypothesis ledger, Example A, 10:35 UTC</caption>
   <thead>
     <tr><th scope="col">Hypothesis</th><th scope="col">For</th><th scope="col">Against</th><th scope="col">Status</th></tr>
   </thead>
@@ -184,7 +184,7 @@ Weigh evidence by diagnosticity, not volume. Evidence that fits every hypothesis
   </div>
   <div class="pivot-rule">
     <span class="pivot-rule__bullet"></span>
-    <div><strong>New leads become hypotheses, not detours.</strong> A lead that bears on this case gets one ledger line and no queries yet; it is triaged like everything else, not chased because it sparkled. A curiosity that does not bear on this case goes to the hunt backlog.</div>
+    <div><strong>New leads become hypotheses, not detours.</strong> A lead that bears on this alert gets one ledger line and no queries yet; it is triaged like everything else, not chased because it sparkled. A curiosity that does not bear on this alert goes to the hunt backlog.</div>
   </div>
 </div>
 
@@ -205,11 +205,11 @@ The intro names rabbit-holes as a defining junior failure, and Uncover is where 
   </div>
   <div class="stop-card">
     <h3>Verdict stability</h3>
-    <p>When every hypothesis that could change Risk's rating or recommended move is supported, refuted, or recorded as a gap, and the last pivots moved nothing, Uncover has done its job. More queries buy confidence theater, not confidence. Write the narrative and hand off to Risk.</p>
+    <p>When every hypothesis that could change Risk's rating or recommended move is supported, refuted, or recorded as a gap, and the last pivots moved nothing, Uncover has done its job. More queries buy confidence theater, not confidence. Write the narrative and move to Risk.</p>
   </div>
   <div class="stop-card">
     <h3>An escalation criterion is confirmed</h3>
-    <p>A confirmed escalation criterion ends solo Uncover immediately, mid-thread if necessary: escalate under the escalation tripwire. From then on IR owns the case; the analyst works the open hypotheses only as IR-assigned scoping support, on IR's clock and questions. A suspected criterion becomes an open hypothesis and a Scope question, not a stop. Confirmed active compromise belongs to incident response; continuing to dig solo delays the people who own containment.</p>
+    <p>A criterion confirmed in Uncover ends solo Uncover immediately, mid-thread if necessary: the analyst stops widening, goes straight to Risk (P1 whatever the cell) and escalates immediately under the escalation tripwire. From then on IR owns the incident; the analyst works the open hypotheses only as IR-assigned scoping support, on IR's clock and questions. A suspected criterion becomes an open hypothesis and a Scope question, not a stop. Confirmed active compromise belongs to incident response; continuing to dig solo delays the people who own containment.</p>
   </div>
 </div>
 
@@ -225,7 +225,7 @@ The intro names rabbit-holes as a defining junior failure, and Uncover is where 
 </Callout>
 
 <Callout variant="info" title="The rabbit-hole test">
-At any moment you should be able to answer one question: which open hypothesis does the query on my screen test? A clear answer means you are investigating. No answer means you are exploring, and exploring during triage is time taken from the queue. If it bears on the case, give it a ledger line; if not, log it as a hunt idea. Either way, return to the ledger.
+At any moment you should be able to answer one question: which open hypothesis does the query on my screen test? A clear answer means you are investigating. No answer means you are exploring, and exploring during triage is time taken from the queue. If it bears on the alert, give it a ledger line; if not, log it as a hunt idea. Either way, return to the ledger.
 </Callout>
 
 The <a href="/docs/uncover/example/">Uncover worked example</a> is this page in motion: joins on host, source port, and session across EDR, proxy, identity, and tenant audit sources; negative results recorded; and a benign true positive closed with the same rigor as the intrusion.

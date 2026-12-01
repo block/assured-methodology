@@ -1,15 +1,15 @@
-# Case D: The burst that never happened
+# Example D: The burst that never happened
 
 <!-- ASSURED Methodology by Timothy Zilber, © Block, Inc., CC BY 4.0
      (https://creativecommons.org/licenses/by/4.0/). Reuse and adapt freely
      with attribution; note any changes you make.
-     ASSURED case file, learner packet
-     (https://assured-methodology.vercel.app/docs/cases/case-d).
+     ASSURED worked example, learner packet
+     (https://assured-methodology.vercel.app/docs/examples/example-d).
      Facilitators: release each artifact set only after the learners have
      written their answers to the tasks before it. -->
 
-**Full arc · Level 1 · 45-60 minutes.** The worked answer is the Case D page:
-https://assured-methodology.vercel.app/docs/cases/case-d. Do not open it
+**Full arc · 45-60 minutes.** The worked answer is the Example D page:
+https://assured-methodology.vercel.app/docs/examples/example-d. Do not open it
 until you have written every answer below.
 
 All names, hosts, domains and addresses in this packet are fictional.
@@ -20,8 +20,8 @@ subject's handle is pseudonymized.
 
 Wednesday 2026-09-23, 08:06 UTC. You are the day-shift Tier 1 analyst. One
 High-severity identity alert is at the top of your queue. In this SOC, P2
-identity cases escalate to the Tier 2 on-call, who decides whether to engage
-IR; P3 and P4 cases stay with Tier 1. Your shift ends at 16:00 UTC.
+identity alerts escalate to the Tier 2 on-call, who decides whether to engage
+IR; P3 and P4 alerts stay with Tier 1. Your shift ends at 16:00 UTC.
 
 ## Artifact set 1 (08:06 UTC)
 
@@ -64,11 +64,11 @@ IdP audit log, connector app registration and log-export settings, last 30 days
 1. Write the detection verdict using the exact values (true positive, false
    positive (logic), false positive (data)), its confidence on the shared
    rubric, and the evidence behind it.
-2. Can the case close now? Write one sentence on why or why not.
+2. Can the alert close now? Write one sentence on why or why not.
 3. Who do you tell about the pipeline, when, and on which artifact? What
-   waits until the case has a verdict?
+   waits until the alert has a verdict?
 4. What do you preserve before anything is re-ingested, and why?
-5. Set the depth level and justify it against the ladder's entry criteria.
+5. Where does the alert go next? Name the phase and the first question it must answer.
 
 ## Artifact set 2 (08:26 UTC)
 
@@ -106,7 +106,7 @@ Sign-in log, akowalski, sorted by the IdP's own event time (UTC)
 ### Tasks: Subject and Scope
 
 6. Split the 33 events into strands. Give each strand an entity verdict with
-   its confidence, and say which strand the case is now about.
+   its confidence, and say which strand the alert is now about.
 7. Write the Scope boundary: primary and secondary entities, the historical
    window, the forward watch, and anything the overnight outage does to what
    "no other alerts" can mean.
@@ -141,17 +141,17 @@ Callbacks
 9. Name one pivot that could have decided between your two leading
    hypotheses, and say what it showed.
 10. Does the accepted password send you back to Scope? What do you check?
-11. Score the case: impact, likelihood, confidence, cell, priority, and the
+11. Score the alert: impact, likelihood, confidence, cell, priority, and the
     recommended move. If you recommend keeping it, name the re-score
     triggers, the forward watch, and what is awaiting whose approval.
 
 ## Artifact set 4 (10:27 UTC)
 
-In the worked case, the first scoring at 09:40 was Medium/High, P2, and the
-case was escalated at 09:46. Tier 2 returned this receipt.
+In the worked example, the first scoring at 09:40 was Medium/High, P2, and the
+alert was escalated at 09:46. Tier 2 returned this receipt.
 
 ```
-Receipt, CASE-2026-0923-004
+Receipt, ALERT-2026-0923-0117
   Accepted by and at:    Tier 2 on-call, 09:58 UTC, for review
   Escalation warranted:  No. Handed back to Tier 1 at 10:27 UTC.
   Reason:                Cell not supported by the evidence. Likelihood is High
@@ -161,7 +161,7 @@ Receipt, CASE-2026-0923-004
                          Medium/Medium is P3, inside the Tier 1 mandate.
   Rework requested:      5 (Risk verdict): re-score.
                          8 (Open questions): name the re-score triggers and the
-                         forward watch; a P3 without a trigger is a parked case.
+                         forward watch; a P3 without a trigger is a parked alert.
                          6 (Containment): say that nothing was contained, and why.
   Priority:              P2 to P3 for the reason above; shift lead told at 10:29.
 ```
@@ -172,7 +172,7 @@ Receipt, CASE-2026-0923-004
     where not?
 13. Who must be told of the downgrade, and why?
 14. Write the escalation decision you record at 10:44.
-15. Write the 16:00 shift-handover line for this case.
+15. Write the 16:00 shift-handover line for this alert.
 
 ## Artifact set 5 (13:08 to 17:58 UTC)
 
@@ -194,7 +194,7 @@ Receipt, CASE-2026-0923-004
 
 ### Tasks: Risk, Escalation and Documentation
 
-16. Re-score the case. If the priority moves, write the reason and who is
+16. Re-score the alert. If the priority moves, write the reason and who is
     told.
 17. Write the activity verdict using the exact values (malicious, policy
     violation, authorized (benign true positive), benign-confirmed,
@@ -202,8 +202,7 @@ Receipt, CASE-2026-0923-004
     certain?
 18. Run the closure check, one finding per item. List the gaps and the
     reopen triggers, with an owner and an expiry for the watch.
-19. Should the case move up to Level 2 instead of closing? Answer in two
-    sentences.
-20. List every finding the case produced, where each one is routed, and on
+19. Should the work continue instead of closing? Answer in two sentences.
+20. List every finding the alert produced, where each one is routed, and on
     which artifact. Is a new detection for the 05:48 attempt justified by
-    this case? Why or why not?
+    this alert? Why or why not?

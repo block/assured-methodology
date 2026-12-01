@@ -7,11 +7,11 @@
  *
  * Display rule: the footer shows the two-segment methodology edition
  * (MAJOR.MINOR); CITATION.cff and package.json carry the full semver
- * (currently 2.0.0). The two refer to the same release — a patch-level
+ * (currently 3.0.0). The two refer to the same release — a patch-level
  * bump changes the semver but not the displayed edition.
  */
 
-export const METHODOLOGY_VERSION = "2.0";
+export const METHODOLOGY_VERSION = "3.0";
 
 /** Shown next to the version so readers can judge content currency. */
-export const CONTENT_LAST_REVIEWED = "2026-10-14";
+export const CONTENT_LAST_REVIEWED = "2026-11-30";

@@ -63,15 +63,15 @@ Chat, finance-analytics on-call, 03:38 UTC (recorded)
 ## Tasks
 
 1. **Alert → Subject.** What does the finding claim, and who is the subject:
-   the IAM user, the nightly job, or someone else? What depth level do you
-   start at, and what would move it?
+   the IAM user, the nightly job, or someone else? Does anything let
+   the finding close at Alert or Subject?
 
 2. **Uncover.** From the trail, the scanning record and the owner's message,
    state what is confirmed, at what confidence, and on which independent
    sources.
 
-3. **Escalation.** Which criteria are confirmed, from which phase
-   does the case escalate, and what does the CreateUser line change?
+3. **Escalation.** Which criteria are confirmed, in which phase, and what do
+   you do the moment they are? What does the CreateUser line change?
 
 4. **Scope and record.** What regulatory flag do you raise, with which
    timestamp? What is the one containment action triage takes, and why that

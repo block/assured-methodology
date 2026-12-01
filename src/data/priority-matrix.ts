@@ -13,8 +13,7 @@
  *
  * Ownership, as the method states it: Risk produces the cell, the band, the
  * confidence and a recommended move; Escalation (E) makes and
- * records the close-or-escalate decision. Early exits (a Level 0 close, an
- * escalation tripwire fired from any phase) are early E decisions.
+ * records the close-or-escalate decision.
  *
  * Tuning: the clock values in `clockDefaults` are defaults an adopter tunes
  * to their staffing and paging model. Every clock string below is built
@@ -49,10 +48,6 @@ export const CONFIDENCE_LEVELS: readonly Confidence[] = [
   "medium",
   "low",
 ];
-
-/** Depth ladder levels (fast path). A case moves up, never down mid-case. */
-export type DepthLevel = 0 | 1 | 2;
-export const DEPTH_LEVELS: readonly DepthLevel[] = [0, 1, 2];
 
 /** The E rule's move for a band, when no criterion is confirmed. */
 export type Move = "escalate" | "keep-working" | "close";
@@ -221,7 +216,7 @@ export const bandClocks: readonly BandClock[] = [
     acknowledgeFull: "Queue",
     decisionFull: `Re-score within ${c.p3RescoreHours} hours on a named trigger (High/Low: within hours, ${c.highImpactRescoreHours} by default), then close or escalate`,
     meaning:
-      "The case stays with triage under active work. Name the finding that would raise or lower it, work to that re-score trigger, then close or escalate.",
+      "The alert stays with triage under active work. Name the finding that would raise or lower it, work to that re-score trigger, then close or escalate.",
   },
   {
     band: "P4",
@@ -249,13 +244,10 @@ export const CLOCKS_ARE_DEFAULTS =
 /* ------------------------------------------------------------------ */
 
 export const E_RULE =
-  "Escalate if a criterion is confirmed or the matrix places the case at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way.";
+  "Escalate if a criterion is confirmed or the matrix places the alert at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way.";
 
 export const E_RULE_CLOSE_NOTE =
   "A documented close is a first-class verdict, held to the same evidence standard as an escalation.";
-
-export const E_RULE_EARLY_EXITS =
-  "Early exits are early escalation decisions: a Level 0 close, or an escalation tripwire fired in Alert, Subject, Scope, or Uncover, is recorded in the same decision fields with its time.";
 
 /** The desk card's E line (reference.mdx). */
 export const DESK_CARD_E_LINE =
@@ -322,24 +314,24 @@ export const CONFIRMED_DEFINITION =
 
 /** The escalation tripwire (formerly the break-glass rule). */
 export const TRIPWIRE_RULE =
-  "Any criterion confirmed makes the case P1 whatever the cell, from any phase, and it escalates immediately.";
+  "A criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately.";
 
 /** The contained-by-control path. */
 export const CONTAINED_BY_CONTROL =
-  "Activity a control verifiably blocked or quarantined, with no execution or follow-on evidence, is not criterion 1. Record it at P3 or P4 on its matrix cell and propose it as a pattern-entry candidate. It does not page IR.";
+  "Activity a control verifiably blocked or quarantined, with no execution or follow-on evidence, is not criterion 1. Record it at P3 or P4 on its matrix cell, and file a tuning request if it recurs (or just record it). It does not page IR.";
 
 /** The three override rules, in the order they apply. */
 export const overrideRules = [
   {
     n: 1,
     name: "Escalation tripwire",
-    effect: "Any criterion confirmed: P1, whatever the cell, from any phase.",
+    effect: "A criterion confirmed in Uncover: P1, whatever the cell.",
     href: "/docs/risk/framework/#overrides",
   },
   {
     n: 2,
     name: "High-impact clock",
-    effect: `High/Low re-scores within hours (${c.highImpactRescoreHours} by default), not ${c.p3RescoreHours}. A "Low" that is really missing evidence is Unknown: likelihood reads Medium at minimum, confidence reads Low, and the case reads High/Medium, P2.`,
+    effect: `High/Low re-scores within hours (${c.highImpactRescoreHours} by default), not ${c.p3RescoreHours}. A "Low" that is really missing evidence is Unknown: likelihood reads Medium at minimum, confidence reads Low, and the alert reads High/Medium, P2.`,
     href: "/docs/risk/framework/#overrides",
   },
   {
@@ -421,13 +413,13 @@ export const ACTIVITY_VERDICTS = [
 ] as const;
 export type ActivityVerdict = (typeof ACTIVITY_VERDICTS)[number];
 
-/** "Merged into case" is a status, not a disposition. */
-export const CASE_STATUSES = [
+/** Attached to an open alert is a status, not a disposition. */
+export const ALERT_STATUSES = [
   "closed",
   "escalated",
-  "merged into case",
+  "attached to an open alert",
 ] as const;
-export type CaseStatus = (typeof CASE_STATUSES)[number];
+export type AlertStatus = (typeof ALERT_STATUSES)[number];
 
 /** The recorded escalation decision. */
 export const ESCALATION_DECISIONS = ["close", "escalate"] as const;

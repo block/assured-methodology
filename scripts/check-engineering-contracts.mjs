@@ -176,14 +176,14 @@ const CONTRACTS = [
   {
     id: "single-source-navigation",
     file: "src/components/assured/ChapterHero.astro",
-    why: "letter, question, stage overline and pillars come from navigation.ts; the time chip is the Level 2 full-arc range and links to the depth ladder (D13), never an on-shift target",
+    why: "letter, question, stage overline and pillars come from navigation.ts; the time chip is the experienced-analyst time-per-phase range per alert and links to Closing early (/docs/fast-path/), never an on-shift target",
     mustContain: [
       'from "@/data/navigation"',
       "phaseInfo(phase)",
       "chapterPillars(phase)",
       "timeOnTargetFor(phase)",
       'href="/docs/fast-path/"',
-      "Full-arc time (Level 2)",
+      "Time per phase",
     ],
     mustNotContain: ["On-shift target"],
   },
@@ -292,9 +292,9 @@ const CONTRACTS = [
   {
     id: "template-metadata",
     file: "public/templates/handoff-packet.md",
-    why: "the handoff packet opens with case metadata (case ID, owner, fired criterion, provenance); a downgrade is documented, never silent",
+    why: "the handoff packet opens with alert metadata (alert ID, owner, fired criterion, provenance); a downgrade is documented, never silent",
     mustContain: [
-      "## Case metadata",
+      "## Alert metadata",
       "Escalation criterion met",
       "Material AI use",
       "documented downgrade",
@@ -308,31 +308,11 @@ const CONTRACTS = [
     flat: true,
     mustContain: [
       "Material AI use",
-      "Reopens case",
+      "Reopens alert",
       "Intake channel",
-      "Received",
+      "Detected (UTC)",
       "Decided by, at",
       "Key times",
-    ],
-  },
-  {
-    id: "template-metadata",
-    file: "public/templates/pattern-close-record.md",
-    why: "a Level 0 close records material AI use and the key times",
-    flat: true,
-    mustContain: [
-      "Material AI use",
-      "Key times (UTC): detected / acknowledged / verdict / closed / reopened:",
-    ],
-  },
-  {
-    id: "template-metadata",
-    file: "public/templates/pattern-entry.md",
-    why: "a machine-close pattern names its QA sample rate and a tested kill switch with a named owner (D6, D12)",
-    flat: true,
-    mustContain: [
-      "QA sample rate for machine closes",
-      "Kill-switch owner (named person), and the date the switch was last tested:",
     ],
   },
   {
@@ -353,7 +333,7 @@ const CONTRACTS = [
       "confidence (high / medium / low, shared rubric)",
     ],
   },
-  ...["case-record", "scope-boundary", "subject-summary", "tuning-request"].map(
+  ...["scope-boundary", "subject-summary", "tuning-request"].map(
     (t) => ({
       id: "template-metadata",
       file: `public/templates/${t}.md`,

@@ -35,8 +35,12 @@ export default defineConfig({
       "/docs/alert/detection-mechanisms/",
     // Baseline comparison merged into the validation pillar.
     "/docs/alert/validation/baseline-comparison/": "/docs/alert/validation/",
-    // Asset criticality moved from Alert to Scope.
-    "/docs/alert/validation/criticality/": "/docs/scope/criticality/",
+    // Asset criticality moved from Alert to Scope, then to Subject.
+    "/docs/alert/validation/criticality/": "/docs/subject/criticality/",
+    "/docs/scope/criticality/": "/docs/subject/criticality/",
+    // The case files became worked examples.
+    "/docs/cases/": "/docs/examples/",
+    "/docs/cases/case-d/": "/docs/examples/example-d/",
   },
 
   // Astro 7 changed the default to "jsx", which strips whitespace between

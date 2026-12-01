@@ -49,7 +49,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "AI/ML (Artificial Intelligence / Machine Learning)": {
     "term": "AI/ML (Artificial Intelligence / Machine Learning)",
-    "definition": "Machine learning has long powered anomaly and UEBA detections. Since 2023, large language models (LLMs) and AI agents also summarize alerts, draft queries and propose verdicts. ASSURED's rule: accountability is never delegated. An assistant drafts and the analyst decides; a machine may close a case only at Level 0 parity, under a governed pattern entry. Verify every specific an LLM supplies, and treat an assistant with tool access as attack surface. See AI-assisted triage. See Governing automated triage.",
+    "definition": "Machine learning has long powered anomaly and UEBA detections. Since 2023, large language models (LLMs) and AI agents also summarize alerts, draft queries and propose verdicts. ASSURED's rule: accountability is never delegated. An assistant drafts and the analyst decides; a machine may close an alert early only where a human could, under an approved tuning decision (see Governed Automated Close). Verify every specific an LLM supplies, and treat an assistant with tool access as attack surface. See AI-assisted triage. See Governing automated triage.",
     "source": "clear"
   },
   "APT10": {
@@ -91,7 +91,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "ASSURED Methodology": {
     "term": "ASSURED Methodology",
-    "definition": "A structured approach to security event triage in seven phases (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), grouped into three stages: Orient (A, S, S), Investigate (U, R) and Resolve (E, D). It pairs the phases with the fast path's depth ladder (Level 0, 1, 2), so routine cases close quickly and risky ones get the full arc; with the RATM for scoring risk; and with pre-committed escalation criteria and the escalation tripwire. The unit of work is the case, not the alert. Full entry: ASSURED terms.",
+    "definition": "A structured approach to security event triage in seven phases (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), grouped into three stages: Orient (A, S, S), Investigate (U, R) and Resolve (E, D). Every alert runs the phases in order and can stop where the answer is clear (see Closing Early). It pairs the phases with the RATM for scoring risk, and with pre-committed escalation criteria and the escalation tripwire. The unit of work is the alert. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -177,7 +177,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Admission Gate": {
     "term": "Admission Gate",
-    "definition": "In ASSURED, the seven organizational checks an AI assistant must pass before any case data reaches it, from an approved provider and data boundaries to least privilege with no outbound channel and a recorded human authorization. If any check is unapproved or unknown, the work follows the non-AI path. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the seven organizational checks an AI assistant must pass before any alert data reaches it, from an approved provider and data boundaries to least privilege with no outbound channel and a recorded human authorization. If any check is unapproved or unknown, the work follows the non-AI path. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -209,7 +209,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Agentic AI": {
     "term": "Agentic AI",
-    "definition": "Describes an AI system that plans and takes multi-step actions through tools (running queries, calling APIs, writing to systems) toward a goal, rather than answering a single prompt. Agentic triage tools enrich, query and draft verdicts on their own. In ASSURED they stay advisory above Level 0 parity, and their tool access is attack surface. See AI Agent and AI-assisted triage.",
+    "definition": "Describes an AI system that plans and takes multi-step actions through tools (running queries, calling APIs, writing to systems) toward a goal, rather than answering a single prompt. Agentic triage tools enrich, query and draft verdicts on their own. In ASSURED they stay advisory for anything that needs Uncover, Risk or Escalation, and their tool access is attack surface. See AI Agent and AI-assisted triage.",
     "source": "clear"
   },
   "AiTM Phishing": {
@@ -229,12 +229,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Alert De-duplication": {
     "term": "Alert De-duplication",
-    "definition": "Consolidating identical or related alerts into one queue item so the same activity is not triaged twice. ASSURED goes further: alerts that share an entity and time window, a campaign indicator or a vendor incident ID form one case, and the case is the unit of work. See Case.",
+    "definition": "Consolidating identical or related alerts into one queue item so the same activity is not triaged twice. ASSURED goes further: related alerts (those that share an entity and time window, a campaign indicator or a vendor incident ID) are worked together, and a duplicate is attached to the alert already being worked. See Attached to an Open Alert.",
     "source": "clear"
   },
   "Alert Fatigue": {
     "term": "Alert Fatigue",
-    "definition": "The loss of attention that sets in when analysts face more alerts than they can judge carefully: checks get skipped and real intrusions get waved through as noise. The fixes are upstream (tuning, grouping alerts into cases, a governed Level 0 path), not exhortation. A rising close rate on one rule with ever-shorter close notes is an early sign.",
+    "definition": "The loss of attention that sets in when analysts face more alerts than they can judge carefully: checks get skipped and real intrusions get waved through as noise. The fixes are upstream (tuning, working related alerts together, a governed automated close), not exhortation. A rising close rate on one rule with ever-shorter close notes is an early sign.",
     "source": "clear"
   },
   "Alert Parsing": {
@@ -244,12 +244,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Alert Validation": {
     "term": "Alert Validation",
-    "definition": "The Alert-phase step that asks whether the detection's reasons are supported by the evidence around it, before the analyst commits investigation time. Outcomes: likely true positive (proceed), benign true positive (document the authorized context), false positive (route to tuning), or cannot tell yet (proceed with the gap recorded).",
+    "definition": "The Alert-phase step that asks whether the activity is expected for this business, using what the alert itself shows. If it is expected and something in the alert tells it apart (a signed tool, a known path, a vendor destination), the alert closes at Alert as a false positive, with a tuning request for a narrow exclusion. If it is not expected, or you cannot tell, the alert moves on to Subject.",
     "source": "clear"
   },
   "Alerting and Detection Strategy (ADS)": {
     "term": "Alerting and Detection Strategy (ADS)",
-    "definition": "Palantir's documentation framework for a single detection (2017, MIT-licensed), in nine sections: Goal, Categorization, Strategy Abstract, Technical Context, Blind Spots and Assumptions, False Positives, Validation, Priority and Response. Alert reads it as the detection logic. An ADS describes one rule; a pattern entry is a governed close decision with discriminators, an owner and a second approver. See Standards mapping.",
+    "definition": "Palantir's documentation framework for a single detection (2017, MIT-licensed), in nine sections: Goal, Categorization, Strategy Abstract, Technical Context, Blind Spots and Assumptions, False Positives, Validation, Priority and Response. Alert reads it as the detection logic. An ADS describes one rule; a tuning request records one decision about changing it, with an owner and a review date. See Standards mapping.",
     "source": "clear"
   },
   "Amazon CloudWatch": {
@@ -387,6 +387,12 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "Open-source library of small, ATT&CK-mapped tests that reproduce individual techniques so teams can check whether detections fire.",
     "source": "cat-tool"
   },
+  "Attached to an Open Alert": {
+    "term": "Attached to an Open Alert",
+    "definition": "In ASSURED, a status, not a verdict: a duplicate or a related alert is attached to the alert already being worked. The attached alert keeps its own detection-axis verdict; the alert being worked carries the activity verdict. Related alerts are worked together, and the method needs no separate term for the group. Full entry: ASSURED terms.",
+    "source": "clear",
+    "methodTerm": true
+  },
   "Attack Chain": {
     "term": "Attack Chain",
     "definition": "The sequence of steps an attacker takes from initial access to their objective. Lockheed Martin's Cyber Kill Chain models it as seven ordered phases. MITRE ATT&CK's tactics are an unordered set of adversary goals that a real intrusion may skip or revisit, and the Unified Kill Chain merges the two views. Either lens lets defenders intervene at any link, not only the first.",
@@ -424,7 +430,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Automation": {
     "term": "Automation",
-    "definition": "Technology that performs security tasks with little human intervention: enrichment, correlation, routing, containment actions and, under governance, closes. In ASSURED, accountability is never delegated; execution may be, at Level 0 parity, when the pattern entry carries a machine-close flag, code evaluates the discriminators and the eligibility gate, humans sample the closes, reversal and miss rates are tracked, and a kill switch and a named owner exist. See the fast path.",
+    "definition": "Technology that performs security tasks with little human intervention: enrichment, correlation, routing, containment actions and, under governance, closes. In ASSURED, accountability is never delegated; execution may be, as a governed automated close: where a human could close the alert early, under an approved tuning decision with a named owner, code evaluates the condition, humans sample the closes, reversal and miss rates are tracked, and a kill switch exists. See Governed Automated Close and closing early.",
     "source": "clear"
   },
   "Automation Bias": {
@@ -449,7 +455,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Awareness (GDPR)": {
     "term": "Awareness (GDPR)",
-    "definition": "The moment a GDPR controller becomes aware of a personal-data breach, which starts the 72-hour clock to notify the supervisory authority (Art. 33). The EDPB treats awareness as a reasonable degree of certainty that a security incident has compromised personal data (Guidelines 9/2022), not final confirmation. A short investigation to establish that is allowed, but the clock does not wait for the case to close, so record the awareness timestamp in the case.",
+    "definition": "The moment a GDPR controller becomes aware of a personal-data breach, which starts the 72-hour clock to notify the supervisory authority (Art. 33). The EDPB treats awareness as a reasonable degree of certainty that a security incident has compromised personal data (Guidelines 9/2022), not final confirmation. A short investigation to establish that is allowed, but the clock does not wait for the alert to close, so record the awareness timestamp in the alert's record.",
     "source": "clear"
   },
   "Azure Activity Log": {
@@ -519,7 +525,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Benign-Confirmed": {
     "term": "Benign-Confirmed",
-    "definition": "In ASSURED, the activity-axis verdict for activity where nothing harmful or policy-relevant happened, and the evidence shows it. With authorized, the only activity verdict that can close at Level 0. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the activity-axis verdict for activity where nothing harmful or policy-relevant happened, and the evidence shows it. With authorized, the only activity verdicts an early close can carry. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -600,7 +606,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Break-glass rule (former name)": {
     "term": "Break-glass rule (former name)",
-    "definition": "The former name of the escalation tripwire: a confirmed escalation criterion makes the case P1 and escalates it immediately, from any phase. Renamed so that \"break-glass\" keeps its industry meaning, the emergency-access accounts used when the normal admin path is broken. See Escalation Tripwire and Escalation criteria. Full entry: ASSURED terms.",
+    "definition": "The former name of the escalation tripwire: a criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately. Renamed so that \"break-glass\" keeps its industry meaning, the emergency-access accounts used when the normal admin path is broken. See Escalation Tripwire and Escalation criteria. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -711,7 +717,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Capstone": {
     "term": "Capstone",
-    "definition": "In the ASSURED teaching kit, an unguided full-arc case scored blind against a fixed grid, with a late inject. See The capstone.",
+    "definition": "In the ASSURED teaching kit, an unguided exercise run through every phase and scored blind against a fixed grid, with a late inject. See The capstone.",
     "source": "clear"
   },
   "Carbon Black": {
@@ -729,12 +735,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "The system components, people and processes that store, process or transmit cardholder data or sensitive authentication data, plus system components with unrestricted connectivity to them (PCI DSS). Connected-to and security-impacting systems are in PCI scope but are not part of the CDE. An alert touching the CDE sets the regulatory flag in Scope.",
     "source": "clear"
   },
-  "Case": {
-    "term": "Case",
-    "definition": "In ASSURED, the unit of work: one or more alerts grouped because they share an entity and time window, a campaign indicator or a vendor incident ID. The riskiest member sets the case's depth level, and a grouped case never closes at Level 0 if any member fails eligibility. The activity verdict, priority and escalation decision are recorded once per case; each member alert keeps its own detection-axis verdict. See Correlated cases. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Cellebrite": {
     "term": "Cellebrite",
     "definition": "Mobile-device extraction and analysis suite (Inseyets, which includes UFED) covering a wide range of phones and apps.",
@@ -747,7 +747,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Chain of Custody": {
     "term": "Chain of Custody",
-    "definition": "The documented, unbroken record of who collected a piece of evidence, when, how, and every hand it passed through since, with hashes that show it was not altered. Triage starts the chain the moment it exports a log, captures memory or saves an email: record the source, the time, the tool and the hash in the case. Evidence without a chain is harder to use in legal, HR or regulatory proceedings. See Preserve before you contain.",
+    "definition": "The documented, unbroken record of who collected a piece of evidence, when, how, and every hand it passed through since, with hashes that show it was not altered. Triage starts the chain the moment it exports a log, captures memory or saves an email: record the source, the time, the tool and the hash with the alert's record. Evidence without a chain is harder to use in legal, HR or regulatory proceedings. See Preserve before you contain.",
     "source": "clear"
   },
   "Chainsaw": {
@@ -805,9 +805,21 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "A lure that tells the user to press Win+R (or open a terminal) and paste an attacker command, usually mshta or PowerShell, to \"verify they are human\" or \"fix\" an error; the user executes it themselves.",
     "source": "bad-term"
   },
+  "Close Sampling": {
+    "term": "Close Sampling",
+    "definition": "In ASSURED, a second analyst's re-check of a sample of early closes against the alert and its source data. A confirmed wrong close reopens the alert and is reviewed with the analyst who made it. If one tuning decision keeps producing wrong closes, it goes back to detection engineering for review. Full entry: ASSURED terms.",
+    "source": "clear",
+    "methodTerm": true
+  },
+  "Closing Early": {
+    "term": "Closing Early",
+    "definition": "In ASSURED, stopping the arc before Uncover because the answer is already clear. Every alert runs the phases in order and may stop at the earliest one that answers the question. At Alert, the alert's own data and an understanding of the business show the activity is expected: a false positive, with a tuning request. At Subject or Scope, the alert can be a true or false positive, but it is always benign. Otherwise it continues through Uncover, Risk, Escalation and Documentation, because malicious needs Uncover. A close at an early phase is a close, not an escalation decision. See Closing early. Full entry: ASSURED terms.",
+    "source": "clear",
+    "methodTerm": true
+  },
   "Closure Check": {
     "term": "Closure Check",
-    "definition": "In ASSURED, the five conditions a documented close must meet: no criterion confirmed or open as a suspicion; the cell allows it; no persistence or credential access in the evidence examined; the case's own alternatives checked clean; every gap named, with reopen triggers. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the five conditions a documented close must meet: no criterion confirmed or open as a suspicion; the cell allows it (P4, or a P3 whose re-score trigger came back clean); no persistence or credential access in the evidence examined; the alert's own alternatives checked clean; every gap named, with reopen triggers. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -903,7 +915,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Communication Record": {
     "term": "Communication Record",
-    "definition": "In ASSURED, section 9 of the handoff packet and the matching part of a closure record: who was told what, by whom, on which channel and when, including contacts deliberately not made. See Talking to people during triage.",
+    "definition": "In ASSURED, section 9 of the handoff packet and the matching part of the alert's close record: who was told what, by whom, on which channel and when, including contacts deliberately not made. See Talking to people during triage.",
     "source": "clear",
     "methodTerm": true
   },
@@ -934,7 +946,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Computer Security Incident Response Team (CSIRT)": {
     "term": "Computer Security Incident Response Team (CSIRT)",
-    "definition": "The team that owns incident response once an incident is declared; also called a CIRT or IRT, and at national level often a CERT. In ASSURED it is the IR that escalation hands to: triage owns the case until the CSIRT accepts the handoff packet.",
+    "definition": "The team that owns incident response once an incident is declared; also called a CIRT or IRT, and at national level often a CERT. In ASSURED it is the IR that escalation hands to: triage owns the alert until the CSIRT accepts the handoff packet.",
     "source": "clear"
   },
   "Confabulation": {
@@ -944,7 +956,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Confidence Rubric": {
     "term": "Confidence Rubric",
-    "definition": "In ASSURED, the single scale for analytic confidence, used by Subject's entity verdicts, Uncover's evidence chain, Risk's record and the handoff packet. High: direct evidence from a source trusted for that kind of claim, corroborated independently, with plausible alternatives tested and ruled out. Medium: single-source evidence or strong inference, with nothing contradicting it. Low: circumstantial or incomplete evidence, with material gaps open. Label each claim, not the case, and round down when between levels. Confidence sits beside likelihood and never replaces it. See the confidence rubric. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the single scale for analytic confidence. It is recorded at Risk, beside the matrix cell, and again at closure, not at the earlier phases; Uncover judges whether a criterion is confirmed against the same scale. High: direct evidence from a source trusted for that kind of claim, corroborated independently, with plausible alternatives tested and ruled out. Medium: single-source evidence or strong inference, with nothing contradicting it. Low: circumstantial or incomplete evidence, with material gaps open. Label each claim, not the alert, and round down when between levels. Confidence sits beside likelihood and never replaces it. See the confidence rubric. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -960,7 +972,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Confirmed": {
     "term": "Confirmed",
-    "definition": "In ASSURED, supported at High confidence on the confidence rubric. A confirmed escalation criterion fires the escalation tripwire and makes the case P1 from any phase. Below High the claim is a suspicion, and suspicion refines Scope instead of escalating. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, supported at High confidence on the confidence rubric. A criterion confirmed in Uncover triggers the escalation tripwire. Below High the claim is a suspicion, and suspicion sends the analyst back through Scope and Uncover instead of escalating. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -977,7 +989,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Contained by Control": {
     "term": "Contained by Control",
-    "definition": "In ASSURED, the path for malicious activity a control blocked or quarantined, with no execution or follow-on evidence: the case is recorded at P3 or P4 and becomes a pattern-entry candidate, not a page to IR. Any sign of execution or follow-on activity takes the case off this path, and if a criterion is then confirmed, the escalation tripwire applies. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the path for malicious activity a control blocked or quarantined, with no execution or follow-on evidence: the alert is recorded at P3 or P4, with a tuning request if the detection should treat it differently, and does not page IR. Any sign of execution or follow-on activity takes the alert off this path, and if a criterion is then confirmed in Uncover, the escalation tripwire applies. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1033,7 +1045,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Cortex XSOAR": {
     "term": "Cortex XSOAR",
-    "definition": "Palo Alto Networks' SOAR (formerly Demisto, acquired 2019): case management, threat-intel management, playbook automation, and 900+ prebuilt integration packs. Palo Alto now markets Cortex AgentiX as its next generation (AI-agent automation), and SOAR is also built into Cortex XSIAM.",
+    "definition": "Palo Alto Networks' SOAR (formerly Demisto, acquired 2019): case management (the vendor's term for its alert queue), threat-intel management, playbook automation, and 900+ prebuilt integration packs. Palo Alto now markets Cortex AgentiX as its next generation (AI-agent automation), and SOAR is also built into Cortex XSIAM.",
     "source": "cat-tool"
   },
   "Cozy Bear": {
@@ -1255,7 +1267,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "De-escalation": {
     "term": "De-escalation",
-    "definition": "In ASSURED, the explicit path back down: a priority moves down only with a named reason in the case and the same stakeholder notification an upgrade would get. A confirmed criterion is downgraded only by the receiving owner, after receipt. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the explicit path back down: a priority moves down only with a named reason in the record and the same stakeholder notification an upgrade would get. A confirmed criterion is downgraded only by the receiving owner, after receipt. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1309,15 +1321,9 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "Malware deliberately waits (sleep calls, scheduled tasks, ping loops, API hammering) before acting, so automated sandboxes time out before they see malicious behaviour. ATT&CK T1678 Delay Execution; also called time-based evasion. Waiting for user input such as mouse clicks or a document closing is a separate check, T1497.002 User Activity Based Checks.",
     "source": "bad-term"
   },
-  "Depth Ladder": {
-    "term": "Depth Ladder",
-    "definition": "In ASSURED, the per-case choice of how much process a case gets: Level 0 (pattern close, about five minutes), Level 1 (standard triage, about 15 to 45 minutes) or Level 2 (the full arc of seven phases). Depth is chosen at intake and only ratchets up within a case; depth and urgency are separate decisions, so a confirmed criterion escalates from any level. See the fast path. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Desk Card": {
     "term": "Desk Card",
-    "definition": "The whole method on one printable page: what each phase asks and produces, the matrix and clocks, the escalation checklist, the confidence rubric, the depth ladder and the closure review. It reminds; the chapters teach.",
+    "definition": "The whole method on one printable page: what each phase asks and produces, the matrix and clocks, the escalation checklist, the confidence rubric, when to close early and the closure review. It reminds; the chapters teach.",
     "source": "assured",
     "methodTerm": true
   },
@@ -1411,15 +1417,9 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "Under the HIPAA Breach Notification Rule, a breach counts as discovered on the first day it is known to the covered entity, or would have been known with reasonable diligence, by any workforce member or agent other than the person who committed it (45 CFR 164.404(a)(2)). Discovery starts the 60-day outer limit for notifying individuals, so the triage record's first-knowledge timestamp matters.",
     "source": "clear"
   },
-  "Discriminator": {
-    "term": "Discriminator",
-    "definition": "In ASSURED, a named, checkable fact that separates a documented benign pattern from its malicious lookalike. A Level 0 close requires every discriminator in the pattern entry to check out against its source system; one failure moves the case to Level 1. See the fast path. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Documented Close": {
     "term": "Documented Close",
-    "definition": "In ASSURED, a first-class verdict, not the absence of an escalation, held to the same evidence standard. It passes the closure check, names its open uncertainty and writes its reopen conditions. Most triaged cases end here. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, a first-class outcome, not the absence of an escalation, held to the same evidence standard. A close at Alert, Subject or Scope is also a documented close, in the alert's close record. It passes the closure check, names its open uncertainty and writes its reopen conditions. Most triaged alerts end here. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1535,7 +1535,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "E Rule": {
     "term": "E Rule",
-    "definition": "In ASSURED, Escalation's one rule: escalate if a criterion is confirmed or the matrix places the case at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way. See The E rule. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, Escalation's one rule: escalate if a criterion is confirmed or the matrix places the alert at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way. See The E rule. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1568,12 +1568,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "term": "Electron Framework",
     "definition": "A framework for building desktop applications from web technologies; Slack, VS Code, and Cursor are Electron apps. It matters in triage because Electron apps legitimately spawn helper processes with long vendor-standard command lines and sometimes disabled sandboxes. That looks like post-exploitation tooling, but it is normal. The real tell is lineage: a helper, or a helper's child, whose lineage does not trace back to its own app's main process. Extension hosts legitimately launch children of their own (language servers, agent runtimes, git), so judge each child by its identity, signature and path.",
     "source": "clear"
-  },
-  "Eligibility Gate": {
-    "term": "Eligibility Gate",
-    "definition": "In ASSURED, the three checks a case's subject must pass before a Level 0 close, each proven from its source system: not a crown-jewel asset; not a privileged identity, and not automation with deploy, signing, secrets or repository-write capability; no regulated data in reach. Unknown fails the gate. A failed item moves the case up the ladder, and a crown-jewel subject or privileged identity goes straight to Level 2. See the fast path. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "EmPyre / Empire": {
     "term": "EmPyre / Empire",
@@ -1657,13 +1651,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Escalation": {
     "term": "Escalation",
-    "definition": "The sixth phase (E), and the one that decides. Its question: close or escalate, and who needs to know? Risk recommends; Escalation makes and records the call by the E rule. A documented close is one of its two outcomes, not the absence of one. Early exits (a Level 0 close, or an escalation tripwire fired in an earlier phase) are early escalation decisions, recorded in the same fields.",
+    "definition": "The sixth phase (E), and the one that decides. Its question: close or escalate, and who needs to know? Risk recommends; Escalation makes and records the call by the E rule. A documented close is one of its two outcomes, not the absence of one. Escalation only follows Uncover and Risk: Alert, Subject and Scope never escalate. A close at one of those earlier phases is a close, recorded in the alert's close record, not an escalation decision.",
     "source": "assured",
     "methodTerm": true
   },
   "Escalation (phase)": {
     "term": "Escalation (phase)",
-    "definition": "In ASSURED, the E phase: close or escalate, and who needs to know? It makes and records the decision Risk recommended, by the E rule, and leads with the documented close as a first-class outcome. Early exits (a Level 0 close, an escalation-tripwire escalation) are early escalation decisions. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the E phase: close or escalate, and who needs to know? It makes and records the decision Risk recommended, by the E rule, and leads with the documented close as a first-class outcome. Escalation only follows Uncover and Risk: Alert, Subject and Scope never escalate, and a close at one of them is a close, recorded in the alert's close record, not an escalation decision. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1674,18 +1668,18 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Escalation Criteria": {
     "term": "Escalation Criteria",
-    "definition": "In ASSURED, the four canonical categories checked at every phase: confirmed malicious activity not fully contained by a control; high impact on business-critical systems; lateral movement or exfiltration; an ongoing or widespread campaign. Each counts only when confirmed. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the four canonical categories checked on what Uncover finds and again at Risk: confirmed malicious activity not fully contained by a control; high impact on business-critical systems; lateral movement or exfiltration; an ongoing or widespread campaign. Each counts only when confirmed. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Escalation Matrix": {
     "term": "Escalation Matrix",
-    "definition": "A pre-agreed table mapping triage outcomes to who gets engaged, how, and how fast. In ASSURED the triage matrix gives a priority (P1 to P4) and a recommended move, and Escalation applies one rule: escalate if a criterion is confirmed or the case sits at P1 or P2; at P3, keep working to the named re-score trigger, then close or escalate; close at P4. It is keyed on pre-committed criteria and priority (how fast someone must act), not severity alone. A confirmed criterion escalates from any phase under the escalation tripwire. See Escalation criteria. Full entry: ASSURED terms.",
+    "definition": "A pre-agreed table mapping triage outcomes to who gets engaged, how, and how fast. In ASSURED the triage matrix gives a priority (P1 to P4) and a recommended move, and Escalation applies one rule: escalate if a criterion is confirmed or the alert sits at P1 or P2; at P3, keep working to the named re-score trigger, then close or escalate; close at P4. It is keyed on pre-committed criteria and priority (how fast someone must act), not severity alone. A criterion confirmed in Uncover escalates immediately under the escalation tripwire. See Escalation criteria. Full entry: ASSURED terms.",
     "source": "clear"
   },
   "Escalation Tripwire": {
     "term": "Escalation Tripwire",
-    "definition": "ASSURED's rule that a confirmed escalation criterion escalates immediately, from any phase, and makes the case P1 whatever its matrix cell. Confirmed means supported at High confidence on the shared confidence rubric; suspicion refines Scope and re-runs the loop instead. Always written with \"escalation\", because Tripwire is also a file-integrity product. Formerly called the break-glass rule. See Escalation criteria. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the rule that a criterion confirmed in Uncover makes the alert P1 whatever the matrix cell: go straight to Risk and escalate immediately. Confirmed means supported at High confidence on the shared confidence rubric; suspicion sends the analyst back through Scope and Uncover instead. Alert, Subject and Scope never escalate; they can raise urgency (work the alert now), nothing more. Always written with \"escalation\", because Tripwire is also a file-integrity product. Formerly called the break-glass rule. See Escalation criteria. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -1711,7 +1705,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Event Correlation": {
     "term": "Event Correlation",
-    "definition": "Linking events from different sources through shared entities and time to see one chain of activity: a phishing click, a sign-in from a new ASN, a new mailbox rule. It depends on normalized fields and synchronized clocks. In ASSURED, Uncover correlates evidence into one timeline per case. See Correlation and the timeline.",
+    "definition": "Linking events from different sources through shared entities and time to see one chain of activity: a phishing click, a sign-in from a new ASN, a new mailbox rule. It depends on normalized fields and synchronized clocks. In ASSURED, Uncover correlates evidence into one timeline per alert. See Correlation and the timeline.",
     "source": "clear"
   },
   "Event ID": {
@@ -1721,7 +1715,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Event Time vs Ingest Time": {
     "term": "Event Time vs Ingest Time",
-    "definition": "When the source recorded an event versus when the SIEM received it: in ECS, @timestamp versus event.ingested; in Splunk, _time versus _indextime; in Microsoft Sentinel, TimeGenerated versus ingestion_time(). A batch of late-arriving events can look like a burst in ingest time. See Case D.",
+    "definition": "When the source recorded an event versus when the SIEM received it: in ECS, @timestamp versus event.ingested; in Splunk, _time versus _indextime; in Microsoft Sentinel, TimeGenerated versus ingestion_time(). A batch of late-arriving events can look like a burst in ingest time. See Example D.",
     "source": "clear"
   },
   "Event Triage": {
@@ -1773,12 +1767,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "term": "Exfiltration to Cloud Storage",
     "definition": "Bulk upload or sync of stolen data to a cloud storage service (MEGA, Dropbox, a cloud bucket) with tools such as rclone.",
     "source": "bad-term"
-  },
-  "Expected-Change Record": {
-    "term": "Expected-Change Record",
-    "definition": "In ASSURED, the privileged counterpart of a pattern entry: a record, linked to its change ticket, of the checks a recurring privileged change needs. It speeds the Level 2 pass; it never closes a case at Level 0. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "Expel": {
     "term": "Expel",
@@ -1882,7 +1870,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "False-Benign Rate": {
     "term": "False-Benign Rate",
-    "definition": "Of the cases in an alert class whose settled activity verdict is malicious or policy violation, the share an assistant recommended, or an automation executed, as a benign close. The denominator is the malicious cases, not all cases. Report it per class with its n, never pooled. See Governing automated triage.",
+    "definition": "Of the alerts in an alert class whose settled activity verdict is malicious or policy violation, the share an assistant recommended, or an automation executed, as a benign close. The denominator is the malicious alerts, not all alerts. Report it per class with its n, never pooled. See Governing automated triage.",
     "source": "clear"
   },
   "False-Positive-as-Finding": {
@@ -1914,7 +1902,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Feedback Loop": {
     "term": "Feedback Loop",
-    "definition": "Routing what triage learns to the people who can act on it: false positives to detection engineering as tuning requests, benign true positives to the pattern library, coverage gaps to telemetry owners, handoff rework to the SOC lead. A SOC without one closes the same noise forever.",
+    "definition": "Routing what triage learns to the people who can act on it: false positives to detection engineering as tuning requests, benign true positives to detection engineering as context for a scoped, expiring exception, coverage gaps to telemetry owners, handoff rework to the SOC lead. A SOC without one closes the same noise forever.",
     "source": "clear"
   },
   "File Extension Spoofing": {
@@ -1936,12 +1924,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "term": "Firewall",
     "definition": "A control that allows or blocks traffic by rule, at the network edge, between segments, or on the host. Its logs are evidence: allowed connections show what got through, denied ones show what was tried. A block means one attempt was stopped, not that the host is clean.",
     "source": "clear"
-  },
-  "Five-Field Record": {
-    "term": "Five-Field Record",
-    "definition": "In ASSURED, Level 0's entire documentation: Alert, Pattern, Checks, Verdict, Closure. A case that cannot be honestly captured in five fields does not belong at Level 0. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "Fluentd": {
     "term": "Fluentd",
@@ -1998,12 +1980,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Gemini in Security Operations": {
     "term": "Gemini in Security Operations",
-    "definition": "Google's generative-AI assistance inside Google Security Operations: natural-language search, case summaries, detection authoring and agentic alert triage.",
+    "definition": "Google's generative-AI assistance inside Google Security Operations: natural-language search, alert and case summaries, detection authoring and agentic alert triage.",
     "source": "cat-tool"
   },
   "General Data Protection Regulation (GDPR)": {
     "term": "General Data Protection Regulation (GDPR)",
-    "definition": "EU/EEA regulation on processing personal data. It applies where an Article 3 nexus exists (an EU/EEA establishment, offering goods or services to people in the EU, or monitoring their behavior). A personal-data breach must be reported to the supervisory authority within 72 hours of the controller becoming aware of it (Art. 33). Awareness means a reasonable degree of certainty that a security incident has compromised personal data (EDPB Guidelines 9/2022), not final confirmation, so the awareness timestamp belongs in the case record.",
+    "definition": "EU/EEA regulation on processing personal data. It applies where an Article 3 nexus exists (an EU/EEA establishment, offering goods or services to people in the EU, or monitoring their behavior). A personal-data breach must be reported to the supervisory authority within 72 hours of the controller becoming aware of it (Art. 33). Awareness means a reasonable degree of certainty that a security incident has compromised personal data (EDPB Guidelines 9/2022), not final confirmation, so the awareness timestamp belongs in the alert's record.",
     "source": "clear"
   },
   "Generative AI": {
@@ -2028,7 +2010,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Golden Set": {
     "term": "Golden Set",
-    "definition": "A held-out set of your own closed cases with settled verdicts, used to evaluate an AI assistant or automation before and after every change. It covers each alert class with the hard cases: confirmed malicious cases, benign true positives that look malicious, false positives, past misses, injection-laced samples and cases whose right answer is undetermined. See Governing automated triage.",
+    "definition": "A held-out set of your own closed alerts with settled verdicts, used to evaluate an AI assistant or automation before and after every change. It covers each alert class with the hard ones: confirmed malicious alerts, benign true positives that look malicious, false positives, past misses, injection-laced samples and alerts whose right answer is undetermined. See Governing automated triage.",
     "source": "clear"
   },
   "Golden Ticket Attack": {
@@ -2053,7 +2035,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Google Security Operations SOAR (formerly Siemplify / Chronicle SOAR)": {
     "term": "Google Security Operations SOAR (formerly Siemplify / Chronicle SOAR)",
-    "definition": "SOAR with case management, playbooks, and analyst dashboards; integrated with Google SecOps (Chronicle) telemetry. Siemplify acquired by Google, 2022; fully integrated into Google SecOps.",
+    "definition": "SOAR with case management (its term for the alert queue), playbooks, and analyst dashboards; integrated with Google SecOps (Chronicle) telemetry. Siemplify acquired by Google, 2022; fully integrated into Google SecOps.",
     "source": "cat-tool"
   },
   "Google Threat Intelligence": {
@@ -2065,6 +2047,12 @@ export const glossary: Record<string, GlossaryEntry> = {
     "term": "Google Workspace security (Gmail)",
     "definition": "Gmail's built-in protections plus the Workspace security center and investigation tool, which search message, login and Drive events across the domain.",
     "source": "cat-tool"
+  },
+  "Governed Automated Close": {
+    "term": "Governed Automated Close",
+    "definition": "In ASSURED, the boundary for machine execution: a machine may close an alert early only where a human could close it early, and only under an approved tuning decision (a tuning request that detection engineering has approved). The decision has a named owner and a review date; code evaluates the condition against an authoritative source; humans sample the closes; reversal and miss rates are tracked; and a kill switch exists. It is off by default for each decision. Anything that needs Uncover, Risk or Escalation stays with the analyst, and AI assistants remain advisory there. See Governing automated triage. Full entry: ASSURED terms.",
+    "source": "clear",
+    "methodTerm": true
   },
   "Grader Calibration": {
     "term": "Grader Calibration",
@@ -2108,7 +2096,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Handback": {
     "term": "Handback",
-    "definition": "A receiving owner returning an escalated case to the sending tier with a named reason: the evidence chain is missing, the criteria or the cell are not supported, or the problem is detection tuning. Recorded on the packet's receipt and counted by reason. See Case D.",
+    "definition": "A receiving owner returning an escalated alert to the sending tier with a named reason: the evidence chain is missing, the criteria or the cell are not supported, or the problem is detection tuning. Recorded on the packet's receipt and counted by reason. See Example D.",
     "source": "clear"
   },
   "Handoff Anchoring": {
@@ -2118,7 +2106,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Handoff Packet": {
     "term": "Handoff Packet",
-    "definition": "In ASSURED, the structured deliverable an escalation produces: case metadata and a receipt, then nine sections (case summary, timeline, entities, evidence chain, risk verdict, containment actions taken, artifacts, open questions, communication record). It lets the receiver start where triage stopped and doubles as the documentation record; a close produces a closure record instead. See The handoff packet. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the escalation record: an alert-metadata header and a receipt, then nine sections (alert summary, timeline, entities, evidence chain, risk verdict, containment actions taken, artifacts, open questions, communication record). It is the one handoff the method asks for. It lets the receiver start where triage stopped without a call back to the analyst, and doubles as the documentation record; a close produces the alert's close record instead. See The handoff packet. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -2159,7 +2147,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "High-Impact Clock": {
     "term": "High-Impact Clock",
-    "definition": "In ASSURED, the override that keeps a High-impact case whose likelihood is genuinely Low at P3 but re-scores it within hours, 4 by default, with named upgrade triggers. Low because the evidence is missing is unknown, not Low: that case reads High/Medium, P2. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the override that keeps a High-impact alert whose likelihood is genuinely Low at P3 but re-scores it within hours, 4 by default, with named upgrade triggers. Low because the evidence is missing is unknown, not Low: that alert reads High/Medium, P2. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -2216,7 +2204,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Identity Provider (IdP)": {
     "term": "Identity Provider (IdP)",
-    "definition": "The service that authenticates users and issues the tokens or assertions other applications trust: Microsoft Entra ID, Okta, Google Workspace, Ping. Its sign-in and audit logs are first-class evidence in identity, SaaS and cloud cases, and an IdP compromise reaches every federated app. See Federation and Single Sign-On (SSO).",
+    "definition": "The service that authenticates users and issues the tokens or assertions other applications trust: Microsoft Entra ID, Okta, Google Workspace, Ping. Its sign-in and audit logs are first-class evidence in identity, SaaS and cloud alerts, and an IdP compromise reaches every federated app. See Federation and Single Sign-On (SSO).",
     "source": "clear"
   },
   "Identity Threat Detection and Response (ITDR)": {
@@ -2257,7 +2245,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Incident": {
     "term": "Incident",
-    "definition": "An occurrence that actually or imminently jeopardizes, without lawful authority, the confidentiality, integrity, or availability of information or an information system, or that violates (or imminently threatens to violate) law, security policies, security procedures, or acceptable-use policies (NIST SP 800-61r3). In ASSURED an event becomes an incident when it is declared (in the three-tier model, usually by Tier 2 or the IR lead after escalation), not when the alert fires; escalation hands IR a case. Not every incident has an external adversary: a misdirected file of customer data qualifies.",
+    "definition": "An occurrence that actually or imminently jeopardizes, without lawful authority, the confidentiality, integrity, or availability of information or an information system, or that violates (or imminently threatens to violate) law, security policies, security procedures, or acceptable-use policies (NIST SP 800-61r3). In ASSURED an event becomes an incident when it is declared (in the three-tier model, usually by Tier 2 or the IR lead after escalation), not when the alert fires; escalation hands IR the alert. Not every incident has an external adversary: a misdirected file of customer data qualifies.",
     "source": "clear"
   },
   "Incident Command": {
@@ -2267,7 +2255,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Incident Declaration": {
     "term": "Incident Declaration",
-    "definition": "The formal call that a case is an incident, which mobilizes incident response and its command structure. In ASSURED it is not the analyst's escalation: escalation hands IR a case with its packet, and whether that case becomes a declared incident is the call of the role the protocol names (Tier 2 or the IR lead). Notification clocks are tracked separately, since many start at awareness, before any declaration. See Triage vs. incident response.",
+    "definition": "The formal call that an alert is an incident, which mobilizes incident response and its command structure. In ASSURED it is not the analyst's escalation: escalation hands IR the alert with its packet, and whether it becomes a declared incident is the call of the role the protocol names (Tier 2 or the IR lead). Notification clocks are tracked separately, since many start at awareness, before any declaration. See Triage vs. incident response.",
     "source": "clear"
   },
   "Incident Response": {
@@ -2287,7 +2275,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Indirect Prompt Injection": {
     "term": "Indirect Prompt Injection",
-    "definition": "An attack that plants instructions in content an AI system will read later (an email, a document, a log field, a web page), so the content steers the model instead of the user (OWASP LLM01:2025; MITRE ATLAS AML.T0051.001). In a SOC the attacker controls much of what an assistant reads, so an assistant with tools or outbound channels can be turned against the case. See Prompt Injection in the B.A.D. glossary and AI-assisted triage.",
+    "definition": "An attack that plants instructions in content an AI system will read later (an email, a document, a log field, a web page), so the content steers the model instead of the user (OWASP LLM01:2025; MITRE ATLAS AML.T0051.001). In a SOC the attacker controls much of what an assistant reads, so an assistant with tools or outbound channels can be turned against the analyst. See Prompt Injection in the B.A.D. glossary and AI-assisted triage.",
     "source": "clear"
   },
   "Information Sharing and Analysis Centers (ISACs)": {
@@ -2337,7 +2325,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Insider Risk Management (IRM)": {
     "term": "Insider Risk Management (IRM)",
-    "definition": "The program and tool category that watches for insider risk: user and entity behavior analytics (UEBA), data loss prevention (DLP) and privileged access management (PAM), often joined to HR data through connectors. It is deployed only after legal and privacy review (and works-council review where one exists), and it is the route by which HR-held context reaches a case.",
+    "definition": "The program and tool category that watches for insider risk: user and entity behavior analytics (UEBA), data loss prevention (DLP) and privileged access management (PAM), often joined to HR data through connectors. It is deployed only after legal and privacy review (and works-council review where one exists), and it is the route by which HR-held context reaches an alert's record.",
     "source": "bad-term"
   },
   "Insider Threat": {
@@ -2352,13 +2340,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Insider-Risk Route": {
     "term": "Insider-Risk Route",
-    "definition": "In ASSURED, the path for cases whose subject is an employee or contractor: the IR lead, the insider-program lead (or HR) and legal on one bridge, with visibility restricted. Analysts record observable technical activity; HR-held context reaches the case only through this route, never as analyst-collected notes. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the path for alerts whose subject is an employee or contractor: the IR lead, the insider-program lead (or HR) and legal on one bridge, with visibility restricted. Analysts record observable technical activity; HR-held context reaches the record only through this route, never as analyst-collected notes. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Intake Channel": {
     "term": "Intake Channel",
-    "definition": "The route by which a case enters triage: a detection, a user report, an external notification, a bug-bounty or disclosure report, a hunt finding, a provider escalation or an internal referral. For any channel other than a detection, the Alert question becomes \"what was reported, by whom, and what can we verify independently?\" See Intake beyond detections.",
+    "definition": "The route by which an alert enters triage: a detection, a user report, an external notification, a bug-bounty or disclosure report, a hunt finding, a provider escalation or an internal referral. For any channel other than a detection, the Alert question becomes \"what was reported, by whom, and what can we verify independently?\" See Intake beyond detections.",
     "source": "clear"
   },
   "Integrated Development Environment (IDE)": {
@@ -2408,18 +2396,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Intrusion Prevention System (IPS)": {
     "term": "Intrusion Prevention System (IPS)",
-    "definition": "An inline IDS that blocks the traffic it matches. A blocked exploit with no execution or follow-on evidence is contained by control: recorded at P3 or P4 and proposed as a pattern-entry candidate, not paged to IR. Confirm the block covered every path, since the same source may have tried another.",
+    "definition": "An inline IDS that blocks the traffic it matches. A blocked exploit with no execution or follow-on evidence is contained by control: recorded at P3 or P4, with a tuning request if the detection should treat it differently, not paged to IR. Confirm the block covered every path, since the same source may have tried another.",
     "source": "clear"
-  },
-  "Invalidation Trigger": {
-    "term": "Invalidation Trigger",
-    "definition": "In ASSURED, an event that forces immediate re-review of a pattern entry, with its closes moving to Level 1 meanwhile: the linked rule changed, the asset group was re-tagged, abuse of the pattern was observed, or an AI-matched entry's model, prompt or tool changed. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "Investigation Loop": {
     "term": "Investigation Loop",
-    "definition": "In ASSURED, the deliberate cycle Scope, Uncover, Risk: Risk findings send the analyst back for more evidence, a new entity re-enters Subject briefly, and Scope redraws the boundary, until the residual risk is understood or a confirmed criterion hands the case to IR. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the deliberate cycle Scope, Uncover, Risk: Risk findings send the analyst back to Uncover for more evidence, a new entity re-enters Subject briefly, and Scope redraws the boundary, until the residual risk is understood or a criterion confirmed in Uncover sends the alert straight to Risk and on to escalation. Confidence is recorded when the loop ends, at Risk. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -2500,7 +2482,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Kill Switch": {
     "term": "Kill Switch",
-    "definition": "(1) In automation governance, the control that stops a machine from closing or acting and routes the queue back to analysts. ASSURED expects it at three scopes (per pattern entry, per automation or agent, global), held by a named owner and pulled in a test every quarter. See Governing automated triage. (2) In malware, a condition that makes the code stop, such as the domain that halted WannaCry's spread.",
+    "definition": "(1) In automation governance, the control that stops a machine from closing or acting and routes the queue back to analysts. ASSURED expects it at three scopes (per tuning decision, per automation or agent, global), held by a named owner and pulled in a test every quarter. See Governing automated triage. (2) In malware, a condition that makes the code stop, such as the domain that halted WannaCry's spread.",
     "source": "clear"
   },
   "Known Exploited Vulnerabilities (KEV) Catalog": {
@@ -2566,7 +2548,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Legal Hold": {
     "term": "Legal Hold",
-    "definition": "A directive, usually from legal counsel, to preserve information relevant to actual or reasonably anticipated litigation or investigation, suspending normal deletion and retention rules. A hold can attach to the logs, mailboxes and devices in a case; once one exists, nothing in its scope may be wiped, reimaged or allowed to roll off without counsel's sign-off.",
+    "definition": "A directive, usually from legal counsel, to preserve information relevant to actual or reasonably anticipated litigation or investigation, suspending normal deletion and retention rules. A hold can attach to the logs, mailboxes and devices in an alert or incident; once one exists, nothing in its scope may be wiped, reimaged or allowed to roll off without counsel's sign-off.",
     "source": "clear"
   },
   "LenelS2": {
@@ -2576,71 +2558,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Lessons Learned": {
     "term": "Lessons Learned",
-    "definition": "The post-incident step, in the NIST and SANS lifecycles alike, that turns a case into changes to detections, playbooks, controls and training. Triage records feed it, so a well-written closure record or handoff packet is what makes the lesson findable later. See Post-Mortem.",
+    "definition": "The post-incident step, in the NIST and SANS lifecycles alike, that turns an incident into changes to detections, playbooks, controls and training. Triage records feed it, so a well-written closure record or handoff packet is what makes the lesson findable later. See Post-Mortem.",
     "source": "clear"
   },
   "Lethal Trifecta": {
     "term": "Lethal Trifecta",
     "definition": "An AI agent that combines three capabilities: access to private data, exposure to untrusted content, and a way to send data out (links or images it renders, web fetches, email, tool calls). With all three, a prompt injection hidden in the untrusted content can make the agent read the private data and send it to the attacker. Removing any one leg breaks that path. The name is Simon Willison's (June 2025). A triage assistant holds the first two legs by design, so ASSURED's admission gate removes the third; see Governing automated triage.",
     "source": "bad-term"
-  },
-  "Level 0": {
-    "term": "Level 0",
-    "definition": "In ASSURED, the pattern-close rung of the depth ladder: a case that matches a current, approved pattern entry, passes the eligibility gate and checks out on every discriminator closes in about five minutes with a five-field record. The close is an early escalation decision. A failed discriminator moves the case to Level 1. See the fast path. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Level 0 (Pattern Close)": {
-    "term": "Level 0 (Pattern Close)",
-    "definition": "The five-minute rung, for a case that matches a current entry in the pattern library. The subject passes the eligibility gate, every discriminator checks out against its source system, and nothing about the case is novel. Only the authorized and benign-confirmed activity verdicts close here. The close is an early escalation decision, recorded in the five-field record.",
-    "source": "assured",
-    "methodTerm": true
-  },
-  "Level 0 Audit Sample": {
-    "term": "Level 0 Audit Sample",
-    "definition": "In ASSURED, the weekly re-check of Level 0 closes: a second analyst re-verifies a random sample against raw telemetry, at least one close per pattern entry. A confirmed false close suspends the entry. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Level 0 Parity": {
-    "term": "Level 0 Parity",
-    "definition": "In ASSURED, the boundary for machine execution: a machine may close a case only where a human could close it at Level 0, under the same governed pattern entry, and only when every condition holds: the entry carries the machine-close flag; discriminators are evaluated by code; the eligibility gate is enforced; humans QA-sample the closes; reversal and miss rates are tracked; a kill switch and a named owner exist. Above it, AI assistants are advisory. See Governing automated triage. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Level 0 Reversal Rate": {
-    "term": "Level 0 Reversal Rate",
-    "definition": "Level 0 closes overturned on re-verification, divided by closes re-verified, per pattern entry. One confirmed false close reaches the default reversal threshold and suspends the entry. See Measuring triage.",
-    "source": "clear"
-  },
-  "Level 1": {
-    "term": "Level 1",
-    "definition": "In ASSURED, standard triage: the compressed pass, about 15 to 45 minutes, for a case with no matching pattern entry (or one failed discriminator) and a bounded blast radius. Every phase runs; several collapse into single moves. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Level 1 (Standard Triage)": {
-    "term": "Level 1 (Standard Triage)",
-    "definition": "The compressed pass, about 15 to 45 minutes, for a case with no matching pattern (or one failed discriminator) and a bounded blast radius: a single subject, ordinary privilege, and nothing suggesting the activity touched regulated data. Every phase runs; several collapse into single moves, and Uncover narrows to the one question the verdict turns on.",
-    "source": "assured",
-    "methodTerm": true
-  },
-  "Level 2": {
-    "term": "Level 2",
-    "definition": "In ASSURED, the full arc of seven phases, about 25 to 80 minutes for a senior analyst. Any one trigger suffices: a crown-jewel subject, a privileged identity, or regulated data plausibly accessed by the activity under review; a second subject; a novel detection or a correlated chain; anything Level 1 could not resolve. Regulated data merely in reach is a Scope flag. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Level 2 (Full Arc)": {
-    "term": "Level 2 (Full Arc)",
-    "definition": "The seven phases as the chapters teach them, about 25 to 80 minutes for a senior analyst. Any one trigger suffices: a crown-jewel subject, a privileged identity, or regulated data plausibly accessed by the activity under review; a second subject; a novel detection or a correlated chain; a spike in closes against one pattern entry; anything suspicious Level 1 could not resolve. Regulated data merely in reach is a Scope flag, not a Level 2 trigger.",
-    "source": "assured",
-    "methodTerm": true
-  },
-  "Level Mix": {
-    "term": "Level Mix",
-    "definition": "The share of cases closed at Level 0, Level 1 and Level 2, with machine closes as their own line. A shift in the mix is a capacity and pattern-library signal. See Measuring triage.",
-    "source": "clear"
   },
   "LevelBlue Open Threat Exchange (OTX, formerly AlienVault OTX)": {
     "term": "LevelBlue Open Threat Exchange (OTX, formerly AlienVault OTX)",
@@ -2699,7 +2623,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "LogRhythm SIEM": {
     "term": "LogRhythm SIEM",
-    "definition": "Self-hosted SIEM with log normalization, correlation (AI Engine rules) and case management, now sold by Exabeam after the 2024 merger.",
+    "definition": "Self-hosted SIEM with log normalization, correlation (AI Engine rules) and a built-in alert queue (the vendor calls it case management), now sold by Exabeam after the 2024 merger.",
     "source": "cat-tool"
   },
   "Logic Bombs": {
@@ -2767,12 +2691,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "Mobile forensics for law enforcement; XRY for extraction, XAMN for evidence visualization, XEC for lab management.",
     "source": "cat-tool"
   },
-  "Machine-Close Flag": {
-    "term": "Machine-Close Flag",
-    "definition": "In ASSURED, a per-entry, per-version switch on a pattern entry, off by default, that permits a machine close once every Level 0 parity condition holds. Turning it on needs a second person's approval, and any change to the entry turns it off again. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Macro-based Execution": {
     "term": "Macro-based Execution",
     "definition": "Malicious VBA (or legacy Excel 4.0/XLM) macros in Office files that run when the user enables content, or automatically from a Trusted Location. Since 2022, Office on Windows blocks macros by default in files carrying Mark of the Web (downloads and email attachments), so attackers moved to container files (ISO, LNK), HTML smuggling (T1027.006) and paste-and-run lures (T1204.004). When a macro alert fires today, ask how the file got past the block: user Unblock, missing MOTW, a Trusted Location, or a policy exception.",
@@ -2786,7 +2704,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Magnet AXIOM": {
     "term": "Magnet AXIOM",
-    "definition": "Forensics across computers, mobile, cloud and IoT; artifact parsing and cross-source correlation in one case.",
+    "definition": "Forensics across computers, mobile, cloud and IoT; artifact parsing and cross-source correlation in one forensic case (the tool's term).",
     "source": "cat-tool"
   },
   "Malvertising": {
@@ -2857,7 +2775,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Mean Time To Acknowledge (MTTA)": {
     "term": "Mean Time To Acknowledge (MTTA)",
-    "definition": "A triage flow metric: acknowledged minus detected, reported as the median and the 90th percentile per priority band rather than as a mean. Acknowledged means the first recorded analyst action on the case; opening or claiming a ticket does not count. See Measuring triage.",
+    "definition": "A triage flow metric: acknowledged minus detected, reported as the median and the 90th percentile per priority band rather than as a mean. Acknowledged means the first recorded analyst action on the alert; opening or claiming a ticket does not count. See Measuring triage.",
     "source": "clear"
   },
   "Mean Time To Detect (MTTD)": {
@@ -2867,19 +2785,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Mean Time To Respond/Resolve (MTTR)": {
     "term": "Mean Time To Respond/Resolve (MTTR)",
-    "definition": "A widely quoted speed metric whose R is ambiguous: respond, resolve, remediate or recover, depending on who reports it. Properly it is an incident metric: FIRST's Security Incident Timing Metrics measure time to respond, contain and remediate from the time of first malicious activity, which only IR's compromise timeline establishes. Never report it without its formula. Triage's own clocks (time to acknowledge, time to verdict, time to decision) start at detection, and a mean hides the long-tail cases, so report medians and the 90th percentile and pair speed with quality measures such as the reopen rate and handoff rework. See Measuring triage.",
+    "definition": "A widely quoted speed metric whose R is ambiguous: respond, resolve, remediate or recover, depending on who reports it. Properly it is an incident metric: FIRST's Security Incident Timing Metrics measure time to respond, contain and remediate from the time of first malicious activity, which only IR's compromise timeline establishes. Never report it without its formula. Triage's own clocks (time to acknowledge, time to verdict, time to decision) start at detection, and a mean hides the long-tail alerts, so report medians and the 90th percentile and pair speed with quality measures such as the reopen rate and handoff rework. See Measuring triage.",
     "source": "clear"
   },
   "Memory Capture": {
     "term": "Memory Capture",
     "definition": "Imaging a running system's RAM, also called memory acquisition, before a reboot, reimage or process termination destroys it. Memory holds what disk does not: injected code, decrypted payloads, live connections, keys. On a production server it can destabilize the system, so it needs the owner's approval. See Order of Volatility and Preserve before you contain.",
     "source": "clear"
-  },
-  "Merged into Case": {
-    "term": "Merged into Case",
-    "definition": "In ASSURED, a status on a member alert grouped into a case, not a disposition. The member keeps its own detection-axis verdict; the case carries the activity verdict. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "Message trace (concept)": {
     "term": "Message trace (concept)",
@@ -2985,7 +2897,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Missed Incident": {
     "term": "Missed Incident",
-    "definition": "A confirmed incident with at least one related alert or case that triage had closed as benign. Each one is reviewed, not averaged, and the past misses join the golden set. See Measuring triage.",
+    "definition": "A confirmed incident with at least one related alert that triage had closed as benign. Each one is reviewed, not averaged, and the past misses join the golden set. See Measuring triage.",
     "source": "clear"
   },
   "Mitigation": {
@@ -3263,7 +3175,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Override Rules": {
     "term": "Override Rules",
-    "definition": "In ASSURED, the only three ways a matrix cell is modified, applied in order: the escalation tripwire raises the case to P1; the high-impact clock tightens a High/Low P3; de-escalation is explicit, with a named reason. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the only three ways a matrix cell is modified, applied in order: the escalation tripwire raises the alert to P1; the high-impact clock tightens a High/Low P3; de-escalation is explicit, with a named reason. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3289,7 +3201,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Packet Capture Files (PCAP)": {
     "term": "Packet Capture Files (PCAP)",
-    "definition": "Full copies of network traffic, payload included, read with tools such as Wireshark or Zeek. The highest-fidelity network evidence and the rarest: most environments keep only flow metadata, and encryption hides most payloads. Where a sensor can capture, preserve the PCAP for the case window before it rolls off.",
+    "definition": "Full copies of network traffic, payload included, read with tools such as Wireshark or Zeek. The highest-fidelity network evidence and the rarest: most environments keep only flow metadata, and encryption hides most payloads. Where a sensor can capture, preserve the PCAP for the alert's time window before it rolls off.",
     "source": "clear"
   },
   "Palo Alto Networks NGFW": {
@@ -3336,18 +3248,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "term": "Password Spraying",
     "definition": "Trying a small number of common passwords against many accounts to avoid lockouts.",
     "source": "bad-term"
-  },
-  "Pattern Entry": {
-    "term": "Pattern Entry",
-    "definition": "In ASSURED, one record in the pattern library: the benign behavior, its discriminators, known mimicry and blind spots, eligibility constraints, an owner and an approver, a review date, a validation test and the close history. Every Level 0 close cites the entry and the version it matched. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
-  "Pattern Library": {
-    "term": "Pattern Library",
-    "definition": "In ASSURED, the SOC's written catalog of known-benign alert patterns, each entry with named discriminators, an owner, a version and a review date, approved by a second person. It is governed like code: version history, invalidation triggers (a rule change, observed abuse), an optional machine-close flag, and a reversal threshold that suspends the entry automatically. A five-minute Level 0 close is earned by a current entry, not granted by the timer. See the fast path. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
   },
   "Payment Card Industry Data Security Standard (PCI DSS)": {
     "term": "Payment Card Industry Data Security Standard (PCI DSS)",
@@ -3396,7 +3296,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Phase": {
     "term": "Phase",
-    "definition": "In ASSURED, one of the seven steps (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), each with one question to answer and one deliverable for the next. A thinking order, not a waiting queue: a confirmed criterion escalates from any phase. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, one of the seven steps (Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation), each with one question to answer. A thinking order, not a waiting queue: Alert, Subject and Scope are mental steps that can end in a close, and escalation comes only after Uncover and Risk. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3412,7 +3312,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Phishing Simulation": {
     "term": "Phishing Simulation",
-    "definition": "An authorized phishing campaign run by the awareness team to measure and train reporting. A user's report of one is a correct report of authorized activity, so it closes as a true positive, authorized (benign true positive), not as a false positive. Check the simulation schedule before working a reported phish.",
+    "definition": "An authorized phishing campaign run by the awareness team to measure and train reporting. A user's report of one is a correct report of authorized activity, so it closes as a true positive, authorized (benign true positive). Check the simulation schedule before working a reported phish.",
     "source": "clear"
   },
   "Ping Identity": {
@@ -3432,7 +3332,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Playbook": {
     "term": "Playbook",
-    "definition": "A predefined, repeatable procedure for handling a specific alert or incident type: the steps, the decision points, the exit criteria. Playbooks encode the SOC's institutional memory so the response does not depend on who is on shift; SOAR platforms automate their mechanical steps. The fast path's pattern library is a playbook collection with discriminators attached.",
+    "definition": "A predefined, repeatable procedure for handling a specific alert or incident type: the steps, the decision points, the exit criteria. Playbooks encode the SOC's institutional memory so the response does not depend on who is on shift; SOAR platforms automate their mechanical steps. Each ASSURED phase is, in effect, a short playbook: a question, what to check, and when to move on.",
     "source": "clear"
   },
   "Playcrypt": {
@@ -3443,7 +3343,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Policy Violation": {
     "term": "Policy Violation",
-    "definition": "In ASSURED, the activity-axis verdict for activity that broke policy without evidence of malicious intent. It cannot close at Level 0. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the activity-axis verdict for activity that broke policy without evidence of malicious intent. It is established in Uncover, so it does not close early. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3506,13 +3406,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Priority Band (P1 to P4)": {
     "term": "Priority Band (P1 to P4)",
-    "definition": "How fast someone must act, read off the matrix cell. A priority scale, not a severity taxonomy: vendor severity is the detection's opening guess, while the band is the analyst's call after scoring. Any confirmed criterion makes the case P1 whatever the cell. The default clocks are in the table below.",
+    "definition": "How fast someone must act, read off the matrix cell. A priority scale, not a severity taxonomy: vendor severity is the detection's opening guess, while the band is the analyst's call after scoring. Any confirmed criterion makes the alert P1 whatever the cell. The default clocks are in the table below.",
     "source": "assured",
     "methodTerm": true
   },
   "Priority Band (P1-P4)": {
     "term": "Priority Band (P1-P4)",
-    "definition": "In ASSURED, the urgency the triage matrix assigns a case, which sets its clocks. P1: page immediately, no-acknowledgment fallback at 15 minutes, escalate with a warm handoff. P2: acknowledge within 15 minutes, escalate within 4 hours. P3: queue, keep working and re-score within 24 hours on a named trigger (within hours for a High-impact, Low-likelihood cell), then close or escalate. P4: documented close within the queue SLA. The clocks are defaults for adopters to tune. A confirmed criterion makes any case P1. See the priority matrix. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the urgency the triage matrix assigns an alert, which sets its clocks. P1: page immediately, no-acknowledgment fallback at 15 minutes, escalate with a warm handoff. P2: acknowledge within 15 minutes, escalate within 4 hours. P3: queue, keep working and re-score within 24 hours on a named trigger (within hours for a High-impact, Low-likelihood cell), then close or escalate. P4: documented close within the queue SLA. The clocks are defaults for adopters to tune. A confirmed criterion makes any alert P1. See the priority matrix. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3533,7 +3433,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Privileged Identity": {
     "term": "Privileged Identity",
-    "definition": "In ASSURED, a member of a privileged role or group in the identity provider, or automation holding deploy, signing, secrets or repository-write rights. A privileged identity always fails the Level 0 eligibility gate and routes to Level 2. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, a member of a privileged role or group in the identity provider, or automation holding deploy, signing, secrets or repository-write rights (a CI runner can outrank its owner). Subject records it as part of who the identity is, because it raises the stakes of any later finding and of a wrong early close. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -3619,7 +3519,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Purge (Email Remediation)": {
     "term": "Purge (Email Remediation)",
-    "definition": "Removing a delivered message from every mailbox that received it, often called search and purge. A soft delete is recoverable and a hard delete is not. It is a containment action: export a copy of the message and its headers for the case first. See Preserve before you contain.",
+    "definition": "Removing a delivered message from every mailbox that received it, often called search and purge. A soft delete is recoverable and a hard delete is not. It is a containment action: export a copy of the message and its headers for the alert's record first. See Preserve before you contain.",
     "source": "clear"
   },
   "Purple Team": {
@@ -3659,7 +3559,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Quarantine": {
     "term": "Quarantine",
-    "definition": "Isolating a file, message or host so it can no longer do harm while it is examined: an EDR moving a file into a protected store, an email gateway holding a message, a network isolation that cuts a host off from everything except the security tools. A control that quarantined malicious activity, with no execution or follow-on evidence, puts the case on the contained-by-control path: recorded at P3 or P4 and proposed as a pattern-entry candidate, not paged to IR. Host isolation can destroy volatile evidence, so preserve first.",
+    "definition": "Isolating a file, message or host so it can no longer do harm while it is examined: an EDR moving a file into a protected store, an email gateway holding a message, a network isolation that cuts a host off from everything except the security tools. A control that quarantined malicious activity, with no execution or follow-on evidence, puts the alert on the contained-by-control path: recorded at P3 or P4, with a tuning request if the detection should treat it differently, not paged to IR. Host isolation can destroy volatile evidence, so preserve first.",
     "source": "clear"
   },
   "Quishing (QR-Code Phishing)": {
@@ -3702,26 +3602,20 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "Rapid7's vulnerability management: Nexpose is the on-premises scanner, and InsightVM is the Insight-platform product built on it, with exploitability-based prioritization; pairs with Metasploit. Rapid7 now also sells Exposure Command.",
     "source": "cat-tool"
   },
-  "Ratchet": {
-    "term": "Ratchet",
-    "definition": "In ASSURED, the depth ladder's one-way rule: any surprise moves a case up a level, and it never slides back down mid-case. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Re-score Trigger": {
     "term": "Re-score Trigger",
-    "definition": "In ASSURED, the named event or time at which a P3 or undetermined case is scored again: a log delivery, the end of a forward watch, an owner's answer, or a fixed time within 24 hours (within hours on the High/Low cell). A P3 without a named trigger is a parked case. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the named event or time at which a P3 or undetermined alert is scored again: a log delivery, the end of a forward watch, an owner's answer, or a fixed time within 24 hours (within hours on the High/Low cell). A P3 without a named trigger is a parked alert. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Re-skinning": {
     "term": "Re-skinning",
-    "definition": "Changing a public exercise case's surface (names, hosts, times, tools) while keeping its decision invariants, so an assessed cohort cannot answer from the published key. See The capstone.",
+    "definition": "Changing a public exercise's surface (names, hosts, times, tools) while keeping its decision invariants, so an assessed cohort cannot answer from the published key. See The capstone.",
     "source": "clear"
   },
   "Receipt": {
     "term": "Receipt",
-    "definition": "The three lines the receiver fills in: accepted by and at, escalation warranted (yes, no or partially, with why), and rework requested. Until it is filled in, triage still owns the case and the acknowledgment fallback keeps running.",
+    "definition": "The three lines the receiver fills in: accepted by and at, escalation warranted (yes, no or partially, with why), and rework requested. Until it is filled in, triage still owns the alert and the acknowledgment fallback keeps running.",
     "source": "assured",
     "methodTerm": true
   },
@@ -3748,7 +3642,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Red Team": {
     "term": "Red Team",
-    "definition": "A team that emulates a real adversary against the organization, with permission, to test detection and response end to end. Its activity should fire real alerts; when it does, the close is a benign true positive, verified against the engagement record, not a false positive.",
+    "definition": "A team that emulates a real adversary against the organization, with permission, to test detection and response end to end. Its activity should fire real alerts; when it does, the close is a benign true positive when only the engagement record (who ran it, and whether they were allowed) tells it apart from an attack, so the rule is right and is not tuned.",
     "source": "clear"
   },
   "RedLine": {
@@ -3809,12 +3703,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Reopen Rate": {
     "term": "Reopen Rate",
-    "definition": "Cases closed in a month and reopened on new evidence within 30 days, divided by the cases closed that month. A rising rate points at closes made before the deciding evidence was in. See Measuring triage.",
+    "definition": "Alerts closed in a month and reopened on new evidence within 30 days, divided by the alerts closed that month. A rising rate points at closes made before the deciding evidence was in. See Measuring triage.",
     "source": "clear"
   },
   "Reopen Trigger": {
     "term": "Reopen Trigger",
-    "definition": "The condition written into a closed case's record that reopens it. Required for any close whose activity verdict is undetermined, and for benign and authorized closes as reopen conditions.",
+    "definition": "The condition written into a closed alert's record that reopens it. Required for any close whose activity verdict is undetermined, and for benign and authorized closes as reopen conditions.",
     "source": "clear"
   },
   "Request for Comments (RFC)": {
@@ -3842,12 +3736,6 @@ export const glossary: Record<string, GlossaryEntry> = {
     "definition": "A design where an AI system searches a document store or index for relevant content and feeds what it finds to the model alongside the question, so answers draw on that content. In a SOC, retrieval must be permission-aware (the assistant must not surface what the analyst could not open), and every retrieved document is a path for indirect prompt injection. See AI-assisted triage.",
     "source": "clear"
   },
-  "Reversal Threshold": {
-    "term": "Reversal Threshold",
-    "definition": "In ASSURED, the number of confirmed false closes that suspends a pattern entry automatically until its owner re-reviews it. One, by default. Full entry: ASSURED terms.",
-    "source": "clear",
-    "methodTerm": true
-  },
   "Right-to-Left Override (RLO)": {
     "term": "Right-to-Left Override (RLO)",
     "definition": "The Unicode control character U+202E, which displays the text after it in reverse. A file actually named invoice, then U+202E, then fdp.exe displays as \"invoiceexe.pdf\", so an executable passes for a PDF. A Masquerading technique; see also File Extension Spoofing.",
@@ -3866,7 +3754,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Risk-Based Alerting (RBA)": {
     "term": "Risk-Based Alerting (RBA)",
-    "definition": "Splunk's model in which detections add risk to an entity instead of alerting one by one, and an aggregating detection raises a finding when the entity's total crosses a threshold. It decides what reaches the queue. It is unrelated to ASSURED's RATM, which rates one case's impact and likelihood to set its priority once the case is in the queue. See Standards mapping.",
+    "definition": "Splunk's model in which detections add risk to an entity instead of alerting one by one, and an aggregating detection raises a finding when the entity's total crosses a threshold. It decides what reaches the queue. It is unrelated to ASSURED's RATM, which rates one alert's impact and likelihood to set its priority once the alert is in the queue. See Standards mapping.",
     "source": "clear"
   },
   "Role-Based Access Control (RBAC)": {
@@ -3886,13 +3774,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Routes to Escalation": {
     "term": "Routes to Escalation",
-    "definition": "In ASSURED, the three ways a case escalates, named in the handoff: a confirmed criterion (the escalation tripwire, P1); the matrix (a P1 or P2 cell with no criterion confirmed); or an operational route such as capacity. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the three ways an alert escalates, named in the handoff: a confirmed criterion (the escalation tripwire, P1); the matrix (a P1 or P2 cell with no criterion confirmed); or an operational route such as capacity. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Rubber-Stamping": {
     "term": "Rubber-Stamping",
-    "definition": "Signing an AI draft or a recommendation without the verification the signature claims, also called approval fatigue. Its signals are in the case tool's timestamps: approvals faster than the checks can run, near-zero edits, identical close notes, agreement rates that jump after a model change. See Automation Bias and Rubber-stamp signals.",
+    "definition": "Signing an AI draft or a recommendation without the verification the signature claims, also called approval fatigue. Its signals are in the queue tool's timestamps: approvals faster than the checks can run, near-zero edits, identical close notes, agreement rates that jump after a model change. See Automation Bias and Rubber-stamp signals.",
     "source": "clear"
   },
   "Rubrik": {
@@ -3917,7 +3805,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "SANS DAIR (Dynamic Approach to Incident Response)": {
     "term": "SANS DAIR (Dynamic Approach to Incident Response)",
-    "definition": "The incident response model taught in SANS SEC504 since at least 2024 and published by Joshua Wright in September 2026 as a free CC BY 4.0 book. Built on the OODA loop, it runs through waypoints (Prepare, Detect, Verify and Triage, a Response Actions loop, Debrief), each with a checklist. ASSURED fits inside its Verify and Triage waypoint as the per-case procedure. See Standards mapping.",
+    "definition": "The incident response model taught in SANS SEC504 since at least 2024 and published by Joshua Wright in September 2026 as a free CC BY 4.0 book. Built on the OODA loop, it runs through waypoints (Prepare, Detect, Verify and Triage, a Response Actions loop, Debrief), each with a checklist. ASSURED fits inside its Verify and Triage waypoint as the per-alert procedure. See Standards mapping.",
     "source": "clear"
   },
   "SANS Institute": {
@@ -4027,12 +3915,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Scope Creep": {
     "term": "Scope Creep",
-    "definition": "An investigation growing past its boundaries without anyone deciding it should. In ASSURED, widening Scope is a deliberate move, made when Risk sends the case back with a reason and recorded in the case. Growth without that record is creep, and it stalls the close-or-escalate decision.",
+    "definition": "An investigation growing past its boundaries without anyone deciding it should. In ASSURED, widening Scope is a deliberate move, made when Risk sends the alert back with a reason, and recorded in the scope plan. Growth without that record is creep, and it stalls the close-or-escalate decision.",
     "source": "clear"
   },
   "Second Subject": {
     "term": "Second Subject",
-    "definition": "In ASSURED, a second independent actor, or any additional account or host the activity moved into. It moves a case to Level 2; confirmed, it is also the lateral-movement criterion. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, a second independent actor, or any additional account or host the activity moved into. It widens Scope; confirmed, it is also the lateral-movement criterion. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -4058,7 +3946,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Security Control": {
     "term": "Security Control",
-    "definition": "A safeguard that prevents, detects or corrects a security problem: MFA, a firewall rule, an EDR policy, a review step. Controls appear in triage twice: as evidence (their logs) and as context (a control that blocked the activity puts the case on the contained-by-control path).",
+    "definition": "A safeguard that prevents, detects or corrects a security problem: MFA, a firewall rule, an EDR policy, a review step. Controls appear in triage twice: as evidence (their logs) and as context (a control that blocked the activity puts the alert on the contained-by-control path).",
     "source": "clear"
   },
   "Security Datasets (formerly Mordor)": {
@@ -4093,7 +3981,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Security Orchestration, Automation, and Response (SOAR)": {
     "term": "Security Orchestration, Automation, and Response (SOAR)",
-    "definition": "Platforms that codify SOC workflows into playbooks: enrich an alert, query telemetry, look up an indicator, open a case, page on-call. SOAR makes the repetitive parts of triage repeatable.",
+    "definition": "Platforms that codify SOC workflows into playbooks: enrich an alert, query telemetry, look up an indicator, page on-call. SOAR makes the repetitive parts of triage repeatable.",
     "source": "clear"
   },
   "Sender Policy Framework (SPF)": {
@@ -4103,7 +3991,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Sensitive Data": {
     "term": "Sensitive Data",
-    "definition": "Information whose exposure would cause harm: regulated data (personal data, PHI, cardholder data), credentials and keys, intellectual property, confidential business records. Regulated data plausibly accessed by the activity sets Scope's regulatory flags and is a Level 2 trigger; data merely in reach is a Scope flag.",
+    "definition": "Information whose exposure would cause harm: regulated data (personal data, PHI, cardholder data), credentials and keys, intellectual property, confidential business records. Regulated data plausibly accessed by the activity sets Scope's regulatory flags; data merely in reach is a Scope flag too.",
     "source": "clear"
   },
   "SentinelOne": {
@@ -4118,7 +4006,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Separation of Duties": {
     "term": "Separation of Duties",
-    "definition": "Splitting sensitive tasks so no one person can complete them alone: one person requests a payment and another approves it, one analyst writes a pattern entry and another approves it. An action that bypassed the second person (a self-approved change, a single-person payment change) is a finding in itself.",
+    "definition": "Splitting sensitive tasks so no one person can complete them alone: one person requests a payment and another approves it, one analyst proposes a tuning change and another approves it. An action that bypassed the second person (a self-approved change, a single-person payment change) is a finding in itself.",
     "source": "clear"
   },
   "Server": {
@@ -4153,7 +4041,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Shadow AI": {
     "term": "Shadow AI",
-    "definition": "AI tools used for work without the organization's approval or oversight: a personal chatbot account, an unvetted browser extension, a coding assistant on an unmanaged plan. In triage it shows up as uploads of case data or source code to AI services, and the question becomes what was pasted and under which retention terms. See AI-assisted triage.",
+    "definition": "AI tools used for work without the organization's approval or oversight: a personal chatbot account, an unvetted browser extension, a coding assistant on an unmanaged plan. In triage it shows up as uploads of alert data or source code to AI services, and the question becomes what was pasted and under which retention terms. See AI-assisted triage.",
     "source": "clear"
   },
   "Shadow Credentials": {
@@ -4193,12 +4081,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Shift Handover": {
     "term": "Shift Handover",
-    "definition": "The written record and the live conversation that transfer open cases, running clocks, pending callbacks and containment in effect at a shift change. Ownership moves at the receipt: until the incoming analyst fills it in, the outgoing analyst still owns every open case. See Shift handover.",
+    "definition": "The written record and the live conversation that transfer open alerts, running clocks, pending callbacks and containment in effect at a shift change. Ownership moves at the receipt: until the incoming analyst fills it in, the outgoing analyst still owns every open alert. See Shift handover.",
     "source": "clear"
   },
   "ShinyHunters": {
     "term": "ShinyHunters",
-    "definition": "Financially motivated crew that has stolen and sold or leaked large databases since 2020. Public reporting links it to the 2024 Snowflake customer-account thefts and, in 2025, to voice-phishing calls that talked staff into authorizing a malicious connected app in Salesforce, followed by extortion. In August 2025 it surfaced with Scattered Spider and LAPSUS$ remnants under the \"Scattered LAPSUS$ Hunters\" banner. There is no encryption: the stolen data is the leverage, so the case is a breach investigation from the first hour.",
+    "definition": "Financially motivated crew that has stolen and sold or leaked large databases since 2020. Public reporting links it to the 2024 Snowflake customer-account thefts and, in 2025, to voice-phishing calls that talked staff into authorizing a malicious connected app in Salesforce, followed by extortion. In August 2025 it surfaced with Scattered Spider and LAPSUS$ remnants under the \"Scattered LAPSUS$ Hunters\" banner. There is no encryption: the stolen data is the leverage, so the alert is a breach investigation from the first hour.",
     "source": "bad-actor"
   },
   "Shodan": {
@@ -4360,7 +4248,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Standard Contractual Clauses (SCC)": {
     "term": "Standard Contractual Clauses (SCC)",
-    "definition": "Contract terms approved by the European Commission that let personal data move from the EU/EEA to a country without an adequacy decision. They matter in triage when a case ships logs or evidence containing EU personal data to a team, vendor or tool in another country: the transfer needs a legal basis, so check with privacy first.",
+    "definition": "Contract terms approved by the European Commission that let personal data move from the EU/EEA to a country without an adequacy decision. They matter in triage when an alert ships logs or evidence containing EU personal data to a team, vendor or tool in another country: the transfer needs a legal basis, so check with privacy first.",
     "source": "clear"
   },
   "Stealth": {
@@ -4430,13 +4318,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Suspicion": {
     "term": "Suspicion",
-    "definition": "In ASSURED, an escalation criterion supported below High confidence. Suspicion refines Scope and re-runs the investigation loop; it does not fire the escalation tripwire, though the case can still escalate from a P1 or P2 cell by the E rule. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, an escalation criterion supported below High confidence. Suspicion sends the analyst back through Scope and Uncover; it does not fire the escalation tripwire, though the alert can still escalate from a P1 or P2 cell by the E rule. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Swimlane Turbine": {
     "term": "Swimlane Turbine",
-    "definition": "Swimlane's low-code security automation platform for building case-management and response workflows without deep programming expertise.",
+    "definition": "Swimlane's low-code security automation platform for building alert-handling and response workflows without deep programming expertise.",
     "source": "cat-tool"
   },
   "Symantec Endpoint Management": {
@@ -4531,7 +4419,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "TheHive": {
     "term": "TheHive",
-    "definition": "TheHive: collaborative case management for IR. Since v5 it is proprietary (StrangeBee) with a free, quota-limited Community license; open-source TheHive 4 reached end of support December 2022. Integrates with Cortex (StrangeBee's observable-analysis engine, unrelated to Palo Alto Cortex) and MISP.",
+    "definition": "TheHive: collaborative case management for IR (the product's term). Since v5 it is proprietary (StrangeBee) with a free, quota-limited Community license; open-source TheHive 4 reached end of support December 2022. Integrates with Cortex (StrangeBee's observable-analysis engine, unrelated to Palo Alto Cortex) and MISP.",
     "source": "cat-tool"
   },
   "Thinkst Canary": {
@@ -4586,12 +4474,12 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Ticket": {
     "term": "Ticket",
-    "definition": "The case record that tracks an alert or incident through investigation: who owns it, what was found, what verdict was reached, and when it was closed. In a SOC the ticket is both the unit of work in the queue and the documentation trail that escalation, metrics, and future investigations depend on.",
+    "definition": "The record in a work-tracking system for an alert or incident: who owns it, what was found, what verdict was reached, and when it was closed. In a SOC the ticket is where the alert lands in the queue and the trail that escalation, metrics, and future investigations depend on.",
     "source": "clear"
   },
   "Tier Up / Engage IR": {
     "term": "Tier Up / Engage IR",
-    "definition": "Two different moves. Tiering up hands a case to the next tier inside the SOC; engaging IR brings in incident response, on the escalation tripwire or a P1 or P2 cell. The tripwire engages IR directly and bypasses the tiers.",
+    "definition": "Two different moves. Tiering up hands an alert to the next tier inside the SOC; engaging IR brings in incident response, on the escalation tripwire or a P1 or P2 cell. The tripwire engages IR directly and bypasses the tiers.",
     "source": "assured",
     "methodTerm": true
   },
@@ -4602,7 +4490,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Timeline": {
     "term": "Timeline",
-    "definition": "The chronological record of a case: each row with a UTC timestamp, a source and a confidence label, mixing adversary actions with analyst actions. In ASSURED, Uncover builds one timeline per case and the handoff packet carries it. See Correlation and the timeline.",
+    "definition": "The chronological record of an alert: each row with a UTC timestamp, a source and a confidence label, mixing adversary actions with analyst actions. In ASSURED, Uncover builds one timeline per alert and the handoff packet carries it. See Correlation and the timeline.",
     "source": "clear"
   },
   "Timestomping": {
@@ -4704,7 +4592,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "True Positive": {
     "term": "True Positive",
-    "definition": "A detection-axis verdict: the alert fired on exactly the behavior its logic describes. On the activity axis it is then either malicious (the case the SOC exists to handle) or authorized, a benign true positive. In everyday SOC usage and many close codes, \"true positive\" alone means the malicious case, so say which one you mean. The counterpart of a false positive, where the logic matched something it should not have.",
+    "definition": "A detection-axis verdict: the alert fired on exactly the behavior its logic describes. On the activity axis it is then either malicious (the outcome the SOC exists to handle) or authorized, a benign true positive. In everyday SOC usage and many close codes, \"true positive\" alone means the malicious outcome, so say which one you mean. The counterpart of a false positive, where the logic matched something it should not have.",
     "source": "clear"
   },
   "Trust Policy": {
@@ -4719,7 +4607,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Tuning": {
     "term": "Tuning",
-    "definition": "Adjusting detection logic against observed results: tightening a threshold, adding an exclusion, enriching a rule with context so it stops firing on the environment's normal. Tuning is the routine output of false positive closes (the false-positive-as-finding doctrine: every false positive is a defect report against the detection, not just a closed ticket) and the difference between an alert queue that improves and one that only grows. A benign true positive does not tune the rule; it earns a pattern entry or a scoped, expiring exception.",
+    "definition": "Adjusting detection logic against observed results: tightening a threshold, adding an exclusion, enriching a rule with context so it stops firing on the environment's normal. Tuning is the routine output of false positive closes (the false-positive-as-finding doctrine: every false positive is a defect report against the detection, not just a closed alert) and the difference between an alert queue that improves and one that only grows. A benign true positive does not tune the rule, because only who acted and whether they were allowed sets it apart; at most it earns a scoped, expiring exception.",
     "source": "clear"
   },
   "Tuning Request": {
@@ -4793,7 +4681,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Undetermined": {
     "term": "Undetermined",
-    "definition": "In ASSURED, the activity-axis verdict when the deciding evidence is missing. A legitimate verdict, not a benign close: score the gap (Medium likelihood at minimum, Low confidence), name the re-score trigger, and at the trigger apply the E rule. A close on it names the gaps and writes a reopen trigger. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the activity-axis verdict when the deciding evidence is missing. A legitimate verdict, not a benign close and not a place to park an alert: score the gap (Medium likelihood at minimum, Low confidence), name the re-score trigger, and at the trigger apply the E rule. A close on it names the gaps and writes a reopen trigger. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -4819,7 +4707,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Unknown Is Not Low": {
     "term": "Unknown Is Not Low",
-    "definition": "In ASSURED, the rule that evidence that could not be examined is not evidence of absence. When the deciding evidence is missing, likelihood reads Medium at minimum, confidence reads Low, and the gap is recorded as an open question. The same rule governs the eligibility gate, where an unknown item fails. See Impact and likelihood. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the rule that evidence that could not be examined is not evidence of absence. When the deciding evidence is missing, likelihood reads Medium at minimum, confidence reads Low, and the gap is recorded as an open question. See Impact and likelihood. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
@@ -4850,7 +4738,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "User-Reported Phishing": {
     "term": "User-Reported Phishing",
-    "definition": "A message a recipient flagged through the report button or the help desk. Reports of one campaign are grouped into one case, verified tenant-wide by message trace and click logs rather than by the one copy reported, and closed with feedback to the reporter. Anyone who reached the credential step is credential-exposed. See User-reported phishing.",
+    "definition": "A message a recipient flagged through the report button or the help desk. Reports of one campaign are worked together, verified tenant-wide by message trace and click logs rather than by the one copy reported, and closed with feedback to the reporter. Anyone who reached the credential step is credential-exposed. See User-reported phishing.",
     "source": "clear"
   },
   "Valid Accounts": {
@@ -4885,13 +4773,13 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Verdict": {
     "term": "Verdict",
-    "definition": "In ASSURED, the two-axis judgment recorded for every case. Detection axis, per member alert: true positive, false positive (logic) or false positive (data). Activity axis, once per case: malicious, policy violation, authorized (benign true positive), benign-confirmed or undetermined. \"Merged into case\" is a status, not a verdict. Platform crosswalk: Microsoft Sentinel's True Positive, Benign Positive and False Positive, and Defender XDR's True positive, Informational, expected activity, and False positive, correspond to a malicious true positive, a benign true positive and a false positive. See the five-field record. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the two-axis judgment recorded for every alert. Detection axis: true positive, false positive (logic) or false positive (data). Activity axis: malicious, policy violation, authorized (benign true positive), benign-confirmed or undetermined. \"Attached to an open alert\" is a status, not a verdict. Platform crosswalk: Microsoft Sentinel's True Positive, Benign Positive and False Positive, and Defender XDR's True positive, Informational, expected activity, and False positive, correspond to a malicious true positive, a benign true positive and a false positive. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },
   "Verdict Agreement": {
     "term": "Verdict Agreement",
-    "definition": "The share of blindly re-triaged cases that reach the same activity verdict, priority band and decision as the original. Report it with Cohen's kappa, which corrects for agreement by chance. See Inter-Rater Agreement and Measuring triage.",
+    "definition": "The share of blindly re-triaged alerts that reach the same activity verdict, priority band and decision as the original. Report it with Cohen's kappa, which corrects for agreement by chance. See Inter-Rater Agreement and Measuring triage.",
     "source": "clear"
   },
   "Verkada": {
@@ -4996,7 +4884,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Warm Handoff": {
     "term": "Warm Handoff",
-    "definition": "A live, synchronous handoff on a call or bridge in which the receiver confirms ownership, as opposed to a ticket reassignment. In ASSURED every P1 escalation uses one, and triage still owns the case until the receiver fills in the handoff packet's receipt. See Escalation protocols. Full entry: ASSURED terms.",
+    "definition": "A live, synchronous handoff on a call or bridge in which the receiver confirms ownership, as opposed to reassigning the alert in the queue. In ASSURED every P1 escalation uses one, and triage still owns the alert until the receiver fills in the handoff packet's receipt. See Escalation protocols. Full entry: ASSURED terms.",
     "source": "clear"
   },
   "Watering Hole Attack": {
@@ -5111,7 +4999,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Zero Data Retention (ZDR)": {
     "term": "Zero Data Retention (ZDR)",
-    "definition": "A vendor commitment, usually contractual, that prompts and outputs sent to an AI service are not stored once the response is returned, within limits the terms set (abuse monitoring, legal holds, excluded features). It decides whether case data may go to an AI assistant at all, so read the actual terms. See AI-assisted triage.",
+    "definition": "A vendor commitment, usually contractual, that prompts and outputs sent to an AI service are not stored once the response is returned, within limits the terms set (abuse monitoring, legal holds, excluded features). It decides whether alert data may go to an AI assistant at all, so read the actual terms. See AI-assisted triage.",
     "source": "clear"
   },
   "Zero Day": {

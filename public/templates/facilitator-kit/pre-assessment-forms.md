@@ -26,7 +26,7 @@ Participant code: ________
 Answer:
 
 
-**2. Alert (depth).** A Level 0 pattern entry matches every discriminator, but the subject is a domain administrator. What level does the case run at, and why?
+**2. Alert (closing early).** An alert shows a build agent's nightly compile load: the build tool's process tree, the vendor's cache endpoint, and an hour inside the window your CI wiki gives for the nightly pipeline. The rule says cryptomining. Where does it close, and what do you send detection engineering?
 
 Answer:
 
@@ -36,7 +36,7 @@ Answer:
 Answer:
 
 
-**4. Subject.** A manager emails the SOC that the employee in your open case is going through a divorce and seems stressed. What goes into the case record?
+**4. Subject.** A manager emails the SOC that the employee on the alert you are working is going through a divorce and seems stressed. What goes into the record?
 
 Answer:
 
@@ -71,7 +71,7 @@ Answer:
 Answer:
 
 
-**11. Escalation.** During Subject you confirm, at High confidence, that an attacker's session on a mailbox is still live. What happens now?
+**11. Escalation.** During Uncover you confirm, at High confidence, that an attacker's session on a mailbox is still live. What happens now?
 
 Answer:
 
@@ -85,12 +85,12 @@ Answer:
 
 ## Form B
 
-**1. Alert.** A rule for LSASS memory access fires on the backup agent the vendor documents as reading LSASS, on a host where that agent is approved. Write the verdict.
+**1. Alert.** A credential-dumping rule fires on the security team's sanctioned penetration-test tool, run by a named tester inside a ticketed engagement, doing exactly what the rule describes. Write the verdict.
 
 Answer:
 
 
-**2. Alert (depth).** A CI runner that holds release-signing keys matches a pattern entry exactly. What level does the case run at, and why?
+**2. Alert (closing early).** A lobby kiosk's daily content refresh trips an uncategorized-domain rule. The alert shows the vendor's refresh domain and an hour inside the refresh window your kiosk documentation gives. Where does it close, and what do you send detection engineering?
 
 Answer:
 
@@ -100,7 +100,7 @@ Answer:
 Answer:
 
 
-**4. Subject.** A colleague tells you the subject of your case has money troubles. What goes into the case record?
+**4. Subject.** A colleague tells you the subject of the alert you are working has money troubles. What goes into the record?
 
 Answer:
 

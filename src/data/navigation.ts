@@ -211,6 +211,12 @@ const chapters: NavItem[] = [
         kind: "pillar",
       },
       {
+        title: "Asset and user criticality",
+        shortTitle: "Criticality",
+        href: "/docs/subject/criticality/",
+        kind: "companion",
+      },
+      {
         title: "Non-human identities",
         shortTitle: "Non-human identities",
         href: "/docs/subject/non-human-identities/",
@@ -261,12 +267,6 @@ const chapters: NavItem[] = [
         shortTitle: "Entity",
         href: "/docs/scope/entity/",
         kind: "pillar",
-      },
-      {
-        title: "Asset and user criticality",
-        shortTitle: "Criticality",
-        href: "/docs/scope/criticality/",
-        kind: "companion",
       },
       {
         title: "Infrastructure boundaries",
@@ -537,7 +537,7 @@ export const primaryNavigation: NavItem[] = [
         title: "Introduction",
         href: "/docs/intro/",
         description:
-          "What ASSURED is, the seven questions, and how a case moves through them.",
+          "What ASSURED is, the seven questions, and how an alert moves through them.",
       },
       {
         title: "Choose your path",
@@ -556,19 +556,19 @@ export const primaryNavigation: NavItem[] = [
     title: "Method",
     href: "/docs/method/",
     description:
-      "The seven phases, the case files, and the cognitive traps that bend judgment.",
+      "The seven phases, the worked examples, and the cognitive traps that bend judgment.",
     children: [
       ...chapters,
       {
-        title: "Case files",
-        href: "/docs/cases/",
+        title: "Worked examples",
+        href: "/docs/examples/",
         description:
-          "Cases A to D end to end: timeline, artifacts, verdict, and what would have changed it.",
+          "Examples A to D end to end: timeline, artifacts, verdict, and what would have changed it.",
         children: [
           {
-            title: "Case D: the burst that never happened",
-            shortTitle: "Case D",
-            href: "/docs/cases/case-d/",
+            title: "Example D: the burst that never happened",
+            shortTitle: "Example D",
+            href: "/docs/examples/example-d/",
           },
         ],
       },
@@ -584,13 +584,13 @@ export const primaryNavigation: NavItem[] = [
     title: "Operate",
     href: "/docs/operate/",
     description:
-      "Running ASSURED on a real queue: depth, shifts, AI, metrics, detection feedback and rollout.",
+      "Running ASSURED on a real queue: closing early, shifts, AI, metrics, detection feedback and rollout.",
     children: [
       {
-        title: "Fast path",
+        title: "Closing early",
         href: "/docs/fast-path/",
         description:
-          "The depth ladder, pattern library and eligibility gate for triage at volume.",
+          "Where an alert can close at Alert, Subject or Scope, and what each close records, for triage at volume.",
       },
       {
         title: "Shift handover and operating variants",
@@ -611,7 +611,7 @@ export const primaryNavigation: NavItem[] = [
         shortTitle: "AI governance",
         href: "/docs/ai-governance/",
         description:
-          "Level 0 parity, the admission gate, agent evaluation and the deskilling policy.",
+          "Governed automated closes, the admission gate, agent evaluation and the deskilling policy.",
       },
       {
         title: "Measuring triage",
@@ -684,7 +684,7 @@ export const primaryNavigation: NavItem[] = [
         shortTitle: "Exercises",
         href: "/docs/exercises/",
         description:
-          "Paper exercises with answer keys, from Level 0 drills to full cases.",
+          "Paper exercises with answer keys, from early-close drills to full worked examples.",
       },
       {
         title: "Telemetry labs",
@@ -915,6 +915,7 @@ export const readingOrder: string[] = [
   "/docs/subject/",
   "/docs/subject/four-dimensions/",
   "/docs/subject/entity-types/",
+  "/docs/subject/criticality/",
   "/docs/subject/non-human-identities/",
   "/docs/subject/behavioral-framework/",
   "/docs/subject/insider-analysis/",
@@ -926,7 +927,6 @@ export const readingOrder: string[] = [
   "/docs/scope/clocks/",
   "/docs/scope/time/",
   "/docs/scope/entity/",
-  "/docs/scope/criticality/",
   "/docs/scope/infrastructure/",
   "/docs/scope/example/",
   "/docs/scope/transition/",

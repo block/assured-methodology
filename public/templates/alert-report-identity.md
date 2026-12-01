@@ -5,18 +5,17 @@
      with attribution; note any changes you make.
      ASSURED documentation: an event-type variant of the core alert report
      (https://assured-methodology.vercel.app/docs/documentation/templates).
-     This file is an add-on, not a replacement: paste these sections into the
-     core alert report (alert-report.md) after "Activity summary". The core's
-     fields do not change. A privileged identity always fails the Level 0
-     eligibility gate and routes to Level 2. Fields marked (optional) can be
-     left out when they do not apply. -->
+     This file is an add-on, not a replacement: paste these sections under
+     "Uncover" in the alert report (alert-report.md), where the findings go.
+     The core's fields do not change. A privileged identity is never a
+     routine close: it runs the full ASSURED order. Fields marked (optional)
+     can be left out when they do not apply. -->
 
 ## Identity and sessions
 
 - Account (sign-in name, human or non-human, owner, roles and privilege):
 - Session IDs and token types in play (session cookie, refresh token, access
   token, app-side session), each with issued at (UTC):
-- Baseline (usual networks, devices, hours, client apps; source and period):
 
 ## Sign-in chain
 
@@ -45,13 +44,14 @@
 
 ## Revocation order
 
-<!-- Preserve before you contain: export the sign-in, audit and mailbox
-     records first. Then the reversible pre-authorized actions (revoke
-     sessions and refresh tokens, block sign-in). Revoking at the identity
-     provider does not end a session an application already issued, so ask
-     each app owner to end app-side sessions. Credential resets, removal of
-     an attacker-registered method, and OAuth grant revocation need IR or
-     owner approval unless the protocol lists them for this scenario. -->
+<!-- Escalation owns containment. Preserve before you contain: export the
+     sign-in, audit and mailbox records first. Then the reversible
+     pre-authorized actions (revoke sessions and refresh tokens, block
+     sign-in). Revoking at the identity provider does not end a session an
+     application already issued, so ask each app owner to end app-side
+     sessions. Credential resets, removal of an attacker-registered method,
+     and OAuth grant revocation need IR or owner approval unless the protocol
+     lists them for this scenario. -->
 
 | Step | Action | Pre-authorized or approved by (who) | Done at (UTC) | Verified how |
 | --- | --- | --- | --- | --- |

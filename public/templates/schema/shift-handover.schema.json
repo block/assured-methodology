@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assured-methodology.vercel.app/templates/schema/shift-handover.schema.json",
   "title": "Shift handover",
-  "description": "The shift handover: every open case with its owner, band, cell and clock, the clocks and pages still running, containment in effect and evidence at risk.",
+  "description": "The shift handover: every open alert with its owner, band, cell and clock, the clocks and pages still running, containment in effect and evidence at risk.",
   "x-assured-template": "shift-handover.md",
   "type": "object",
   "properties": {
@@ -33,10 +33,18 @@
               "$ref": "assured-vocabulary.schema.json#/$defs/utc"
             },
             "how": {
-              "enum": ["call", "bridge", "in person", "written only"]
+              "enum": [
+                "call",
+                "bridge",
+                "in person",
+                "written only"
+              ]
             }
           },
-          "required": ["at", "how"],
+          "required": [
+            "at",
+            "how"
+          ],
           "description": "Handover held at (UTC), and how (call, bridge, in person, written only)"
         },
         "materialAiUse": {
@@ -59,16 +67,19 @@
                   "$ref": "assured-vocabulary.schema.json#/$defs/utc"
                 }
               },
-              "required": ["name", "at"],
+              "required": [
+                "name",
+                "at"
+              ],
               "description": "Accepted by (name), at (UTC)"
             },
-            "casesReDerivedBefore": {
-              "x-assured-prompt": "Cases re-derived before the first new query",
+            "alertsReDerivedBefore": {
+              "x-assured-prompt": "Alerts re-derived before the first new query",
               "type": "array",
               "items": {
-                "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+                "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
               },
-              "description": "Cases re-derived before the first new query (case IDs)"
+              "description": "Alerts re-derived before the first new query (alert IDs)"
             },
             "questionsAskedBeforeThe": {
               "x-assured-prompt": "Questions asked before the outgoing analyst left",
@@ -78,7 +89,7 @@
           },
           "required": [
             "acceptedBy",
-            "casesReDerivedBefore",
+            "alertsReDerivedBefore",
             "questionsAskedBeforeThe"
           ]
         }
@@ -92,12 +103,12 @@
         "receipt"
       ]
     },
-    "openCasesP1P2": {
-      "x-assured-section": "1. Open cases at P1 and P2",
+    "openAlertsP1P2": {
+      "x-assured-section": "1. Open alerts at P1 and P2",
       "type": "object",
       "properties": {
-        "cases": {
-          "x-assured-section": "Case:",
+        "alerts": {
+          "x-assured-section": "Alert:",
           "type": "array",
           "minItems": 0,
           "items": {
@@ -120,21 +131,23 @@
                     "type": "string"
                   }
                 },
-                "required": ["band"],
+                "required": [
+                  "band"
+                ],
                 "anyOf": [
                   {
-                    "required": ["cell", "confidence"]
+                    "required": [
+                      "cell",
+                      "confidence"
+                    ]
                   },
                   {
-                    "required": ["confirmedCriterion"]
+                    "required": [
+                      "confirmedCriterion"
+                    ]
                   }
                 ],
                 "description": "Priority, matrix cell (impact / likelihood), confidence (shared rubric), or the confirmed criterion that set P1"
-              },
-              "depthLevel": {
-                "x-assured-prompt": "Depth level",
-                "$ref": "assured-vocabulary.schema.json#/$defs/depth",
-                "description": "Depth level (0 / 1 / 2), and any upward move this shift with its reason"
               },
               "ownerAfterHandover": {
                 "x-assured-prompt": "Owner after handover",
@@ -170,13 +183,16 @@
                     "type": "string"
                   }
                 },
-                "required": ["band", "deadline"],
+                "required": [
+                  "band",
+                  "deadline"
+                ],
                 "description": "Decision clock: band, deadline (UTC), and what happens if it lapses"
               },
               "pendingPagesOrCallbacks": {
-                "x-assured-prompt": "Pending pages or callbacks for this case",
+                "x-assured-prompt": "Pending pages or callbacks for this alert",
                 "type": "string",
-                "description": "Pending pages or callbacks for this case (also in section 3)"
+                "description": "Pending pages or callbacks for this alert (also in section 3)"
               },
               "warmHandoverHeldWith": {
                 "x-assured-prompt": "Warm handover held with",
@@ -189,13 +205,15 @@
                     "$ref": "assured-vocabulary.schema.json#/$defs/utc"
                   }
                 },
-                "required": ["name", "at"],
+                "required": [
+                  "name",
+                  "at"
+                ],
                 "description": "Warm handover held with (name), at (UTC)"
               }
             },
             "required": [
               "priorityMatrixCell",
-              "depthLevel",
               "ownerAfterHandover",
               "hypothesisLedger",
               "doneThisShift",
@@ -207,17 +225,18 @@
           }
         }
       },
-      "required": ["cases"]
+      "required": [
+        "alerts"
+      ]
     },
-    "openCasesP3P4": {
-      "x-assured-section": "2. Open cases at P3 and P4",
+    "openAlertsP3P4": {
+      "x-assured-section": "2. Open alerts at P3 and P4",
       "type": "object",
       "properties": {
         "rows": {
           "x-assured-columns": [
-            "Case ID",
+            "Alert ID",
             "Priority and cell",
-            "Level",
             "Owner after handover",
             "Leading hypothesis and live alternative (or ledger link)",
             "Next action",
@@ -227,16 +246,12 @@
           "items": {
             "type": "object",
             "properties": {
-              "caseId": {
-                "x-assured-column": "Case ID",
-                "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+              "alertId": {
+                "x-assured-column": "Alert ID",
+                "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
               },
               "priorityAndCell": {
                 "x-assured-column": "Priority and cell",
-                "type": "string"
-              },
-              "level": {
-                "x-assured-column": "Level",
                 "type": "string"
               },
               "ownerAfterHandover": {
@@ -266,7 +281,7 @@
       "properties": {
         "rows": {
           "x-assured-columns": [
-            "Case ID",
+            "Alert ID",
             "What is running (acknowledgment, decision, re-score, page fallback, callback, vendor request, regulatory candidate)",
             "Waiting on (who, channel)",
             "Started at (UTC)",
@@ -277,9 +292,9 @@
           "items": {
             "type": "object",
             "properties": {
-              "caseId": {
-                "x-assured-column": "Case ID",
-                "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+              "alertId": {
+                "x-assured-column": "Alert ID",
+                "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
               },
               "whatIsRunning": {
                 "x-assured-column": "What is running (acknowledgment, decision, re-score, page fallback, callback, vendor request, regulatory candidate)",
@@ -312,7 +327,7 @@
       "properties": {
         "rows": {
           "x-assured-columns": [
-            "Case ID",
+            "Alert ID",
             "Action",
             "Preserved first",
             "Taken at (UTC)",
@@ -324,9 +339,9 @@
           "items": {
             "type": "object",
             "properties": {
-              "caseId": {
-                "x-assured-column": "Case ID",
-                "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+              "alertId": {
+                "x-assured-column": "Alert ID",
+                "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
               },
               "action": {
                 "x-assured-column": "Action",
@@ -372,7 +387,10 @@
           "description": "Sources whose retention or export window closes before the next handover (source, closes at UTC, exported yes / no)"
         }
       },
-      "required": ["forwardWindowsBeingWatched", "sourcesWhoseRetentionOr"]
+      "required": [
+        "forwardWindowsBeingWatched",
+        "sourcesWhoseRetentionOr"
+      ]
     },
     "queueAndDetectionState": {
       "x-assured-section": "6. Queue and detection state",
@@ -388,10 +406,10 @@
           "type": "string",
           "description": "Rules firing outside their normal volume (rule, volume against normal, tuning ticket)"
         },
-        "patternEntriesSuspendedPast": {
-          "x-assured-prompt": "Pattern entries suspended, past their review date, or due for review within 7 days",
+        "exceptionsAndSuppressionsPast": {
+          "x-assured-prompt": "Exceptions and suppressions past their review date, or due for review within 7 days",
           "type": "string",
-          "description": "Pattern entries suspended, past their review date, or due for review within 7 days (entry ID and version, owner)"
+          "description": "Exceptions and suppressions past their review date, or due for review within 7 days (ID, rule, owner)"
         },
         "sensorsOrLogSources": {
           "x-assured-prompt": "Sensors or log sources silent or degraded since",
@@ -407,7 +425,7 @@
       "required": [
         "queueDepthAndOldest",
         "rulesFiringOutsideTheir",
-        "patternEntriesSuspendedPast",
+        "exceptionsAndSuppressionsPast",
         "sensorsOrLogSources"
       ]
     },
@@ -427,8 +445,8 @@
   },
   "required": [
     "handoverMetadata",
-    "openCasesP1P2",
-    "openCasesP3P4",
+    "openAlertsP1P2",
+    "openAlertsP3P4",
     "clocksPagesAndCallbacks",
     "containmentInEffect",
     "watchesAndEvidenceAtRisk",

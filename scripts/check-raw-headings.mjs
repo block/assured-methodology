@@ -41,7 +41,7 @@ const EXEMPT_IDS = {
 // Raw <h2> headings present when the gate landed (2026-10). Shrink only.
 const BASELINE = {
   "src/content/docs/alert/example.mdx": 4,
-  "src/content/docs/cases/index.mdx": 4,
+  "src/content/docs/examples/index.mdx": 4,
   "src/content/docs/documentation/example.mdx": 3,
   "src/content/docs/documentation/index.mdx": 1,
   "src/content/docs/documentation/standards.mdx": 4,

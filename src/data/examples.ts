@@ -1,14 +1,14 @@
 /**
- * The case files: structured facts for the four end-to-end cases, so the
- * hub, the case summary cards and the chapter examples' "previously" lines
- * read one source instead of re-telling each other.
+ * The worked examples: structured facts for the four end-to-end alerts, so
+ * the hub, the example summary cards and the chapter examples' "previously"
+ * lines read one source instead of re-telling each other.
  *
- * Cases A, B and C are threaded through the seven chapter example pages;
- * each page carries an anchor per case (#case-a, #case-b, #case-c). Case D
- * has its own page, /docs/cases/case-d/, and its stops point at that page's
- * sections.
+ * Examples A, B and C are threaded through the seven chapter example pages;
+ * each page carries an anchor per example (#example-a, #example-b,
+ * #example-c). Example D has its own page, /docs/examples/example-d/, and its
+ * stops point at that page's sections.
  *
- * Rendered by CaseFile.astro and src/content/docs/cases/index.mdx. All
+ * Rendered by ExampleFile.astro and src/content/docs/examples/index.mdx. All
  * names, hosts, addresses and identifiers are fictional (reserved domains,
  * RFC 5737 addresses). All times are UTC.
  *
@@ -18,44 +18,43 @@
 
 import type {
   ActivityVerdict,
+  AlertStatus,
   Band,
-  CaseStatus,
   DetectionVerdict,
   EscalationDecision,
 } from "@/data/priority-matrix";
 import type { PhaseKey } from "@/data/time-budgets";
 
-export type CaseKey = "A" | "B" | "C" | "D";
+export type ExampleKey = "A" | "B" | "C" | "D";
 
-export interface CaseStop {
+export interface ExampleStop {
   phase: PhaseKey;
-  /** Where the long form lives: a chapter example anchor, or a Case D section. */
+  /** Where the long form lives: a chapter example anchor, or a Example D section. */
   href: string;
-  /** Time on the analyst's clock when this stop ends (UTC), if the case pins it. */
+  /** Time on the analyst's clock when this stop ends (UTC), if the example pins it. */
   at?: string;
   /** One or two sentences: what the phase found and decided. */
   summary: string;
 }
 
-export interface CaseFileData {
-  key: CaseKey;
+export interface ExampleFileData {
+  key: ExampleKey;
   /** Anchor slug used on the chapter example pages and the hub. */
-  slug: "case-a" | "case-b" | "case-c" | "case-d";
-  label: `Case ${CaseKey}`;
+  slug: "example-a" | "example-b" | "example-c" | "example-d";
+  label: `Example ${ExampleKey}`;
   title: string;
   /** One-line premise. */
   premise: string;
-  /** Calendar date of the case (UTC), ISO. */
+  /** Calendar date of the alert (UTC), ISO. */
   date: string;
-  caseId: string;
-  alertId?: string;
+  alertId: string;
   incidentId?: string;
-  /** Depth on the ladder, including any upward move. */
-  depth: string;
+  /** Where the alert ended: escalated to IR after Uncover and Risk, or closed at Escalation. */
+  ended: string;
   verdict: {
     detection: DetectionVerdict;
     activity: ActivityVerdict;
-    status: CaseStatus;
+    status: AlertStatus;
   };
   priority: {
     /** Band at Escalation. */
@@ -73,36 +72,34 @@ export interface CaseFileData {
     at: string;
     summary: string;
   };
-  /** What the case teaches that the others do not. */
+  /** What the example teaches that the others do not. */
   teaches: string;
-  /** Records the case produced. */
+  /** Records the alert produced. */
   artifacts: string[];
   /** What would have changed the verdict or the outcome (hedged where it is a counterfactual). */
   turningPoints: string[];
   /** Its thread through the chapters, in phase order. */
-  stops: CaseStop[];
-  /** A standalone case page, if the case has one. */
+  stops: ExampleStop[];
+  /** A standalone page, if the example has one. */
   page?: string;
-  /** A learner packet to work the case cold, if one ships. */
+  /** A learner packet to work the alert cold, if one ships. */
   packet?: string;
 }
 
 const ex = (phase: PhaseKey, slug: string) => `/docs/${phase}/example/#${slug}`;
 
-export const cases: readonly CaseFileData[] = [
+export const examples: readonly ExampleFileData[] = [
   {
     key: "A",
-    slug: "case-a",
-    label: "Case A",
+    slug: "example-a",
+    label: "Example A",
     title: "The finance-team phishing intrusion",
     premise:
-      "A fake invoice page talks a finance analyst into pasting a PowerShell download cradle into the Run dialog, and the stolen browser session is replayed against the cloud finance reporting platform while the case is still being worked.",
+      "A fake invoice page talks a finance analyst into pasting a PowerShell download cradle into the Run dialog, and the stolen browser session is replayed against the cloud finance reporting platform while the alert is still being worked.",
     date: "2026-03-03",
-    caseId: "CASE-2026-0303-007",
     alertId: "ALERT-2026-0303-0191",
     incidentId: "INC-2026-0303-001",
-    depth:
-      "Level 1, then Level 2 in Uncover (regulated data plausibly accessed by the replayed session)",
+    ended: "Escalated to IR after Uncover and Risk",
     verdict: {
       detection: "true positive",
       activity: "malicious",
@@ -112,7 +109,7 @@ export const cases: readonly CaseFileData[] = [
       band: "P1",
       cell: "High/High",
       basis:
-        "Escalation tripwire: criterion 1 confirmed at 09:24, at the end of Alert; criteria 2 and 3 confirmed at 11:05",
+        "Escalation tripwire: criterion 1 confirmed in Uncover at 09:24; criteria 2 and 3 confirmed at 11:05",
       clock:
         "P1: page immediately. Declared at 14:00, 4 hours 36 minutes after the tripwire was met",
     },
@@ -120,66 +117,66 @@ export const cases: readonly CaseFileData[] = [
       move: "escalate",
       at: "14:00",
       summary:
-        "Escalate to IR as a P1: page, warm handoff on IR's bridge, preservation, then reversible containment. The decision came 4 hours 36 minutes late.",
+        "Escalate to IR as a P1: page, warm handoff on IR's bridge, preservation, then reversible containment. The decision came 4 hours 36 minutes after criterion 1 was confirmed.",
     },
     teaches:
-      "The late P1: a confirmed criterion pages from the phase that confirms it, not after the loop finishes.",
+      "The late P1: a criterion confirmed in Uncover goes straight to Risk and escalation. Do not keep widening Uncover.",
     artifacts: [
-      "Nine-section handoff packet (complete 14:40)",
+      "Nine-section handoff packet to IR (complete 14:40)",
       "Event report, linked to IR's report",
       "Detection-gap feedback: the rule's network leg read only the web proxy",
     ],
     turningPoints: [
-      "Paging at 09:24, with preservation and containment by about 09:35, would very likely have made the 10:41 replay fail, because the sessions would have been revoked and sign-in blocked.",
+      "Going straight to Risk and paging IR when criterion 1 was confirmed at 09:24, with preservation and containment by about 09:35, would very likely have made the 10:41 replay fail, because the sessions would have been revoked and sign-in blocked.",
       "An IR-approved purge in that window would likely have removed the message before the second finance user followed its link at 10:52.",
       "The replay found at 11:05 added criteria 2 and 3. It was not the trigger: the trigger was already met at 09:24.",
     ],
     stops: [
       {
         phase: "alert",
-        href: ex("alert", "case-a"),
-        at: "09:24",
+        href: ex("alert", "example-a"),
+        at: "09:16",
         summary:
-          "The execution chain is confirmed at High confidence: criterion 1 is met and the escalation tripwire should fire. The record flags it; nobody pages.",
+          "The rule, the explorer-to-PowerShell chain, the decoded download cradle and the four-day-old domain are read. Nothing is queried, and Alert never escalates.",
       },
       {
         phase: "subject",
-        href: ex("subject", "case-a"),
-        at: "09:38",
+        href: ex("subject", "example-a"),
+        at: "09:19",
         summary:
-          "dlin, laptop-finance-09 and dlin's federated cloud identity are primary. Sign-ins are clean as of 09:33, and the tokens are presumed exposed.",
+          "dlin is a finance analyst on a managed finance laptop, with a federated identity into the cloud finance reporting platform. PowerShell is not part of the role.",
       },
       {
         phase: "scope",
-        href: ex("scope", "case-a"),
-        at: "09:50",
+        href: ex("scope", "example-a"),
+        at: "09:22",
         summary:
-          "Regulated data in reach is flagged and compliance is engaged at 09:45. The boundary records that the page was not sent.",
+          "A short plan: did the chain run and what did it reach, who else received the email. A 72-hour window over EDR, the proxy, the identity provider and the mail gateway.",
       },
       {
         phase: "uncover",
-        href: ex("uncover", "case-a"),
+        href: ex("uncover", "example-a"),
         at: "13:05",
         summary:
-          "11:05: the replayed session from 198.51.100.23 is found and criteria 2 and 3 are confirmed. A second laptop ran the same chain off-network and raised no alert.",
+          "09:24: EDR confirms the chain ran and the beacon is live, so criterion 1 is met. Uncover keeps widening instead of going to Risk. 11:05: the replayed session from 198.51.100.23 is found and criteria 2 and 3 are confirmed. A second laptop ran the same chain off-network and raised no alert.",
       },
       {
         phase: "risk",
-        href: ex("risk", "case-a"),
+        href: ex("risk", "example-a"),
         at: "13:55",
         summary:
-          "High/High, P1, confidence High. Recommends: escalate now, preserve first, then reversible containment.",
+          "High/High, P1, confidence High. The criteria made it P1 at 09:24. Recommends: escalate now, preserve first, then reversible containment.",
       },
       {
         phase: "escalation",
-        href: ex("escalation", "case-a"),
+        href: ex("escalation", "example-a"),
         at: "14:00",
         summary:
           "Escalate to IR. Paged at 14:01, acknowledged at 14:08, preservation 14:10 to 14:19, hosts isolated and sessions revoked 14:20 to 14:21.",
       },
       {
         phase: "documentation",
-        href: ex("documentation", "case-a"),
+        href: ex("documentation", "example-a"),
         summary:
           "The triage-side event report is finalized and linked to IR's report; the detection gap goes to detection engineering.",
       },
@@ -187,15 +184,14 @@ export const cases: readonly CaseFileData[] = [
   },
   {
     key: "B",
-    slug: "case-b",
-    label: "Case B",
+    slug: "example-b",
+    label: "Example B",
     title: "The Cursor IDE Empire-pattern alert",
     premise:
       "An EDR behavioral rule first written for an Empire-family agent fires when the Cursor IDE's extension host opens encrypted connections from a developer's managed macOS laptop.",
     date: "2026-03-11",
-    caseId: "CASE-20260311-017",
-    depth:
-      "Level 2 (crown-jewel access by the activity plausible until credential-path reads were ruled out)",
+    alertId: "ALERT-20260311-017",
+    ended: "Closed at Escalation after the full ASSURED pass",
     verdict: {
       detection: "true positive",
       activity: "authorized (benign true positive)",
@@ -219,8 +215,7 @@ export const cases: readonly CaseFileData[] = [
       "The benign true positive: a correct detection of authorized activity, closed durably and fixed on the context side, not by loosening the rule.",
     artifacts: [
       "Event report under the decision header, with known-good indicators",
-      "Alert-enrichment request (extension ID, child command line, destination set)",
-      "Draft pattern entry PTN-031, keyed to the exact tuple",
+      "Tuning request to detection engineering: alert enrichment (extension ID, child command line, destination set) and a scoped, expiring exception keyed to the Cursor build, the extension ID and the destination set",
     ],
     turningPoints: [
       "A helper child running code from outside the app bundle, or an extension not on the approved list, or a new MCP server configuration, or an agent command with no matching user prompt.",
@@ -230,64 +225,64 @@ export const cases: readonly CaseFileData[] = [
     stops: [
       {
         phase: "alert",
-        href: ex("alert", "case-b"),
+        href: ex("alert", "example-b"),
         at: "14:08",
         summary:
-          "A signed, notarized chain; allowlisted destinations; a child running a script from inside the app bundle. No criterion confirmed or suspected; depth set to Level 2.",
+          "The rule's history, a signed and notarized chain, allowlisted destinations and a child script inside the app bundle are read. Nothing in the alert closes it, so it moves on.",
       },
       {
         phase: "subject",
-        href: ex("subject", "case-b"),
+        href: ex("subject", "example-b"),
         at: "14:22",
         summary:
-          "The installed version and hash match the vendor release. The user's SSH reach into the build environment drives impact; the extension layer stays open.",
+          "A frontend engineer on a managed macOS developer workstation. The user's SSH reach into the build environment sets the asset's criticality.",
       },
       {
         phase: "scope",
-        href: ex("scope", "case-b"),
+        href: ex("scope", "example-b"),
         at: "14:30",
         summary:
-          "A narrow boundary, one extension-layer check, a count-only fleet query, and the four-hour forward watch that becomes the P3 trigger.",
+          "A narrow plan: one extension-layer check, a count-only fleet query, and the four-hour forward watch that becomes the P3 trigger.",
       },
       {
         phase: "uncover",
-        href: ex("uncover", "case-b"),
+        href: ex("uncover", "example-b"),
         at: "15:02",
         summary:
           "Extension, MCP and workspace-task inventory clean, and the agent's commands trace to the user's prompt; eleven peer Macs on the same build show the same behavior. Verdict ready at High confidence.",
       },
       {
         phase: "risk",
-        href: ex("risk", "case-b"),
+        href: ex("risk", "example-b"),
         at: "15:10",
         summary:
           "High impact, Low likelihood, High confidence: High/Low, P3 on the high-impact clock. Recommends: keep working to the forward watch, then close if clean.",
       },
       {
         phase: "escalation",
-        href: ex("escalation", "case-b"),
+        href: ex("escalation", "example-b"),
         at: "18:08",
         summary:
           "15:11: the P3 hold is recorded. 18:05: the watch is clean and the cell unchanged. 18:08: documented close; no containment, so no handoff packet.",
       },
       {
         phase: "documentation",
-        href: ex("documentation", "case-b"),
+        href: ex("documentation", "example-b"),
         summary:
-          "The event report is finalized; the enrichment request and draft entry PTN-031 go to detection engineering, and the rule logic stays unchanged.",
+          "The event report is finalized; the tuning request goes to detection engineering, and the rule logic stays unchanged.",
       },
     ],
   },
   {
     key: "C",
-    slug: "case-c",
-    label: "Case C",
+    slug: "example-c",
+    label: "Example C",
     title: "The replayed session on the mail tenant",
     premise:
       "An adversary-in-the-middle phishing kit captures a customer-success lead's session cookie; the session is replayed from a VPS to hide payment mail with an inbox rule and to consent a mail-reading OAuth app.",
     date: "2026-03-12",
-    caseId: "CASE-20260312-022",
-    depth: "Level 2",
+    alertId: "ALERT-20260312-022",
+    ended: "Escalated to IR after Uncover and Risk",
     verdict: {
       detection: "true positive",
       activity: "malicious",
@@ -297,7 +292,7 @@ export const cases: readonly CaseFileData[] = [
       band: "P1",
       cell: "High/High",
       basis:
-        "Escalation tripwire: criterion 1 confirmed at 09:22, at the end of Alert; high-impact and exfiltration criteria confirmed at 10:08",
+        "Escalation tripwire: criterion 1 confirmed in Uncover at 09:20; high-impact and exfiltration criteria confirmed at 10:08",
       clock:
         "P1: paged at 09:22, IR acknowledged at 09:28, inside the 15-minute fallback",
     },
@@ -305,14 +300,14 @@ export const cases: readonly CaseFileData[] = [
       move: "escalate",
       at: "09:22",
       summary:
-        "An early escalation decision on the escalation tripwire: page IR, preserve, contain reversibly and verify, then the IR-approved resets. Initial packet at 09:28, complete packet at 10:24.",
+        "Escalate on the escalation tripwire: Uncover confirmed criterion 1 and stopped, Risk recorded P1 at once, and IR was paged. Preserve, contain reversibly and verify, then the IR-approved resets. Initial packet at 09:28, complete packet at 10:24.",
     },
     teaches:
       "Ordered identity containment: preserve, contain reversibly, verify, then the approved non-reversible steps.",
     artifacts: [
       "Initial packet at the warm handoff (09:28) and the complete nine-section packet (10:24)",
       "Item-level message list to compliance (10:22)",
-      "Event report, linked to IR's case",
+      "Event report, linked to IR's incident",
     ],
     turningPoints: [
       "An alert on an MFA-satisfied sign-in from a hosting network within two minutes of a recorded link click would have fired at 08:53, ten minutes before the replay.",
@@ -322,65 +317,64 @@ export const cases: readonly CaseFileData[] = [
     stops: [
       {
         phase: "alert",
-        href: ex("alert", "case-c"),
-        at: "09:22",
+        href: ex("alert", "example-c"),
+        at: "09:16",
         summary:
-          "A session minted through a hosting address 56 seconds after the click, then replayed from a VPS: criterion 1 confirmed, and the escalation tripwire fires at the end of Alert.",
+          "A two-signal rule (an IdP risk event and a new inbox rule, joined on the account and the session) is read. Strong signals are noted, and Alert does not escalate.",
       },
       {
         phase: "subject",
-        href: ex("subject", "case-c"),
-        at: "09:44",
+        href: ex("subject", "example-c"),
+        at: "09:17",
         summary:
-          "Scoping support under IR. A second user's password was relayed through the same proxy, MFA not completed; containment verified at 09:31.",
+          "rvega is a customer-success lead with delegate rights on the shared billing mailbox. The account lives in the mail tenant, and no device is in the alert.",
       },
       {
         phase: "scope",
-        href: ex("scope", "case-c"),
-        at: "09:58",
+        href: ex("scope", "example-c"),
+        at: "09:18",
         summary:
-          "Four primary entities, the inbox rule as an artifact, the CRM downstream. Compliance engaged with 09:22 on record as the candidate awareness time.",
+          "A short plan in identity terms: how session S2 was issued and what it did, from 08:00 today, in the IdP sign-in log and the tenant audit log.",
       },
       {
         phase: "uncover",
-        href: ex("uncover", "case-c"),
-        at: "10:16",
+        href: ex("uncover", "example-c"),
+        at: "09:20",
         summary:
-          "About 1,800 messages read by the app, billing threads included, and two payment searches. High-impact and exfiltration criteria confirmed and sent to IR at 10:08.",
+          "The sign-in log shows a session minted through a hosting address 56 seconds after the click, then replayed from a VPS: criterion 1 is confirmed, and Uncover stops widening. The remaining work runs under IR: about 1,800 messages read by the app, billing threads included, and two payment searches; high-impact and exfiltration criteria confirmed and sent to IR at 10:08.",
       },
       {
         phase: "risk",
-        href: ex("risk", "case-c"),
-        at: "10:20",
+        href: ex("risk", "example-c"),
+        at: "09:21",
         summary:
-          "High/High, P1, and P1 by criterion. Recommends app blocking, consent restricted to verified publishers, and phishing-resistant MFA.",
+          "High/High, P1 by criterion, recorded in minutes. The record is completed at 10:20 with the app's reads and recommends app blocking, consent restricted to verified publishers, and phishing-resistant MFA.",
       },
       {
         phase: "escalation",
-        href: ex("escalation", "case-c"),
+        href: ex("escalation", "example-c"),
         at: "09:22",
         summary:
-          "Records the 09:22 escalation, the two packet passes and the communication record, kept off the compromised mail tenant.",
+          "Escalate to IR at 09:22, 7 minutes after the alert. Records the two packet passes, the ordered containment and the communication record, kept off the compromised mail tenant.",
       },
       {
         phase: "documentation",
-        href: ex("documentation", "case-c"),
+        href: ex("documentation", "example-c"),
         summary:
-          "The triage-side record closes and links to IR's open case; compliance works from the message list.",
+          "The triage-side record closes and links to IR's open incident; compliance works from the message list.",
       },
     ],
   },
   {
     key: "D",
-    slug: "case-d",
-    label: "Case D",
+    slug: "example-d",
+    label: "Example D",
     title: "The burst that never happened",
     premise:
       "A seven-hour identity-log backlog arrives in 54 seconds and fires a password-burst rule; under the data error sits one real, unexplained sign-in attempt that carried the user's current password.",
     date: "2026-09-23",
-    caseId: "CASE-2026-0923-004",
     alertId: "ALERT-2026-0923-0117",
-    depth: "Level 1 throughout",
+    ended: "Closed at Escalation after the full ASSURED pass",
     verdict: {
       detection: "false positive (data)",
       activity: "undetermined",
@@ -410,53 +404,53 @@ export const cases: readonly CaseFileData[] = [
     turningPoints: [
       "The phone's blocked refreshes coming from 203.0.113.163 would have put her phone and the 05:46 device on one network: benign-confirmed by mid-morning, without the P3.",
       'A plain "no, I didn\'t try to sign in anywhere" would have made likelihood High on evidence: Medium/High, P2, escalate within 4 hours, with the password change first.',
-      "An approved push, a second password success or an MFA method added from a new address would have confirmed criterion 1, and the escalation tripwire would have made the case P1.",
+      "An approved push, a second password success or an MFA method added from a new address would have confirmed criterion 1 in Uncover, and the escalation tripwire would have made the alert P1.",
     ],
-    page: "/docs/cases/case-d/",
-    packet: "/templates/exercise-case-d.md",
+    page: "/docs/examples/example-d/",
+    packet: "/templates/exercise-example-d.md",
     stops: [
       {
         phase: "alert",
-        href: "/docs/cases/case-d/#alert-an-arrival-not-a-burst",
+        href: "/docs/examples/example-d/#alert-an-arrival-not-a-burst",
         at: "08:19",
         summary:
           "Event time against ingest time shows an arrival, not a burst: false positive (data) at High confidence. The activity question stays open.",
       },
       {
         phase: "subject",
-        href: "/docs/cases/case-d/#subject-and-scope-one-sweep",
+        href: "/docs/examples/example-d/#subject-and-scope-one-sweep",
         summary:
-          "Three strands: her phone blocked by policy, her laptop's normal success, and three attempts from a new hosting address, the third with her current password.",
+          "Who she is and what she can reach: a facilities planner with no admin roles and no regulated data.",
       },
       {
         phase: "scope",
-        href: "/docs/cases/case-d/#subject-and-scope-one-sweep",
+        href: "/docs/examples/example-d/#subject-and-scope-one-sweep",
         summary:
           "One identity, one indicator, a 24-hour forward watch, and a written boundary on evidence quality: every identity rule was blind, then mistimed, overnight.",
       },
       {
         phase: "uncover",
-        href: "/docs/cases/case-d/#uncover-the-one-question",
+        href: "/docs/examples/example-d/#uncover-the-one-question",
         summary:
-          "Who typed her password at 05:48? The ledger keeps two hypotheses open; the user is unreachable until evening.",
+          "Three strands in the sign-in log: her phone blocked by policy, her laptop's normal success, and three attempts from a new hosting address, the third with her current password. Who typed it at 05:48? The ledger keeps two hypotheses open; the user is unreachable until evening.",
       },
       {
         phase: "risk",
-        href: "/docs/cases/case-d/#risk-second-pass-p3-on-named-triggers",
+        href: "/docs/examples/example-d/#risk-second-pass-p3-on-named-triggers",
         at: "10:41",
         summary:
           "First pass read missing evidence as High (P2). After the handback: Medium/Medium, confidence Low, P3 on three named triggers.",
       },
       {
         phase: "escalation",
-        href: "/docs/cases/case-d/#escalation-a-documented-close-undetermined",
+        href: "/docs/examples/example-d/#escalation-a-documented-close-undetermined",
         at: "18:20",
         summary:
-          "The P2 escalation comes back with a reason; at 18:06 the re-score reads Medium/Low, P4, and the case closes undetermined through the closure check.",
+          "The P2 escalation comes back with a reason; at 18:06 the re-score reads Medium/Low, P4, and the alert closes undetermined through the closure check.",
       },
       {
         phase: "documentation",
-        href: "/docs/cases/case-d/#documentation-what-one-false-positive-found",
+        href: "/docs/examples/example-d/#documentation-what-one-false-positive-found",
         summary:
           "The pipeline fix, the connector-lag alert, the re-run of the blind window, and the handback counted by reason in the monthly report.",
       },
@@ -464,16 +458,19 @@ export const cases: readonly CaseFileData[] = [
   },
 ];
 
-export const caseByKey = (key: CaseKey): CaseFileData => {
-  const found = cases.find((c) => c.key === key);
-  if (!found) throw new Error(`cases: no case ${key}`);
+export const exampleByKey = (key: ExampleKey): ExampleFileData => {
+  const found = examples.find((e) => e.key === key);
+  if (!found) throw new Error(`examples: no example ${key}`);
   return found;
 };
 
-/** The stop for one case in one phase, for "previously" lines on chapter pages. */
-export const caseStop = (key: CaseKey, phase: PhaseKey): CaseStop | undefined =>
-  caseByKey(key).stops.find((s) => s.phase === phase);
+/** The stop for one example in one phase, for "previously" lines on chapter pages. */
+export const exampleStop = (
+  key: ExampleKey,
+  phase: PhaseKey,
+): ExampleStop | undefined =>
+  exampleByKey(key).stops.find((s) => s.phase === phase);
 
-/** Hub anchor for a case on /docs/cases/. */
-export const caseHubHref = (key: CaseKey): string =>
-  `/docs/cases/#${caseByKey(key).slug}`;
+/** Hub anchor for an example on /docs/examples/. */
+export const exampleHubHref = (key: ExampleKey): string =>
+  `/docs/examples/#${exampleByKey(key).slug}`;

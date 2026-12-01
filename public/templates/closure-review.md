@@ -5,13 +5,15 @@
      with attribution; note any changes you make.
      ASSURED documentation standards: the closure review
      (https://assured-methodology.vercel.app/docs/documentation/standards#closure-review).
-     Every record ends in a closure review, and a review only calibrates the
-     team if every reviewer checks the same things. The reviewer is not the
+     Every P1, P2 and escalated-then-closed record ends in a per-alert
+     closure review (the other closes are reviewed through the weekly QA
+     sample), and a review only calibrates the team if every reviewer checks
+     the same things. The reviewer is not the
      record's author. Where this list and the standards page differ in
      wording, the standards page is the reference. -->
 
-- Case ID:
-- Record reviewed (event report / alert report / pattern-close record), and
+- Alert ID:
+- Record reviewed (event report / alert report), and
   its author:
 - Reviewer:
 - Reviewed at (UTC):
@@ -24,7 +26,7 @@
 
 - [ ] The decision header is complete: verdict on both axes in the fixed vocabulary, Escalation with who made it and when, priority with its matrix cell or override, and a bottom line a non-technical reader can follow
 - [ ] Every factual claim cites its source: a query and time range, a log record ID, or an artifact hash
-- [ ] Confidence is labeled per claim on the shared rubric, not once for the case
+- [ ] Confidence is labeled per claim on the shared rubric, not once for the alert
 - [ ] Negative findings are recorded with what was examined, not just "nothing found"
 - [ ] The timeline is in UTC with the date, and each entry has an actor, rationale, and outcome
 - [ ] Every open question from the handoff packet is resolved in section 2 or 3, or carried into section 8
@@ -39,6 +41,6 @@
 
 ## Outcome
 
-- Outcome (accept / request clarification / flag as a training case):
+- Outcome (accept / request clarification / flag as a training example):
 - Clarification requested from (author), due by (UTC), and resolved at (UTC):
-- Training-case note (what the case teaches, in one line; optional):
+- Training note (what the alert teaches, in one line; optional):

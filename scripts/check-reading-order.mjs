@@ -89,8 +89,8 @@ const EXEMPT_ROUTES = new Set([
   // the About pager.
   "/docs/about/accessibility/",
   // Case files (Method group): read case by case, not in sequence.
-  "/docs/cases/",
-  "/docs/cases/case-d/",
+  "/docs/examples/",
+  "/docs/examples/example-d/",
   // Field reference: look-up pages reached from the hub and from the
   // chapters that cite them.
   "/docs/glossaries/assured/",

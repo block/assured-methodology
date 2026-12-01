@@ -12,7 +12,7 @@
  *    strings in one file. Used where the decision lives in prose.
  * 2. Data contracts (the check* functions further down): where a data
  *    module is the single source (src/data/priority-matrix.ts,
- *    navigation.ts, cases.ts, vendors.ts), the contract asserts the data
+ *    navigation.ts, examples.ts, vendors.ts), the contract asserts the data
  *    itself and that the pages render from it, instead of pinning a copy
  *    of the sentence on every page. Node 24 strips the modules' erasable
  *    types, so they are imported directly.
@@ -137,7 +137,7 @@ const CONTRACTS = [
   {
     id: "ai-admission-gate",
     file: "src/content/docs/ai-triage.mdx",
-    why: "AI use requires the admission gate before any workflow guidance; the governed tier replaces the old absolutes",
+    why: "AI use requires the admission gate before any workflow guidance; the governed tier admits only closes an approved tuning decision covers",
     ordered: [
       ["## Before the first prompt: the admission gate", "## The phase map"],
     ],
@@ -145,23 +145,23 @@ const CONTRACTS = [
       '<a id="governed-automation"></a>',
       // Gate 5 closes the outbound channels a read-only assistant can use,
       // checks the tool and MCP supply chain, and requires permission-aware
-      // retrieval (D6); gate 6 logs every tool call as case activity.
+      // retrieval (D6); gate 6 logs every tool call as alert activity.
       "5. **Least privilege, no outbound channel:**",
       "no web fetches, rendered links or remote images",
       "tool and MCP servers inventoried",
       "retrieval limited to what the asking analyst may see",
-      "prompts, retrieved context, tool calls and outputs logged as case activity",
-      "No outbound channel from a session that reads the case",
+      "prompts, retrieved context, tool calls and outputs logged as alert activity",
+      "No outbound channel from a session that reads the alert",
     ],
     mustNotContain: ["never delegated, in any tooling generation"],
   },
   {
     id: "ai-governance",
     file: "src/content/docs/ai-governance.mdx",
-    why: "accountability is never delegated; execution may be, at Level 0 parity, under the governed-automation controls",
+    why: "accountability is never delegated; execution may be, for alerts an approved tuning decision covers, under the governed-automation controls (the empty #level-0-parity anchor is kept for inbound links)",
     mustContain: [
-      "Accountability is never delegated. Execution may be, at",
-      "## Level 0 parity: when a machine may close",
+      "Accountability is never delegated. Execution may be, for alerts an approved tuning decision covers",
+      "## Automated closes: when a machine may close",
       "## The admission gate, from the gate owner's side",
     ],
   },
@@ -217,10 +217,10 @@ const CONTRACTS = [
   {
     id: "insider-privacy",
     file: "src/content/docs/subject/insider-analysis.mdx",
-    why: "D16: analysts record observable technical activity; HR-held context arrives only through the insider-risk route",
+    why: "D16: analysts record observable technical activity; HR-held context reaches the analyst only through the insider-risk route",
     mustContain: [
       "Analysts record observable technical activity",
-      "HR-held context reaches the case only through the insider-risk route",
+      "HR-held context reaches the analyst only through the insider-risk route",
     ],
   },
   {
@@ -296,9 +296,9 @@ const CONTRACTS = [
     mustContain: ["T1550.004"],
   },
   {
-    id: "case-a-lure",
+    id: "example-a-lure",
     file: "src/content/docs/uncover/example.mdx",
-    why: "Case A is a paste-and-run lure: explorer.exe is the parent, delivery is T1566.002 then T1204.004, and the retired macro chain does not return",
+    why: "Example A is a paste-and-run lure: explorer.exe is the parent, delivery is T1566.002 then T1204.004, and the retired macro chain does not return",
     mustContain: ["T1566.002", "T1204.004", "explorer.exe"],
     mustNotContain: ["7zFM.exe", "winword.exe", "T1553.005", "T1059.005"],
   },
@@ -323,12 +323,11 @@ const CONTRACTS = [
   {
     id: "risk-scales",
     file: "src/content/docs/risk/framework.mdx",
-    why: "unexamined evidence is low confidence, not low likelihood; exactly three overrides; a high-impact case never idles on uncertainty; the case is the unit of work",
+    why: "unexamined evidence is low confidence, not low likelihood; exactly three overrides; a high-impact alert never idles on uncertainty",
     mustContain: [
       "Unknown is not Low",
       "Exactly three overrides",
-      "High-impact case never idles on uncertainty",
-      "The case, not the alert, is the unit of work",
+      "High-impact alert never idles on uncertainty",
     ],
   },
   {
@@ -370,28 +369,17 @@ const CONTRACTS = [
     mustNotContain: ["defense evasion", "Defense Evasion"],
   },
   {
-    id: "depth-ladder",
+    id: "closing-early",
     file: "src/content/docs/fast-path.mdx",
-    why: "D10: the Level 2 trigger is plausible access by the activity under review, not reachability; D7: the case is the unit of work",
+    why: "closing early: every alert runs ASSURED in order and stops at Alert (false positive with a tuning request), at Subject or Scope (always benign), or continues through Uncover and Risk; escalation only after Uncover and Risk",
     mustContain: [
-      "regulated data plausibly accessed by the activity under review",
-      "the case is the unit of work",
+      "Every alert runs ASSURED in order and stops where the answer is clear",
+      "criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately",
     ],
+    mustNotContain: ["Level 0", "Level 1", "Level 2", "pattern library", "depth ladder"],
   },
 
   /* ---------------- Documentation and templates (D8) ---------------- */
-  {
-    id: "level0-eligibility",
-    file: "public/templates/pattern-close-record.md",
-    why: "Level 0 closes require the provable three-check eligibility gate",
-    mustContain: ["Eligibility gate", "Unknown fails the gate"],
-  },
-  {
-    id: "level0-eligibility",
-    file: "public/templates/pattern-entry.md",
-    why: "the pattern library entry schema ships with the methodology",
-    mustContain: ["Owner (person or team accountable"],
-  },
   {
     id: "verdict-taxonomy",
     file: "public/templates/alert-report.md",
@@ -417,13 +405,13 @@ const CONTRACTS = [
     mustContain: ["cannot determine yet"],
   },
 
-  /* ---------------- Case D ---------------- */
+  /* ---------------- Example D ---------------- */
   {
-    id: "case-d-facts",
-    file: "src/content/docs/cases/case-d.mdx",
-    why: "Case D closes as a false positive (data) with the activity undetermined; later edits must not quietly resolve it",
+    id: "example-d-facts",
+    file: "src/content/docs/examples/example-d.mdx",
+    why: "Example D closes as a false positive (data) with the activity undetermined; later edits must not quietly resolve it, and its alert ID is the one on the data card",
     mustContain: [
-      "CASE-2026-0923-004",
+      "ALERT-2026-0923-0117",
       "05:48:44",
       "| Verdict | Detection: false positive (data), at 08:19. Activity: undetermined, at close |",
       "**Verdict:** detection, false positive (data); activity, undetermined; status, closed.",
@@ -582,7 +570,7 @@ async function checkPriorityMatrix() {
   eq(
     "E_RULE",
     pm.E_RULE,
-    "Escalate if a criterion is confirmed or the matrix places the case at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way.",
+    "Escalate if a criterion is confirmed or the matrix places the alert at P1 or P2. At P3, keep working to the named re-score trigger, then close or escalate. Close at P4. Record the cell either way.",
   );
   eq(
     "DESK_CARD_E_LINE",
@@ -713,10 +701,10 @@ async function checkPriorityMatrix() {
     ],
   );
   if (
-    !pm.CASE_STATUSES.includes("merged into case") ||
-    pm.ACTIVITY_VERDICTS.includes("merged into case")
+    !pm.ALERT_STATUSES.includes("attached to an open alert") ||
+    pm.ACTIVITY_VERDICTS.includes("attached to an open alert")
   )
-    fail(id, file, '"merged into case" is a status, not a disposition');
+    fail(id, file, '"attached to an open alert" is a status, not a disposition');
 
   // No rendered string from this module may carry the retired clock wording.
   const strings = JSON.stringify([
@@ -726,7 +714,6 @@ async function checkPriorityMatrix() {
     pm.escalationCriteria,
     pm.E_RULE,
     pm.E_RULE_CLOSE_NOTE,
-    pm.E_RULE_EARLY_EXITS,
     pm.DESK_CARD_E_LINE,
     pm.TRIPWIRE_RULE,
     pm.CONTAINED_BY_CONTROL,
@@ -931,21 +918,24 @@ async function checkNavigation() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Data contract: the case files (cases.ts)                           */
+/* Data contract: the worked examples (examples.ts)                     */
 /* ------------------------------------------------------------------ */
 
-async function checkCases() {
-  const id = "case-files";
-  const file = "src/data/cases.ts";
+async function checkExamples() {
+  // The worked examples (A-D) agree with the priority matrix, the E rule and
+  // the pages they link: every alert has an ID on its long form, a status
+  // from the alert-status enum, and stops that point at anchors that exist.
+  const id = "worked-examples";
+  const file = "src/data/examples.ts";
   dataContracts++;
   const pm = await importData("priority-matrix.ts");
-  const { cases } = await importData("cases.ts");
-  const keys = cases.map((c) => c.key).join("");
+  const { examples } = await importData("examples.ts");
+  const keys = examples.map((c) => c.key).join("");
   if (keys !== "ABCD")
-    fail(id, file, `cases are ${keys}, expected A, B, C and D`);
+    fail(id, file, `examples are ${keys}, expected A, B, C and D`);
 
   const escalationExample = read("src/content/docs/escalation/example.mdx");
-  for (const c of cases) {
+  for (const c of examples) {
     const where = `${file} (${c.label})`;
     if (!pm.DETECTION_VERDICTS.includes(c.verdict.detection))
       fail(
@@ -959,8 +949,8 @@ async function checkCases() {
         where,
         `activity verdict "${c.verdict.activity}" is not in the D8 enum`,
       );
-    if (!pm.CASE_STATUSES.includes(c.verdict.status))
-      fail(id, where, `status "${c.verdict.status}" is not a case status`);
+    if (!pm.ALERT_STATUSES.includes(c.verdict.status))
+      fail(id, where, `status "${c.verdict.status}" is not an alert status`);
 
     // The band follows the matrix unless the escalation tripwire made it P1.
     const cell = pm.parseCellKey(c.priority.cell);
@@ -968,7 +958,7 @@ async function checkCases() {
       fail(id, where, `cell "${c.priority.cell}" is not Impact/Likelihood`);
     } else if (/^Escalation tripwire/.test(c.priority.basis)) {
       if (c.priority.band !== "P1")
-        fail(id, where, "an escalation-tripwire case is P1 whatever the cell");
+        fail(id, where, "an escalation-tripwire alert is P1 whatever the cell");
     } else if (c.priority.band !== pm.bandFor(cell.impact, cell.likelihood)) {
       fail(
         id,
@@ -1001,13 +991,13 @@ async function checkCases() {
       else if (hash && !hasAnchor(read(f), hash))
         fail(id, where, `stop ${s.href}: ${f} has no #${hash}`);
     }
-    // The case ID is the same on the long form.
+    // The alert ID is the same on the long form.
     const longForm = c.page ? read(docFor(c.page) ?? "") : escalationExample;
-    if (!longForm.includes(c.caseId))
+    if (!longForm.includes(c.alertId))
       fail(
         id,
         where,
-        `case ID ${c.caseId} does not appear on ${c.page ?? "src/content/docs/escalation/example.mdx"}`,
+        `alert ID ${c.alertId} does not appear on ${c.page ?? "src/content/docs/escalation/example.mdx"}`,
       );
     if (c.page) {
       const t = read(docFor(c.page));
@@ -1076,12 +1066,24 @@ async function checkVendors() {
 /** Templates that record a verdict: each carries both D8 axes, exactly. */
 const RECORD_TEMPLATES = [
   "alert-report.md",
-  "case-record.md",
   "event-report.md",
   "handoff-packet.md",
-  "pattern-close-record.md",
   "risk-verdict.md",
   "tuning-request.md",
+];
+
+/** Retired vocabulary: [pattern, what to say instead]. */
+const RETIRED_DOCTRINE = [
+  [/\bLevel [012]\b/, "the depth ladder is retired; say where the alert closed (Alert, Subject, Scope, or after Uncover)"],
+  [/\bdepth ladder\b/i, "the depth ladder is retired; see /docs/fast-path/ (closing early)"],
+  [/\bpattern (?:library|entry|entries)\b/i, "the pattern library is retired; recurring expected activity is a tuning request"],
+  [/\bfive moves\b/i, "triage is ASSURED; describe the phase plainly"],
+  [/\bstandard triage\b/i, "triage is ASSURED; there is no rival step list"],
+  [/\bfrom any phase\b/i, "escalation comes only after Uncover and Risk"],
+  [/\bcase (?:record|ID|file|system)s?\b/i, "there is no case: triage is on the alert"],
+  [/\bper case\b/i, "there is no case: say per alert"],
+  [/\bmerged into case\b/i, 'the status is "attached to an open alert"'],
+  [/\bnever a false positive\b/i, "a close at Alert is a false positive with a tuning request; see the verdict test"],
 ];
 
 async function checkVocabulary() {
@@ -1106,11 +1108,24 @@ async function checkVocabulary() {
         file,
         '"within the shift" is retired: P2 escalates within 4 hours',
       );
+    // Retired doctrine (2026-11-30 owner review): there is no case (triage
+    // is on the alert), no depth ladder or pattern library (closing early
+    // runs on ASSURED), no rival step list, and escalation comes only after
+    // Uncover and Risk, so the tripwire never fires "from any phase".
+    for (const [re, msg] of RETIRED_DOCTRINE) {
+      const m = text.match(re);
+      if (m)
+        fail(
+          "retired-doctrine",
+          `${file}:${lineAt(text, m.index)}`,
+          `"${m[0]}": ${msg}`,
+        );
+    }
     if (/invoice-records(?:\.|\[\.\])com/.test(text))
       fail(
         "case-fact-anchors",
         file,
-        "the Case A lure domain is invoice-records[.]example (reserved), never .com",
+        "the Example A lure domain is invoice-records[.]example (reserved), never .com",
       );
   }
 
@@ -1202,7 +1217,7 @@ const STIMULUS_EXEMPT = [
   {
     file: "src/content/docs/exercises.mdx",
     marker:
-      "Not into the case: the divorce, the stress, or any other personal circumstance",
+      "Not into the record: the divorce, the stress, or any other personal circumstance",
   },
   {
     file: "public/templates/exercise-insider-departure.md",
@@ -1237,7 +1252,7 @@ function checkPersonalCircumstances() {
   const files = [
     ...walk(DOCS, (p) => /\.mdx$/.test(p)),
     ...walk(TEMPLATES, (p) => /\.md$/.test(p)),
-    join(ROOT, "src/data/cases.ts"),
+    join(ROOT, "src/data/examples.ts"),
   ];
   for (const abs of files) {
     const f = rel(abs);
@@ -1542,7 +1557,7 @@ async function checkReadmeTermCount() {
 runTextContracts();
 await checkPriorityMatrix();
 await checkNavigation();
-await checkCases();
+await checkExamples();
 await checkVendors();
 await checkVocabulary();
 checkPersonalCircumstances();

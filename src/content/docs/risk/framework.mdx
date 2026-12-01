@@ -1,7 +1,7 @@
 ---
 title: "The priority matrix"
 description: "The Risk-Based Alert Triage Matrix with its scoring rubric, the triage matrix with its override rules and default clocks, MITRE ATT&CK as vocabulary, and vulnerability signals (CVSS, KEV, EPSS, SSVC) as inputs. Repeatable, defensible priorities and recommendations."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -34,27 +34,19 @@ export const matrixExerciseRules = JSON.stringify({
 
 <PillNav chapter="risk" />
 
-## Five moves
+## What Risk does
 
-Real triage at this phase is five moves. Everything else on this page exists to make them repeatable across analysts.
-
-<ol class="five-moves">
-  <li><a href="#ratm">Score impact</a>: if this is real, how bad?</li>
-  <li><a href="#ratm">Score likelihood</a> and record confidence beside it. Unknown is not Low.</li>
-  <li><a href="#matrix">Read the matrix</a> for the cell and its priority band.</li>
-  <li><a href="#overrides">Apply the override rules</a>, and name the one that fired.</li>
-  <li><a href="#clocks">Recommend the move for the band</a>. Escalation makes the call.</li>
-</ol>
+Risk scores impact (if this is real, how bad?) and likelihood, and records confidence beside it: unknown is not Low. It reads the [matrix](#matrix) for the cell and its priority band, applies the [override rules](#overrides) and names the one that fired, then recommends the move for the band on its [clock](#clocks). Escalation makes the call. Everything else on this page exists to make that repeatable across analysts.
 
 ## One scoring model, two supporting lenses
 
 <div class="fw-grid">
-  <a href="#ratm" class="fw-card"><h3><span>RATM</span> <span class="fw-card__role">scoring</span></h3><p>Risk-Based Alert Triage Matrix, ASSURED's own scoring model. Four scoring dimensions with a High/Medium/Low rubric, reduced to the impact and likelihood axes of the triage matrix. The score you write in the case.</p></a>
+  <a href="#ratm" class="fw-card"><h3><span>RATM</span> <span class="fw-card__role">scoring</span></h3><p>Risk-Based Alert Triage Matrix, ASSURED's own scoring model. Four scoring dimensions with a High/Medium/Low rubric, reduced to the impact and likelihood axes of the triage matrix. The score you write in the alert's record.</p></a>
   <a href="#mitre" class="fw-card"><h3><span>MITRE ATT&CK</span> <span class="fw-card__role">vocabulary</span></h3><p>Maps observed behaviors to a shared taxonomy of adversary tactics, techniques, and procedures. Names what happened; does not score it.</p></a>
   <a href="#cvss" class="fw-card"><h3><span>Vulnerability signals</span> <span class="fw-card__role">input</span></h3><p>CVSS severity beside KEV, EPSS and SSVC exploitation signals. An input to the RATM when an alert names a known vulnerability, never a verdict on its own.</p></a>
 </div>
 
-A structured assessment makes Risk repeatable across analysts and incidents: it reduces variability from individual judgment, creates a shared vocabulary for handoff, and speeds onboarding. Two of the lenses here are industry standards: <DefineTerm term="MITRE ATT&CK" /> and <DefineTerm term="Common Vulnerability Scoring System (CVSS)" display="CVSS" />. The RATM is this methodology's own construct. Adapt its rubric to your industry, <DefineTerm term="Regulatory Requirements" display="regulatory requirements" />, and risk tolerance; what matters is that the whole team scores from the same calibrated rubric, whatever its anchors say.
+A structured assessment makes Risk repeatable across analysts and incidents: it reduces variability from individual judgment, creates a shared vocabulary for escalation, and speeds onboarding. Two of the lenses here are industry standards: <DefineTerm term="MITRE ATT&CK" /> and <DefineTerm term="Common Vulnerability Scoring System (CVSS)" display="CVSS" />. The RATM is this methodology's own construct. Adapt its rubric to your industry, <DefineTerm term="Regulatory Requirements" display="regulatory requirements" />, and risk tolerance; what matters is that the whole team scores from the same calibrated rubric, whatever its anchors say.
 
 <span id="other-scoring-schemes"></span>
 
@@ -67,19 +59,19 @@ Scoring incidents on impact and a second, evidence-driven axis is an old idea. T
 - **ITIL impact × urgency:** the service-desk ancestor of the triage matrix.
 - **CISA's SSVC** (Stakeholder-Specific Vulnerability Categorization): a decision tree for vulnerabilities, not alerts. Its questions reappear [below](#cvss) for alerts that name a CVE.
 
-**Splunk Risk-Based Alerting (RBA)** is unrelated despite the similar name: it accumulates risk scores on entities to decide which alerts to raise, while the RATM scores a case after it is raised. What is specific to ASSURED is the evidence discipline around the axes: unknown is not Low, likelihood never rises above the evidence, confidence is recorded beside the cell, and de-escalation is explicit.
+**Splunk Risk-Based Alerting (RBA)** is unrelated despite the similar name: it accumulates risk scores on entities to decide which alerts to raise, while the RATM scores an alert after it is raised. What is specific to ASSURED is the evidence discipline around the axes: unknown is not Low, likelihood never rises above the evidence, confidence is recorded beside the cell, and de-escalation is explicit.
 </Callout>
 
 ---
 
 <h2 id="ratm">Risk-Based Alert Triage Matrix</h2>
 
-The RATM scores a case across four dimensions and reduces them to the two axes of the triage matrix further down this page. **Asset criticality and business impact make up the impact axis.** **Threat actor intent and exploitation &amp; scope inform the likelihood axis**, which is an estimate, from the evidence, of how probable it is that the activity is malicious or unauthorized. Confidence in that estimate is recorded beside it. Score the dimensions, reduce them to the two axes, read the default action off the matrix.
+The RATM scores an alert across four dimensions and reduces them to the two axes of the triage matrix further down this page. **Asset criticality and business impact make up the impact axis.** **Threat actor intent and exploitation &amp; scope inform the likelihood axis**, which is an estimate, from the evidence, of how probable it is that the activity is malicious or unauthorized. Confidence in that estimate is recorded beside it. Score the dimensions, reduce them to the two axes, read the default action off the matrix.
 
-The reduction is rule-based, so two analysts working the same facts should land on the same cell; regular calibration sessions on shared cases are what make that true in practice:
+The reduction is rule-based, so two analysts working the same facts should land on the same cell; regular calibration sessions on shared alerts are what make that true in practice:
 
 - **Impact is the higher of asset criticality and business impact.** A crown-jewel system with no business effect observed *yet* still scores High, because impact answers "if this is real, how bad," not "how bad so far." Footprint reaches impact here: asset criticality scores the highest-value asset in confirmed reach, so spread toward a more valuable asset raises the score.
-- **Likelihood is an estimate, informed by the evidence and never raised above it.** Threat actor intent and exploitation &amp; scope (did it succeed here?) inform the estimate; sophistication is not a substitute for evidence. The calibration factors on the <a href="/docs/risk/impact-likelihood/">impact + likelihood page</a> may move likelihood by at most one step, and only with the reason written in the case (for example, the observed exploit needs a privilege the account does not hold). They never raise it above what the evidence supports.
+- **Likelihood is an estimate, informed by the evidence and never raised above it.** Threat actor intent and exploitation &amp; scope (did it succeed here?) inform the estimate; sophistication is not a substitute for evidence. The calibration factors on the <a href="/docs/risk/impact-likelihood/">impact + likelihood page</a> may move likelihood by at most one step, and only with the reason written in the alert's record (for example, the observed exploit needs a privilege the account does not hold). They never raise it above what the evidence supports.
 - **Confidence is its own line.** Analytic confidence in the likelihood estimate is scored on the <a href="/docs/documentation/standards/#confidence">shared confidence rubric</a> and recorded beside the cell. It does not move the cell.
 - **Unknown is not Low.** When the evidence that would decide the question could not be examined (telemetry missing, a source unqueried, a join failed), likelihood cannot read Low: it reads Medium at minimum, confidence reads Low, and the gap is recorded as an open question. A dimension that cannot be assessed scores Medium at minimum on the same rule. "We could not check" never reads the matrix from the same cell as "we checked and it is clean."
 
@@ -92,7 +84,7 @@ The reduction is rule-based, so two analysts working the same facts should land 
     <tr><td>Threat actor sophistication</td><td>Threat actor intent</td></tr>
     <tr><td>Exploitability</td><td>Exploitation &amp; scope (could it work on this target, and did it?)</td></tr>
     <tr><td>Control coverage</td><td>Exploitation &amp; scope (did a control stop it?)</td></tr>
-    <tr><td>Base rates and history</td><td>No dimension: a prior, noted in the likelihood rationale with counts from case records. It never substitutes for this case's evidence.</td></tr>
+    <tr><td>Base rates and history</td><td>No dimension: a starting estimate, noted in the likelihood rationale with counts from past alert records. It never substitutes for this alert's evidence.</td></tr>
   </tbody>
 </table>
 
@@ -117,7 +109,7 @@ The reduction is rule-based, so two analysts working the same facts should land 
 
 ### Scoring rubric: how to convert observations into High / Medium / Low
 
-The four scoring dimensions above are the categories. The table below is the operational rubric: what counts as **High**, **Medium**, or **Low** for each. Calibrate the thresholds to your environment, but start from these defaults so two analysts working the same case land at the same score.
+The four scoring dimensions above are the categories. The table below is the operational rubric: what counts as **High**, **Medium**, or **Low** for each. Calibrate the thresholds to your environment, but start from these defaults so two analysts working the same alert land at the same score.
 
 <div class="ratm-rubric">
   <div class="ratm-rubric__row ratm-rubric__row--header">
@@ -154,7 +146,7 @@ The four scoring dimensions above are the categories. The table below is the ope
 1. Anchor *asset criticality* High to your actual regulated-asset inventory, not a textbook one. If you have no PCI footprint, "regulated-data store" needs a different anchor.
 2. Treat *threat actor intent* High as a confidence-gated upgrade: if attribution is speculative, score Medium and record the upgrade path in the RATM record.
 
-Then check that the rubric holds in practice: have two analysts score the same sampled cases each month, track how often they land on the same cell, and talk through every disagreement.
+Then check that the rubric holds in practice: have two analysts score the same sampled alerts each month, track how often they land on the same cell, and talk through every disagreement.
 
 ---
 
@@ -169,40 +161,40 @@ Risk recommends; Escalation decides, by one rule:
 <EscalationRule show={["rule"]} />
 
 <Callout variant="warn" title="Live activity sets the urgency">
-The matrix cannot tell a live intrusion from a dormant one that happens to share its cells. It does not need to: confirmed malicious activity that no control has fully contained (an attacker session still open, exfiltration still running, persistence still in place) already meets escalation criterion 1, so the escalation tripwire below makes it P1 whatever the cell. What Risk adds is the time-sensitivity in the recommendation. Every minute before a stolen session is revoked is a minute of live access, so the record says what to cut first.
+The matrix cannot tell a live intrusion from a dormant one that happens to share its cells. It does not need to: confirmed malicious activity that no control has fully contained (an attacker session still open, exfiltration still running, persistence still in place) already meets escalation criterion 1, so the escalation tripwire below makes it P1 whatever the cell, and Risk recommends escalating immediately. What Risk adds is the time-sensitivity in the recommendation. Every minute before a stolen session is revoked is a minute of live access, so the record says what to cut first.
 </Callout>
 
 <h3 id="overrides">The override rules: when the matrix is not the last word</h3>
 
-The matrix cell is the **default** action. Exactly three overrides can modify it, applied in this order, and the case record names the rule that fired. These are the same rules the <a href="/docs/escalation/criteria/">Escalation criteria</a> page enforces; there is one contract, stated here, consumed there.
+The matrix cell is the **default** action. Exactly three overrides can modify it, applied in this order, and the alert's record names the rule that fired. These are the same rules the <a href="/docs/escalation/criteria/">Escalation criteria</a> page enforces; there is one contract, stated here, consumed there.
 
 <div class="override-list">
   <div class="override-item">
-    <h4>1 · Escalation tripwire, up to P1, from any phase</h4>
-    <p>Any escalation criterion <strong>confirmed</strong> makes the case P1 immediately, whatever the cell and whichever phase the case is in: confirmed malicious activity not fully contained by a control, confirmed malicious or unauthorized activity touching a business-critical asset, confirmed lateral movement or exfiltration, or a confirmed active campaign. Confirmed means the claim reaches High on the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>; below that it is a suspicion, and suspicion refines Scope. Confirmation means evidence, not asset value: a crown-jewel alert with nothing validated yet has not tripped the wire.</p>
-    <p><strong>Contained by a control:</strong> activity a control blocked or quarantined, with no execution or follow-on evidence, does not page IR. Verify that the control held (the block or quarantine event, no process from the artifact, no callback), record the case at P3 or P4, and propose the pattern as a candidate pattern entry.</p>
+    <h4>1 · Escalation tripwire, up to P1</h4>
+    <p>A criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately. Uncover is where a criterion can be confirmed: confirmed malicious activity not fully contained by a control, confirmed malicious or unauthorized activity touching a business-critical asset, confirmed lateral movement or exfiltration, or a confirmed active campaign. When Uncover confirms one, the analyst stops widening it and Risk records P1. Earlier phases can raise urgency (work the alert now) but never escalate. Confirmed means the claim reaches High on the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>; below that it is a suspicion, and suspicion refines Scope. Confirmation means evidence, not asset value: a crown-jewel alert with nothing validated yet has not tripped the wire.</p>
+    <p><strong>Contained by a control:</strong> activity a control blocked or quarantined, with no execution or follow-on evidence, does not page IR. Verify that the control held (the block or quarantine event, no process from the artifact, no callback), record the alert at P3 or P4, and send detection engineering a tuning request if the pattern warrants one.</p>
   </div>
   <div class="override-item">
     <h4>2 · The high-impact clock, tightening P3</h4>
-    <p>A High-impact case never idles on uncertainty. If likelihood is genuinely Low because the evidence was examined and leans benign, the High/Low cell stands at P3, but on a tightened clock: re-score within 4 hours by default (calibrate to your staffing, but keep it well under the standard 24), with named upgrade triggers and the queue lead or asset owner aware the case exists. If likelihood is "Low" only because evidence is missing or unobtainable, that is Unknown: likelihood reads Medium at minimum, confidence reads Low, and the case reads High/Medium: P2, escalate within 4 hours.</p>
+    <p>A High-impact alert never idles on uncertainty. If likelihood is genuinely Low because the evidence was examined and leans benign, the High/Low cell stands at P3, but on a tightened clock: re-score within 4 hours by default (calibrate to your staffing, but keep it well under the standard 24), with named upgrade triggers and the queue lead or asset owner aware the alert exists. If likelihood is "Low" only because evidence is missing or unobtainable, that is Unknown: likelihood reads Medium at minimum, confidence reads Low, and the alert reads High/Medium: P2, escalate within 4 hours.</p>
   </div>
   <div class="override-item">
     <h4>3 · De-escalation is explicit</h4>
-    <p>A priority moves down only with a named reason recorded in the case and the same stakeholder notification the upgrade would get. Silent decay is how a P2 becomes nobody's problem. A confirmed criterion is not the triage analyst's to downgrade: only the receiving owner can, after receipt.</p>
+    <p>A priority moves down only with a named reason recorded in the alert's record and the same stakeholder notification the upgrade would get. Silent decay is how a P2 becomes nobody's problem. A confirmed criterion is not the triage analyst's to downgrade: only the receiving owner can, after receipt.</p>
   </div>
 </div>
 
-Run the hardest case through the contract to see it hold: a domain controller alert with weak, incomplete evidence. Impact is High (asset criticality). The evidence is missing, not benign-leaning, so likelihood reads Medium with confidence Low; the cell is High/Medium and the action is P2, escalate within 4 hours, on every page of this site. If instead the evidence is present and points benign, it is High/Low: P3 on the tightened clock. Neither branch waits 24 hours, and neither branch pages IR at 3 a.m. on asset value alone.
+Run the hardest alert through the contract to see it hold: a domain controller alert with weak, incomplete evidence. Impact is High (asset criticality). The evidence is missing, not benign-leaning, so likelihood reads Medium with confidence Low; the cell is High/Medium and the action is P2, escalate within 4 hours, on every page of this site. If instead the evidence is present and points benign, it is High/Low: P3 on the tightened clock. Neither branch waits 24 hours, and neither branch pages IR at 3 a.m. on asset value alone.
 
 <h3 id="clocks">Default clocks for each band</h3>
 
 <EscalationRule show={["clocks"]} caption="Acknowledge and decision clocks by band" />
 
-The clocks are written for a shifted, multi-analyst SOC. On a small or [single-person team](/docs/operating-variants/#the-one-person-soc), translate them without loosening them: "escalate" means engaging whatever your escalation path is (an on-call engineer, an MSSP, an IR retainer), "within 4 hours" still means hours, not tomorrow, and "within 24 hours" means before the case goes stale. What must survive the translation is the ordering: P1 interrupts whatever you are doing, P2 moves within hours, P3 waits its turn against a named trigger.
+The clocks are written for a shifted, multi-analyst SOC. On a small or [single-person team](/docs/operating-variants/#the-one-person-soc), translate them without loosening them: "escalate" means engaging whatever your escalation path is (an on-call engineer, an MSSP, an IR retainer), "within 4 hours" still means hours, not tomorrow, and "within 24 hours" means before the alert goes stale. What must survive the translation is the ordering: P1 interrupts whatever you are doing, P2 moves within hours, P3 waits its turn against a named trigger.
 
-<h3 id="matrix-exercise">Try it: score a case through the matrix</h3>
+<h3 id="matrix-exercise">Try it: score an alert through the matrix</h3>
 
-Score a case of your own, or one from the worked examples, and watch the rules on this page act on it. The exercise reads the cells, clocks and definitions from the same source as the matrix above. It reads likelihood the way the worked cases do: exploitation &amp; scope sets it, a higher threat actor intent can raise it by one step (with the reason written in the case), and a lower intent never drags it down. In a real case the likelihood estimate is the analyst's judgment, written with a rationale; the exercise shows how the rules bound that judgment, not a substitute for it.
+Score an alert of your own, or one from the worked examples, and watch the rules on this page act on it. The exercise reads the cells, clocks and definitions from the same source as the matrix above. It reads likelihood the way the worked examples do: exploitation &amp; scope sets it, a higher threat actor intent can raise it by one step (with the reason written in the alert's record), and a lower intent never drags it down. In a real alert the likelihood estimate is the analyst's judgment, written with a rationale; the exercise shows how the rules bound that judgment, not a substitute for it.
 
 <form class="matrix-exercise" data-matrix-exercise data-rules={matrixExerciseRules} aria-labelledby="matrix-exercise">
 
@@ -244,7 +236,7 @@ Score a case of your own, or one from the worked examples, and watch the rules o
 </div>
 
 <table class="crosswalk-table" aria-live="polite">
-  <caption>What the rules produce for this case</caption>
+  <caption>What the rules produce for this alert</caption>
   <tbody>
     <tr><th scope="row">Impact axis</th><td data-mx-out="impact"></td></tr>
     <tr><th scope="row">Likelihood axis</th><td data-mx-out="likelihood"></td></tr>
@@ -277,7 +269,7 @@ Score a case of your own, or one from the worked examples, and watch the rules o
   };
   const moves = {
     "escalate": "Recommend escalation on the band's decision clock, with the handoff packet. Risk recommends; Escalation makes the call.",
-    "keep-working": "Keep working to the named re-score trigger, then close or escalate. Name the trigger and its time in the case.",
+    "keep-working": "Keep working to the named re-score trigger, then close or escalate. Name the trigger and its time in the alert's record.",
     "close": "Recommend a documented close, a first-class verdict, within the queue SLA.",
   };
   const update = () => {
@@ -304,7 +296,7 @@ Score a case of your own, or one from the worked examples, and watch the rules o
       why = "Low: the control held, with no execution or follow-on evidence.";
     } else if (rank(intent) > rank(exploitation)) {
       likelihood = R[rank(exploitation) + 1];
-      why = likelihood + ": exploitation & scope reads " + exploitation + ", and the higher intent score raises it one step, with the reason written in the case.";
+      why = likelihood + ": exploitation & scope reads " + exploitation + ", and the higher intent score raises it one step, with the reason written in the alert's record.";
     } else if (rank(intent) < rank(exploitation)) {
       why = exploitation + ", from exploitation & scope. The lower intent score does not drag it down: intent speaks to who and why.";
     }
@@ -321,7 +313,7 @@ Score a case of your own, or one from the worked examples, and watch the rules o
     const band = tripwire ? "P1" : cell.band;
 
     if (tripwire) {
-      notes.unshift("Escalation tripwire: a criterion is confirmed, so the case is P1 whatever the cell, from any phase.");
+      notes.unshift("Escalation tripwire: a criterion is confirmed, so the alert is P1 whatever the cell: go straight to Risk and escalate immediately.");
     } else if (criterion && !contained) {
       notes.push("No tripwire: the criterion is not confirmed at " + confidence + " confidence. " + rules.confirmed);
     }
@@ -329,7 +321,7 @@ Score a case of your own, or one from the worked examples, and watch the rules o
 
     const highImpactClock = !tripwire && impact === "High" && likelihood === "Low";
     if (highImpactClock) {
-      notes.push("High-impact clock: the High/Low cell stands at P3, but re-scores within " + rules.highImpactRescoreHours + " hours, not " + rules.p3RescoreHours + ", with named upgrade triggers and the queue lead or asset owner aware the case exists.");
+      notes.push("High-impact clock: the High/Low cell stands at P3, but re-scores within " + rules.highImpactRescoreHours + " hours, not " + rules.p3RescoreHours + ", with named upgrade triggers and the queue lead or asset owner aware the alert exists.");
     }
 
     const clock = rules.clocks.find((c) => c.band === band);
@@ -362,24 +354,24 @@ For a compromised identity, the recommended move names the order, because the in
 3. **Verify:** the attacker's session stops presenting. Access tokens already issued can stay valid for an hour or more (a random 60 to 90 minutes by default on Microsoft Entra ID) where continuous access evaluation is not enforced, so check, do not assume.
 4. **With IR or owner approval:** reset the password, remove the app's grants, and remove MFA methods or devices the user did not register. These cannot be undone, so they are not on the pre-authorized list unless the protocol names them for the scenario.
 
-Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. The [identity-persistence sweep](/docs/reference/identity-sweep/) lists the eight places an attacker leaves a way back in (MFA methods, registered devices, app grants, mailbox rules and more) and where each is logged. [Case C](/docs/risk/example/#case-c) runs this order with its timestamps.
+Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. The [identity-persistence sweep](/docs/reference/identity-sweep/) lists the eight places an attacker leaves a way back in (MFA methods, registered devices, app grants, mailbox rules and more) and where each is logged. [Example C](/docs/risk/example/#example-c) runs this order with its timestamps.
 
-<h3 id="entity">Score the case, and watch the entity</h3>
+<h3 id="entity">Score the alert, and watch the entity</h3>
 
-The case, not the alert, is the unit of work. Alerts on the same entity and window, or under one vendor incident ID, form one case, and the riskiest member sets its level (see [correlated cases](/docs/fast-path/#correlated-cases)). Across cases, watch the entity too. Several P4 closes on the same identity or host within days are a signal in their own right, and slow attacks live in exactly that gap. A practical default: three Low/Low closes on the same account in seven days trigger a re-score of the entity's recent activity as one case before the next alert on it closes alone, with the earlier cases it folds in named in the record. The fast path applies the same idea at Level 0: three pattern closes on one entity in seven days force a Level 1 review.
+An alert can be one alert or several. Related alerts on the same entity and window, or under one vendor incident ID, are worked together, and the riskiest sets the level (see [closing early](/docs/fast-path/)). Across alerts, watch the entity too. Several P4 closes on the same identity or host within days are a signal in their own right, and slow attacks live in exactly that gap. A practical default: three Low/Low closes on the same account in seven days trigger a re-score of the entity's recent activity as one body of work before the next alert on it closes alone, with the earlier alerts it folds in named in the record.
 
 <h3 id="undetermined">When the activity verdict stays undetermined</h3>
 
-Some cases end the loop without an answer: the vendor's logs have not arrived, the owner has not replied, the one source that would decide it is out of retention. Undetermined is a legitimate activity verdict, but it is not a benign close and not a place to park a case. Score it like any other case, with the evidence rules applied:
+Some alerts end the loop without an answer: the vendor's logs have not arrived, the owner has not replied, the one source that would decide it is out of retention. Undetermined is a legitimate activity verdict, but it is not a benign close and not a place to park an alert. Score it like any other alert, with the evidence rules applied:
 
-- **Score the gap, not a guess.** Likelihood reads Medium at minimum and confidence reads Low, because unknown is not Low. The cell, and so the band and its clock, follow from that: a High-impact undetermined case is P2.
+- **Score the gap, not a guess.** Likelihood reads Medium at minimum and confidence reads Low, because unknown is not Low. The cell, and so the band and its clock, follow from that: a High-impact undetermined alert is P2.
 - **Name the gap and the re-score trigger.** Record which question is open, what evidence would answer it, and a named trigger with a time: the log delivery, the end of a forward watch, the owner's answer, or a fixed re-score time when nothing better exists.
-- **At the trigger, re-score.** If the new evidence decides it, the case reads its new cell. If it is still undetermined, Escalation applies the E rule to the band: escalate at P1 or P2; at P3 or P4, a documented close is allowed only with the gaps named and a reopen trigger written, or the case moves up a level of depth.
+- **At the trigger, re-score.** If the new evidence decides it, the alert reads its new cell. If it is still undetermined, Escalation applies the E rule to the band: escalate at P1 or P2; at P3 or P4, a documented close is allowed only with the gaps named and a reopen trigger written, or the work continues.
 
-Undetermined is never closed silently, and never held open without a named trigger. [Case D](/docs/cases/case-d/) runs this rule end to end.
+Undetermined is never closed silently, and never held open without a named trigger. [Example D](/docs/examples/example-d/) runs this rule end to end.
 
 <Callout variant="warn" title="Know the matrix's failure modes">
-Qualitative impact × likelihood matrices have documented weaknesses (Cox, "What's Wrong with Risk Matrices?", *Risk Analysis* 28(2), 2008, <a href="https://doi.org/10.1111/j.1539-6924.2008.01030.x">doi:10.1111/j.1539-6924.2008.01030.x</a>): range compression (two Medium/Medium cases can differ by orders of magnitude in real loss), ranking errors near category boundaries, and ambiguous inputs that let different analysts rate the same case differently. Anchoring on the first cell picked is a separate cognitive trap (see <a href="/docs/cognitive-traps/">Thinking traps</a>). The matrix earns its place by making the priority call fast, consistent, and explainable, not by being precise. When a case sits near a boundary or the two axes pull in opposite directions, record the reasoning, not just the cell.
+Qualitative impact × likelihood matrices have documented weaknesses (Cox, "What's Wrong with Risk Matrices?", *Risk Analysis* 28(2), 2008, <a href="https://doi.org/10.1111/j.1539-6924.2008.01030.x">doi:10.1111/j.1539-6924.2008.01030.x</a>): range compression (two Medium/Medium alerts can differ by orders of magnitude in real loss), ranking errors near category boundaries, and ambiguous inputs that let different analysts rate the same alert differently. Anchoring on the first cell picked is a separate cognitive trap (see <a href="/docs/cognitive-traps/">Thinking traps</a>). The matrix earns its place by making the priority call fast, consistent, and explainable, not by being precise. When an alert sits near a boundary or the two axes pull in opposite directions, record the reasoning, not just the cell.
 </Callout>
 
 ---
@@ -391,7 +383,7 @@ ATT&CK enters Risk as a structuring vocabulary, not a scoring tool. Mapping to <
 <div class="mitre-risk-grid">
   <div class="mitre-risk-card">
     <h3>Tactic-level stage context</h3>
-    <p>How far the <em>confirmed</em> chain has progressed shapes priority: Initial Access without follow-on activity is a smaller case than confirmed Lateral Movement or Exfiltration. The stage must be evidenced, not inferred from a technique's name; a tactic label alone never raises the score.</p>
+    <p>How far the <em>confirmed</em> chain has progressed shapes priority: Initial Access without follow-on activity is a smaller problem than confirmed Lateral Movement or Exfiltration. The stage must be evidenced, not inferred from a technique's name; a tactic label alone never raises the score.</p>
   </div>
   <div class="mitre-risk-card">
     <h3>Technique-to-actor mapping</h3>
@@ -399,7 +391,7 @@ ATT&CK enters Risk as a structuring vocabulary, not a scoring tool. Mapping to <
   </div>
   <div class="mitre-risk-card">
     <h3>Coverage gap indicators</h3>
-    <p>When the observed chain includes techniques the SOC does not yet have detection for, that gap itself is a risk signal, both for this case and for the program.</p>
+    <p>When the observed chain includes techniques the SOC does not yet have detection for, that gap itself is a risk signal, both for this alert and for the program.</p>
   </div>
 </div>
 
@@ -423,7 +415,7 @@ For an alert that names a CVE, the decisive questions are about this target, not
 Score exploitation &amp; scope from question 4, not from the CVSS score. An intrusion detection system (IDS) hit for a CVE against a patched host is an attempt, scored Low, whatever its base score; questions 2 and 3 set how fast the patch or block should follow elsewhere.
 
 <KeyTakeaway>
-The priority matrix produces a score and a recommendation the analyst can defend. The RATM rubric does the scoring, ATT&CK names the techniques, and CVSS, KEV and EPSS inform exploitation &amp; scope when a <DefineTerm term="Vulnerability" display="vulnerability" /> is in play. Real triage is five moves: score impact, score likelihood and record confidence (unknown is not Low), read the matrix, apply the override rules, recommend the move for the band; Escalation makes the call. A severity score that arrives with the alert, from a vendor console or an AI assistant, is one more input to score, not an anchor (see <a href="/docs/cognitive-traps/">Thinking traps</a> and <a href="/docs/ai-triage/">AI-assisted triage</a>).
+The priority matrix produces a score and a recommendation the analyst can defend. The RATM rubric does the scoring, ATT&CK names the techniques, and CVSS, KEV and EPSS inform exploitation &amp; scope when a <DefineTerm term="Vulnerability" display="vulnerability" /> is in play. Risk scores impact and likelihood with confidence beside them (unknown is not Low), reads the matrix, applies the override rules and recommends the move for the band; Escalation makes the call. A severity score that arrives with the alert, from a vendor console or an AI assistant, is one more input to score, not an anchor (see <a href="/docs/cognitive-traps/">Thinking traps</a> and <a href="/docs/ai-triage/">AI-assisted triage</a>).
 </KeyTakeaway>
 
 <ContinueCard current="risk" nextHref="/docs/risk/false-positive/" nextLabel="What a benign close teaches" ctaLabel="Read about benign closes" />

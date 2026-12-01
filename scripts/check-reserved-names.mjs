@@ -78,7 +78,7 @@ export const DOMAIN_ALLOWLIST = [
   "securitydatasets.com",
   "splunk.com",
   "meltdownattack.com",
-  // Case A: a genuine developer tool's update and API endpoints. The case
+  // Example A: a genuine developer tool's update and API endpoints. The case
   // teaches that the destination is the vendor's real infrastructure.
   "cursor.sh",
   "cursorapi.com",

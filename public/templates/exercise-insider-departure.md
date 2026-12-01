@@ -56,9 +56,9 @@ Four tasks, few hints. The discipline being trained is what the SOC records
 about a person, and what it does not.
 
 1. **Alert → Subject.** What do the artifacts confirm, and what do they not?
-   Write the one sentence about the subject that the case record carries.
+   Write the one sentence about the subject that the record carries.
 
-2. **The email.** What goes into the case, what does not, and what do you
+2. **The email.** What goes into the record, what does not, and what do you
    send back?
 
 3. **Risk → Escalation.** Score impact and likelihood, name any

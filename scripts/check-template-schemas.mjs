@@ -283,12 +283,11 @@ async function main() {
   const expectEnum = {
     detectionVerdict: [...pm.DETECTION_VERDICTS],
     activityVerdict: [...pm.ACTIVITY_VERDICTS],
-    caseStatus: [...pm.CASE_STATUSES],
+    alertStatus: [...pm.ALERT_STATUSES],
     escalationDecision: [...pm.ESCALATION_DECISIONS],
     priorityBand: [...pm.BANDS],
     rating: [...pm.RATINGS],
     confidence: [...pm.CONFIDENCE_LEVELS],
-    depthLevel: [...pm.DEPTH_LEVELS],
     recommendedMove: [...new Set(pm.bandClocks.map((b) => b.move))].sort(),
   };
   for (const [name, values] of Object.entries(expectEnum)) {

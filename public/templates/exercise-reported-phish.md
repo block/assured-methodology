@@ -6,7 +6,7 @@
      ASSURED hands-on exercise, learner packet
      (https://assured-methodology.vercel.app/docs/exercises). -->
 
-**User-reported phish · grouped case · 30-45 minutes.** Work every task in
+**User-reported phish · related alerts · 30-45 minutes.** Work every task in
 writing before you open the answer key. The key, with the traps planted in
 this packet and a scoring grid, is on the exercises page:
 https://assured-methodology.vercel.app/docs/exercises
@@ -17,10 +17,10 @@ All names, hosts and domains in this packet are fictional.
 
 Monday 2026-08-17, 09:48 UTC. Three users reported the same email through
 the report button, and the reported-phish queue grouped the reports into one
-case.
+alert.
 
 ```
-Reported-phish case, 09:46 UTC (3 reports grouped)
+Reported-phish alert, 09:46 UTC (3 reports grouped)
   subject:   "Action required: your mailbox storage is full"
   sender:    it-support@mail-quota-notice[.]example
              SPF pass, DKIM pass (d=mail-quota-notice[.]example)
@@ -55,8 +55,8 @@ IdP sign-in log, aokafor, 08:30-09:48 UTC
 
 ## Tasks
 
-1. **Alert.** One case or three? The verdict on both axes for the reported
-   message, and the depth level.
+1. **Alert.** One alert or three? The verdict on both axes for the reported
+   message, and whether the alert can close early.
 
 2. **Scope.** Who is in scope, and on what evidence? Work jbell and aokafor
    separately.

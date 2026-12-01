@@ -5,16 +5,16 @@
  * Two surfaces render from this file:
  * - the fast path's "Time per phase, by experience level" table, all
  *   columns (/docs/fast-path/#time-per-phase-by-experience-level)
- * - each chapter hero's "Full-arc time (Level 2)" chip (the `experienced`
+ * - each chapter hero's "Time per phase" chip (the `experienced`
  *   column, ChapterHero's default via `timeOnTargetFor`)
  *
- * Every range is the time for a full Level 2 investigation of the phase.
- * Most alerts close faster, at Level 0 or 1 of the depth ladder
- * (/docs/fast-path/), so these are diagnostic ranges, not quotas.
+ * Every range is the time for a full pass through the phase. Many alerts
+ * close sooner, at Alert, Subject or Scope (/docs/fast-path/), so these are
+ * diagnostic ranges, not quotas.
  *
  * Provenance: practitioner estimates from running the method on live
  * queues, not measured values. Treat them as a starting point to calibrate
- * against a team's own case records, and change the copy that cites them
+ * against a team's own alert records, and change the copy that cites them
  * if they are ever replaced with measured figures.
  *
  * Ranges are stored as numeric minutes; the display strings and the
@@ -168,7 +168,7 @@ export const timeBudgetTotals = {
   expert: formatTotal(sum("expert")),
 };
 
-/** The hero chip's default: the experienced-analyst, full-arc range. */
+/** The hero chip's default: the experienced-analyst range. */
 export const timeOnTargetFor = (phase: PhaseKey): string => {
   const row = timeBudgets.find((b) => b.phase === phase);
   return row ? row.experienced : "";

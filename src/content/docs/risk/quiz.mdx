@@ -1,7 +1,7 @@
 ---
 title: "Risk chapter quiz"
 description: "Eleven questions on the priority matrix, impact and likelihood, vulnerability signals, benign closes, containment order, and the dynamic loop."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -21,11 +21,11 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     options={[
       { value: "success", label: "Whether exploitation succeeded on this target; here it did not, so it scores Low." },
       { value: "score", label: "The 9.8 base score, because a critical score is a reason to escalate on its own." },
-      { value: "kev", label: "Whether the CVE is in the KEV catalog, since a KEV listing makes the case P1." },
+      { value: "kev", label: "Whether the CVE is in the KEV catalog, since a KEV listing makes the alert P1." },
       { value: "compliance", label: "Whatever the compliance framework for this server prescribes for critical findings." },
     ]}
     answer="success"
-    explanation="CVSS scores the severity of a vulnerability, not an alert, and FIRST says it should not be used alone to assess risk. For an alert that names a CVE, ask whether the target is affected, whether the surface is exposed, whether the CVE is in KEV or high on EPSS, and above all whether exploitation succeeded. A patched target and no follow-on activity make this an attempt, scored Low on exploitation and scope whatever the base score. KEV and EPSS set how fast the patch or block elsewhere should follow; they do not set this case's band."
+    explanation="CVSS scores the severity of a vulnerability, not an alert, and FIRST says it should not be used alone to assess risk. For an alert that names a CVE, ask whether the target is affected, whether the surface is exposed, whether the CVE is in KEV or high on EPSS, and above all whether exploitation succeeded. A patched target and no follow-on activity make this an attempt, scored Low on exploitation and scope whatever the base score. KEV and EPSS set how fast the patch or block elsewhere should follow; they do not set this alert's band."
     source={{ href: "/docs/risk/framework/#cvss", label: "The priority matrix: vulnerability signals" }}
   />
 
@@ -43,7 +43,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   />
 
   <QuizItem
-    prompt="A case closes benign: the rule fired correctly on an authorized admin script. What should the analyst record?"
+    prompt="An alert closes benign: the rule fired correctly on an authorized admin script. What should the analyst record?"
     options={[
       { value: "nothing", label: "Nothing beyond the closure code. A benign close is a non-event by definition." },
       { value: "full", label: "Both verdict axes, what was checked, what ruled malice out, and the follow-up." },
@@ -51,16 +51,16 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
       { value: "complaint", label: "A tuning request to detection engineering, since the rule fired on benign activity." },
     ]}
     answer="full"
-    explanation="A benign close is a finding too. Record the verdict on both axes (here: detection true positive; activity authorized, a benign true positive), what was checked, what ruled malice out, and what the close should change. Because the rule read the activity correctly, the follow-up is context-side (document it, or a pattern entry if it recurs), not a tuning request: writing 'false positive' here would invite de-tuning a rule that works."
+    explanation="A benign close is a finding too. Record the verdict on both axes (here: detection true positive; activity authorized, a benign true positive), what was checked, what ruled malice out, and what the close should change. Because the rule read the activity correctly, the follow-up is context-side (document it, or a scoped, expiring exception if it recurs), not a change to the rule: writing 'false positive' here would invite de-tuning a rule that works."
     source={{ href: "/docs/risk/false-positive/#what-to-record", label: "What a benign close teaches: what to record" }}
   />
 
   <QuizItem
-    prompt="Risk's written assessment for a case should include..."
+    prompt="Risk's written assessment for an alert should include..."
     options={[
-      { value: "score", label: "A single composite number, so assessments can be compared and trended across cases." },
+      { value: "score", label: "A single composite number, so assessments can be compared and trended across alerts." },
       { value: "matrix", label: "The matrix cell alone; the scoring detail behind it stays in the analyst's own working notes." },
-      { value: "verbal", label: "A verbal recommendation to the SOC manager, who owns the written record of the case." },
+      { value: "verbal", label: "A verbal recommendation to the SOC manager, who owns the written record of the alert." },
       { value: "full", label: "Impact, likelihood, confidence, the cell and band, open questions, and a recommended move." },
     ]}
     answer="full"
@@ -69,55 +69,55 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
   />
 
   <QuizItem
-    prompt="The RATM rubric scores a case as High asset criticality (crown-jewel database). The only malicious indicator is a signature match; the host's EDR telemetry is complete for the window and shows no execution or follow-on behavior. The matrix reads High impact / Low likelihood. What is the default action?"
+    prompt="The RATM rubric scores an alert as High asset criticality (crown-jewel database). The only malicious indicator is a signature match; the host's EDR telemetry is complete for the window and shows no execution or follow-on behavior. The matrix reads High impact / Low likelihood. What is the default action?"
     options={[
       { value: "continue", label: "Keep working on the high-impact clock; raise priority if evidence strengthens." },
-      { value: "escalate", label: "Escalate immediately, because a crown-jewel database is at stake in this particular case." },
-      { value: "queue", label: "Standard queue, because a Low likelihood always means a low-priority case." },
+      { value: "escalate", label: "Escalate immediately, because a crown-jewel database is at stake in this particular alert." },
+      { value: "queue", label: "Standard queue, because a Low likelihood always means a low-priority alert." },
       { value: "close", label: "Close as a false positive, because signatures without behavior are only noise." },
     ]}
     answer="continue"
-    explanation="Impact answers what is at stake if the finding is real; likelihood answers how probable it is that the activity is malicious. High impact with examined, benign-leaning evidence is neither an escalation (that would let the stakes inflate the estimate) nor a closure (that would let a quiet signature excuse a crown-jewel case). Two qualifiers from the override rules. This Low is legitimate because the telemetry was present and examined. If likelihood were 'low' because telemetry was missing, unknown is not Low: likelihood reads Medium with confidence Low, the cell becomes High/Medium, and the case is P2, escalate within 4 hours. And a High-impact P3 runs the tightened clock: re-score within 4 hours by default, not 24, with the queue lead aware."
+    explanation="Impact answers what is at stake if the finding is real; likelihood answers how probable it is that the activity is malicious. High impact with examined, benign-leaning evidence is neither an escalation (that would let the stakes inflate the estimate) nor a closure (that would let a quiet signature excuse a crown-jewel alert). Two qualifiers from the override rules. This Low is legitimate because the telemetry was present and examined. If likelihood were 'low' because telemetry was missing, unknown is not Low: likelihood reads Medium with confidence Low, the cell becomes High/Medium, and the alert is P2, escalate within 4 hours. And a High-impact P3 runs the tightened clock: re-score within 4 hours by default, not 24, with the queue lead aware."
     source={{ href: "/docs/risk/framework/#overrides", label: "The priority matrix: the override rules" }}
   />
 
   <QuizItem
     prompt="Uncover confirms the adversary has reached a system outside the original Scope boundary. What does the methodology require?"
     options={[
-      { value: "ignore", label: "Note the finding for the record but keep working the case inside its original Scope boundary." },
+      { value: "ignore", label: "Note the finding for the record but keep working the alert inside its original Scope boundary." },
       { value: "rescope", label: "Loop back through Scope, Uncover, and Risk with the refined boundary before deciding." },
-      { value: "tripwire", label: "Escalate now (confirmed spread is a canonical criterion) and keep the loop running for IR." },
-      { value: "drop", label: "Close this case and open a fresh one scoped to the newly discovered system from the start." },
+      { value: "tripwire", label: "Stop widening, go straight to Risk, and escalate now (confirmed spread is a canonical criterion), keeping the loop running for IR." },
+      { value: "drop", label: "Close this alert and open a fresh one scoped to the newly discovered system from the start." },
     ]}
     answer="tripwire"
-    explanation="Confirmed lateral movement beyond the boundary meets a canonical escalation criterion, and the escalation tripwire fires from any phase the moment a criterion is confirmed (High on the shared confidence rubric). The dynamic loop still runs (refining scope is exactly what IR needs next), but it runs in parallel with containment, as tasks the IR owner assigns, not instead of it. The loop is for building fidelity on unresolved cases; it is never a reason to sit on a confirmed, spreading compromise."
+    explanation="Confirmed lateral movement beyond the boundary meets a canonical escalation criterion, and a criterion confirmed in Uncover (High on the shared confidence rubric) makes the alert P1 whatever the cell: the analyst stops widening, goes straight to Risk and escalates immediately. The dynamic loop still runs (refining scope is exactly what IR needs next), but it runs in parallel with containment, as tasks the IR owner assigns, not instead of it. The loop is for building fidelity on unresolved alerts; it is never a reason to sit on a confirmed, spreading compromise."
     source={{ href: "/docs/risk/#the-dynamic-loop-scope--uncover--risk", label: "Risk: the dynamic loop" }}
   />
 
   <QuizItem
     prompt="A SOC sees the same alert fire repeatedly across multiple developer workstations, and every investigation closes benign. What is the right response?"
     options={[
-      { value: "close", label: "Keep closing them one at a time with full records, since each case stands on its own evidence." },
+      { value: "close", label: "Keep closing them one at a time with full records, since each alert stands on its own evidence." },
       { value: "feedback", label: "Treat the pattern as detection feedback: a role-aware rule variant or a scoped, expiring suppression." },
       { value: "suppress", label: "Suppress the rule entirely, since a rule this noisy costs far more attention than it could ever return." },
       { value: "escalate", label: "Escalate the volume to leadership so the detection budget conversation happens further upstream." },
     ]}
     answer="feedback"
-    explanation="A single benign fire is a closure with feedback. A pattern of benign fires on the same asset class, whether false positives or benign true positives, is a signal about the detection stack itself. The methodology asks for a refined variant or a documented suppression keyed to the tool version, extension or plugin ID, and destination set, with an owner, an expiry and re-fire triggers; never one keyed to signer and install path alone, and never individual repeat closures or wholesale rule removal."
+    explanation="A single benign fire is a closure with feedback. A pattern of benign fires on the same asset class, whether false positives or benign true positives, is a signal about the detection stack itself. The methodology asks for a tuning request: a refined variant or a documented suppression keyed to the tool version, extension or plugin ID, and destination set, with an owner, an expiry and re-fire triggers; never one keyed to signer and install path alone, and never individual repeat closures or wholesale rule removal."
     source={{ href: "/docs/risk/false-positive/#when-benign-close-volume-becomes-its-own-signal", label: "What a benign close teaches: when volume becomes a signal" }}
   />
 
   <QuizItem
-    prompt="The Risk assessment for the Cursor IDE case (benign true positive) reads 'High impact, Low likelihood, High confidence: P3; documented close recommended if the forward watch stays clean.' What value does the documented closure provide?"
+    prompt="The Risk assessment for the Cursor IDE alert (benign true positive) reads 'High impact, Low likelihood, High confidence: P3; documented close recommended if the forward watch stays clean.' What value does the documented closure provide?"
     options={[
       { value: "all", label: "A defensible record, detection feedback, a coverage-gap question, and re-openable context." },
       { value: "none", label: "None. A benign close that never escalated produced nothing the wider organization can use." },
       { value: "audit", label: "An audit checkbox: evidence the queue is worked, with no investigative value beyond that." },
-      { value: "metric", label: "A throughput metric: closed cases are how triage capacity gets measured and staffed." },
+      { value: "metric", label: "A throughput metric: closed alerts are how triage capacity gets measured and staffed." },
     ]}
     answer="all"
-    explanation="A documented benign closure is not a non-event. It is the artifact that defends the case if the same alert fires again, surfaces detection-engineering feedback, raises program-level questions (here, whether TLS-metadata-only visibility to AI-tool vendor endpoints and the lack of USB device control are acceptable), and provides full context if the case needs to re-open. Clarity, not escalation, is the primary outcome of effective triage."
-    source={{ href: "/docs/risk/example/#case-b", label: "Risk working example: Case B, the Cursor IDE benign true positive" }}
+    explanation="A documented benign closure is not a non-event. It is the artifact that defends the alert if the same alert fires again, surfaces detection-engineering feedback, raises program-level questions (here, whether TLS-metadata-only visibility to AI-tool vendor endpoints and the lack of USB device control are acceptable), and provides full context if the alert needs to re-open. Clarity, not escalation, is the primary outcome of effective triage."
+    source={{ href: "/docs/risk/example/#example-b", label: "Risk working example: Example B, the Cursor IDE benign true positive" }}
   />
 
   <QuizItem
@@ -150,7 +150,7 @@ import ContinueCard from "@/components/assured/ContinueCard.astro";
     prompt="A sanctioned vulnerability scanner trips a port-scan rule every week, doing exactly what the rule describes. What are the verdict and the right fix?"
     options={[
       { value: "fp", label: "A false positive; tune the rule so port scans from internal ranges stop firing it." },
-      { value: "btp", label: "A benign true positive; a pattern entry or scoped exception with owner and expiry." },
+      { value: "btp", label: "A benign true positive; a tuning request for a scoped exception with owner and expiry." },
       { value: "disable", label: "A false positive; disable the rule, since the scanner is all it ever catches." },
       { value: "ignore", label: "A benign true positive; no record is needed, because nothing malicious happened." },
     ]}

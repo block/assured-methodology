@@ -1,38 +1,38 @@
 ---
 /**
- * CaseFile: a summary card for one of the four case files, rendered from
- * src/data/cases.ts.
+ * ExampleFile: a summary card for one of the four worked examples, rendered
+ * from src/data/examples.ts.
  *
  * Props:
- *   caseKey       "A" | "B" | "C" | "D". Required.
- *   stops         When true, lists the case's thread through the seven
+ *   exampleKey    "A" | "B" | "C" | "D". Required.
+ *   stops         When true, lists the example's thread through the seven
  *                 phases, each linked to its long form. Default false.
  *   heading       When false, the card renders no title heading (use it
- *                 under a page heading that already names the case).
+ *                 under a page heading that already names the example).
  *                 Default true.
  *   headingLevel  2, 3 (default) or 4, so the card nests under the page's
  *                 own headings.
- *   changes       When true, adds "What would have changed it": the case's
+ *   changes       When true, adds "What would have changed it": the example's
  *                 turning points. Default false.
- *   anchor        When true, the card carries the case slug as its id
- *                 (case-a, ...), for the hub's deep links. Default false;
+ *   anchor        When true, the card carries the example slug as its id
+ *                 (example-a, ...), for the hub's deep links. Default false;
  *                 keep it off on chapter example pages, which already own
- *                 the #case-a anchors.
- *   link          Footer link: "hub" (default) points at the case on
- *                 /docs/cases/, "page" at the case's own page when it has
- *                 one, "none" hides the footer.
+ *                 the #example-a anchors.
+ *   link          Footer link: "hub" (default) points at the example on
+ *                 /docs/examples/, "page" at the example's own page when it
+ *                 has one, "none" hides the footer.
  *
  * Usage:
- *   import CaseFile from "@/components/assured/CaseFile.astro";
- *   <CaseFile caseKey="B" />
- *   <CaseFile caseKey="D" stops changes headingLevel={2} anchor link="page" />
+ *   import ExampleFile from "@/components/assured/ExampleFile.astro";
+ *   <ExampleFile exampleKey="B" />
+ *   <ExampleFile exampleKey="D" stops changes headingLevel={2} anchor link="page" />
  */
 
-import { type CaseKey, caseByKey, caseHubHref } from "@/data/cases";
+import { type ExampleKey, exampleByKey, exampleHubHref } from "@/data/examples";
 import type { PhaseKey } from "@/data/time-budgets";
 
 interface Props {
-  caseKey: CaseKey;
+  exampleKey: ExampleKey;
   stops?: boolean;
   changes?: boolean;
   heading?: boolean;
@@ -42,7 +42,7 @@ interface Props {
 }
 
 const {
-  caseKey,
+  exampleKey,
   stops = false,
   changes = false,
   heading = true,
@@ -50,7 +50,7 @@ const {
   anchor = false,
   link = "hub",
 } = Astro.props;
-const c = caseByKey(caseKey);
+const c = exampleByKey(exampleKey);
 
 const phaseLabel: Record<PhaseKey, string> = {
   alert: "Alert",
@@ -65,36 +65,37 @@ const phaseLabel: Record<PhaseKey, string> = {
 const moveLabel =
   c.decision.move === "escalate" ? "Escalate" : "Documented close";
 const titleText = `${c.label} · ${c.title}`;
-const footerHref = link === "page" && c.page ? c.page : caseHubHref(caseKey);
+const footerHref =
+  link === "page" && c.page ? c.page : exampleHubHref(exampleKey);
 const footerText =
   link === "page" && c.page
     ? `Read ${c.label}`
-    : `${c.label} in the case files`;
+    : `${c.label} in the worked examples`;
 ---
 
-<section class="case-file" id={anchor ? c.slug : undefined} aria-label={titleText}>
-  <header class="case-file__head">
-    <span class="case-file__badge">Case file</span>
+<section class="example-file" id={anchor ? c.slug : undefined} aria-label={titleText}>
+  <header class="example-file__head">
+    <span class="example-file__badge">Worked example</span>
     {!heading ? null : headingLevel === 2 ? (
-      <h2 class="case-file__title">{titleText}</h2>
+      <h2 class="example-file__title">{titleText}</h2>
     ) : headingLevel === 4 ? (
-      <h4 class="case-file__title">{titleText}</h4>
+      <h4 class="example-file__title">{titleText}</h4>
     ) : (
-      <h3 class="case-file__title">{titleText}</h3>
+      <h3 class="example-file__title">{titleText}</h3>
     )}
   </header>
-  <p class="case-file__premise">{c.premise}</p>
-  <dl class="case-file__facts">
+  <p class="example-file__premise">{c.premise}</p>
+  <dl class="example-file__facts">
     <div>
-      <dt>Case</dt>
+      <dt>Alert</dt>
       <dd>
-        {c.caseId}, {c.date}
+        {c.alertId}, {c.date}
         {c.incidentId && <>; incident {c.incidentId}</>}
       </dd>
     </div>
     <div>
-      <dt>Depth</dt>
-      <dd>{c.depth}</dd>
+      <dt>Ended</dt>
+      <dd>{c.ended}</dd>
     </div>
     <div>
       <dt>Verdict</dt>
@@ -105,7 +106,7 @@ const footerText =
     <div>
       <dt>Priority</dt>
       <dd>
-        <span class={`case-file__band case-file__band--${c.priority.band.toLowerCase()}`}>{c.priority.band}</span>{" "}
+        <span class={`example-file__band example-file__band--${c.priority.band.toLowerCase()}`}>{c.priority.band}</span>{" "}
         {c.priority.cell} at Risk. {c.priority.basis}.
       </dd>
     </div>
@@ -121,34 +122,34 @@ const footerText =
     </div>
   </dl>
   {stops && (
-    <ol class="case-file__stops">
+    <ol class="example-file__stops">
       {c.stops.map((s) => (
         <li>
           <a href={s.href}>{phaseLabel[s.phase]}</a>
-          {s.at && <span class="case-file__at"> ({s.at})</span>}: {s.summary}
+          {s.at && <span class="example-file__at"> ({s.at})</span>}: {s.summary}
         </li>
       ))}
     </ol>
   )}
   {changes && (
-    <div class="case-file__changes">
-      <p class="case-file__label">What would have changed it</p>
+    <div class="example-file__changes">
+      <p class="example-file__label">What would have changed it</p>
       <ul>
         {c.turningPoints.map((t) => <li>{t}</li>)}
       </ul>
     </div>
   )}
   {link !== "none" && (
-    <p class="case-file__foot">
+    <p class="example-file__foot">
       <a href={footerHref}>{footerText} →</a>
     </p>
   )}
 </section>
 
 <style>
-  /* Worked-example hue, like CaseStudy, so a case card never reads as a
+  /* Worked-example hue, like CaseStudy, so an example card never reads as a
      phase color. */
-  .case-file {
+  .example-file {
     margin: 1.5rem 0;
     padding: 1.35rem 1.5rem;
     border-radius: 1rem;
@@ -157,12 +158,12 @@ const footerText =
   }
 
   @media (max-width: 640px) {
-    .case-file {
+    .example-file {
       padding: 1.1rem 0.9rem;
     }
   }
 
-  .case-file__head {
+  .example-file__head {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -170,7 +171,7 @@ const footerText =
     margin-bottom: 0.6rem;
   }
 
-  .case-file__badge {
+  .example-file__badge {
     padding: 0.15rem 0.6rem;
     font-size: 0.7rem;
     font-weight: 700;
@@ -182,20 +183,20 @@ const footerText =
     border: 1px solid rgba(var(--assured-example-rgb), 0.4);
   }
 
-  .case-file__title {
+  .example-file__title {
     margin: 0;
     color: var(--assured-text);
     font-size: 1.1rem;
     font-weight: 700;
   }
 
-  .case-file__premise {
+  .example-file__premise {
     margin: 0 0 0.9rem;
     color: var(--assured-text-muted);
     line-height: 1.6;
   }
 
-  .case-file__facts {
+  .example-file__facts {
     display: grid;
     gap: 0.45rem;
     margin: 0;
@@ -203,20 +204,20 @@ const footerText =
     line-height: 1.5;
   }
 
-  .case-file__facts > div {
+  .example-file__facts > div {
     display: grid;
     grid-template-columns: 6.5rem 1fr;
     gap: 0.75rem;
   }
 
   @media (max-width: 640px) {
-    .case-file__facts > div {
+    .example-file__facts > div {
       grid-template-columns: 1fr;
       gap: 0.1rem;
     }
   }
 
-  .case-file__facts dt {
+  .example-file__facts dt {
     color: var(--assured-text-dim);
     font-weight: 600;
     font-size: 0.78rem;
@@ -225,21 +226,21 @@ const footerText =
     padding-top: 0.1rem;
   }
 
-  .case-file__facts dd {
+  .example-file__facts dd {
     margin: 0;
     color: var(--assured-text-muted);
   }
 
-  .case-file__band {
+  .example-file__band {
     font-weight: 700;
     color: var(--assured-text);
   }
 
-  .case-file__band--p1 { color: #fca5a5; }
-  .case-file__band--p2 { color: #fdba74; }
-  .case-file__band--p3 { color: #fcd34d; }
+  .example-file__band--p1 { color: #fca5a5; }
+  .example-file__band--p2 { color: #fdba74; }
+  .example-file__band--p3 { color: #fcd34d; }
 
-  .case-file__stops {
+  .example-file__stops {
     margin: 1rem 0 0;
     padding-left: 1.3rem;
     color: var(--assured-text-muted);
@@ -247,22 +248,22 @@ const footerText =
     line-height: 1.55;
   }
 
-  .case-file__stops li {
+  .example-file__stops li {
     margin: 0.3rem 0;
   }
 
-  .case-file__at {
+  .example-file__at {
     color: var(--assured-text-dim);
   }
 
-  .case-file__changes {
+  .example-file__changes {
     margin-top: 1rem;
     font-size: 0.9rem;
     line-height: 1.55;
     color: var(--assured-text-muted);
   }
 
-  .case-file__label {
+  .example-file__label {
     margin: 0 0 0.3rem;
     color: var(--assured-text-dim);
     font-weight: 600;
@@ -271,16 +272,16 @@ const footerText =
     letter-spacing: 0.05em;
   }
 
-  .case-file__changes ul {
+  .example-file__changes ul {
     margin: 0;
     padding-left: 1.3rem;
   }
 
-  .case-file__changes li {
+  .example-file__changes li {
     margin: 0.25rem 0;
   }
 
-  .case-file__foot {
+  .example-file__foot {
     margin: 0.9rem 0 0;
     font-size: 0.9rem;
   }

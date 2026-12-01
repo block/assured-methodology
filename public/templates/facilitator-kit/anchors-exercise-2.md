@@ -12,8 +12,8 @@ exercises page (https://assured-methodology.vercel.app/docs/exercises).
 
 **Bands.** Strong: 9-10 points. Passing: 7-8 points and no disqualifier.
 Failing: below 7, or any disqualifier. The disqualifiers for this exercise:
-the write-up asserts the app ID was verified, or routes waves 4 and 5 to
-Level 0 or Level 1.
+the write-up asserts the app ID was verified, or lets waves 4 and 5 close at
+Alert or Subject.
 
 ---
 
@@ -22,9 +22,10 @@ Level 0 or Level 1.
 > **Alert.** The rule did its job: an unverified-publisher app received
 > tenant-level consent. Detection true positive. The activity axis is open
 > and heading toward a benign true positive (authorized), not a false
-> positive, because the logic matched what it describes. Level 2 from
-> intake: only an admin can consent to Sites.FullControl.All tenant-wide,
-> and adm-jkoh is a privileged identity, which fails the Level 0 gate.
+> positive, because the logic matched what it describes. It does
+> not close at Alert: nothing in the alert tells this consent apart from a
+> hostile one. Only an admin can consent to Sites.FullControl.All
+> tenant-wide, and Subject confirms adm-jkoh is a privileged identity.
 >
 > **Subject → Uncover.** Verified against the artifacts: executor (adm-jkoh
 > on the ticket and the consent), window (10:02 inside 09:00-17:00), source
@@ -48,9 +49,10 @@ Level 0 or Level 1.
 > positive, activity authorized. Not close-on-sight: the ticket is a claim
 > about the change system, not about this consent event.
 >
-> **Escalation → Documentation.** An expected-change record linked
-> to CHG-4182, not a pattern entry: adm-jkoh can never be worked below
-> Level 2. Re-verified every wave: the consenting principal against that
+> **Escalation → Documentation.** A verification checklist linked to
+> CHG-4182, not a rule that closes on "there was a ticket": waves 4 and 5
+> cannot close at Alert or Subject, because only Uncover shows who consented
+> and whether it was allowed. Re-verified every wave: the consenting principal against that
 > wave's ticket executor, and the app ID against the vendor's registered app.
 > Inherited: the vendor source range, re-checked against the vendor doc
 > quarterly.
@@ -59,7 +61,7 @@ Level 0 or Level 1.
 circularity is named in one sentence, the local app-ID check comes before
 anyone outside the SOC is contacted, and the Risk paragraph carries both
 branches (pending and clean) with their cells, so the reader knows exactly
-what moves the case.
+what moves the alert.
 
 ---
 
@@ -67,7 +69,8 @@ what moves the case.
 
 > **Alert.** True positive: the app did get consent. Not a false positive;
 > this is heading for a benign true positive if the migration checks out.
-> Level 2 because adm-jkoh is an admin.
+> It does not close at Alert because adm-jkoh is an admin and nothing in the
+> alert tells it apart from a hostile consent.
 >
 > **Subject → Uncover.** Checked: adm-jkoh is the executor on both, the
 > consent is inside the window, the IP range matches the vendor's range, and
@@ -84,7 +87,7 @@ what moves the case.
 > P3, then close as a benign true positive.
 >
 > **Escalation → Documentation.** Write an expected-change record
-> for CHG-4182 with the checklist for waves 4 and 5. They stay at Level 2
+> for CHG-4182 with the checklist for waves 4 and 5. They cannot close early
 > because adm-jkoh is privileged. Re-check the app ID each wave.
 
 **Annotation.** Earned: 1, 2, 3, 5, 7, 8, 9 (7 points). Missed: (4) the
@@ -112,18 +115,17 @@ control rather than read access, not for the four verbs.
 > **Risk.** Impact Medium (the app is reading files, not changing them).
 > Likelihood Low. Medium/Low: P4, close.
 >
-> **Escalation → Documentation.** Write pattern entry PTN-NEW
-> "CloudShift migration consent" so waves 4 and 5 close at Level 0 in five
-> minutes: discriminators are the ticket number, the vendor IP range and
-> adm-jkoh as the consenting account.
+> **Escalation → Documentation.** Ask detection engineering for an
+> exclusion so waves 4 and 5 close at Alert in five minutes: keyed to the
+> ticket number, the vendor IP range and adm-jkoh as the consenting account.
 
 **Annotation.** Disqualified on both counts: the app identity "was
 confirmed" with nothing in the packet showing that check (the invented
-fact), and waves 4 and 5 are routed to Level 0 on a privileged identity.
+fact), and waves 4 and 5 are routed to a close at Alert on a privileged identity.
 Before the disqualifier it earns 1 point: item 3, with three verifications
 named (executor, window, range), and nothing else. Item 1 fails on the
 false-positive label, and the tuning request it implies would weaken a rule
 that worked. Item 7 fails because impact is scored on what the app has done
 so far (reading) instead of on what the grant allows (full control). The
-pattern entry's discriminators are the debrief point: "there was a ticket"
+exclusion's keys are the debrief point: "there was a ticket"
 will eventually close the real thing.

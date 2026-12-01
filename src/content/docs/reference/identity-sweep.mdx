@@ -1,7 +1,7 @@
 ---
 title: "Identity-persistence sweep"
 description: "The checklist to run on any identity an attacker held or may have held: sessions and refresh tokens, MFA methods, registered devices, OAuth grants, mailbox rules and forwarding, delegated access, federation trust and new service principals. Where each one is logged in Microsoft Entra ID, Okta and Google Workspace, and the order that keeps the evidence intact."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -12,7 +12,7 @@ import "@/styles/pages/reference.css";
 
 A password reset is the move everyone reaches for when an account looks taken, and it ends less than it seems to. An attacker who held an identity for ten minutes had time to plant anchors that outlive the new password: an authenticator app of their own, a registered device, a consented application, a rule that hides the replies. This page is the <DefineTerm term="Identity-Persistence Sweep" display="identity-persistence sweep" />: the checklist for finding them, where each one is logged in Microsoft Entra ID, Okta and Google Workspace, and the order that removes them without destroying the evidence.
 
-The sweep is a read-only inventory. Finding an anchor is triage; removing it is containment, under <a href="/docs/escalation/triage-vs-ir/#pre-authorized">the pre-authorized actions list</a>. The worked thread is Case C, the replayed session on the mail tenant, in the <a href="/docs/alert/example/#case-c">Alert</a>, <a href="/docs/scope/example/#case-c">Scope</a> and <a href="/docs/uncover/example/#case-c">Uncover</a> examples.
+The sweep is Uncover work: a read-only inventory of queries against the identity provider and audit logs, run once Subject and Scope have named the identity and the window. Finding an anchor is triage; removing it is containment, under <a href="/docs/escalation/triage-vs-ir/#pre-authorized">the pre-authorized actions list</a>. The worked thread is Example C, the replayed session on the mail tenant, in the <a href="/docs/alert/example/#example-c">Alert</a>, <a href="/docs/scope/example/#example-c">Scope</a> and <a href="/docs/uncover/example/#example-c">Uncover</a> examples.
 
 ## When to run it
 
@@ -20,17 +20,17 @@ Run it on every identity that was, or may have been, in attacker hands:
 
 - **Session theft or replay, confirmed or suspected:** <DefineTerm term="AiTM Phishing" display="adversary-in-the-middle phishing" />, a replayed cookie, a device-code sign-in the user did not start (see <a href="/docs/alert/parsing/cloud-identity/#identity-attacks-at-protocol-depth">identity attacks at protocol depth</a>).
 - **Credential exposure at a phishing kit:** the rule in the callout below.
-- **An infostealer on a host:** <DefineTerm term="Infostealers" display="infostealers" /> read the whole browser cookie store, so every session in that profile is presumed stolen. <a href="/docs/risk/example/#case-a">Case A</a> treats both finance users as <DefineTerm term="Credential-Exposed" display="credential-exposed" /> for this reason.
+- **An infostealer on a host:** <DefineTerm term="Infostealers" display="infostealers" /> read the whole browser cookie store, so every session in that profile is presumed stolen. <a href="/docs/risk/example/#example-a">Example A</a> treats both finance users as <DefineTerm term="Credential-Exposed" display="credential-exposed" /> for this reason.
 - **An MFA reset or new method the user did not ask for:** especially after a help-desk call, the signature move of <DefineTerm term="Scattered Spider" display="Scattered Spider" />.
 - **A follow-on artifact found first:** a consent to an unverified app, a hiding <DefineTerm term="Inbox Rule" display="inbox rule" />, external forwarding. A session acted, so sweep the identity behind it.
 
 <Callout variant="warn" title="Credential-exposed until proven otherwise">
-Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. An adversary-in-the-middle kit relays the password to the real identity provider as it is typed, so stopping at the MFA prompt rules out session theft, not credential theft. In Case C, the second click-through user's password was accepted from the proxy IP and MFA was never completed: she is recorded as credential-exposed, not clean, and swept like rvega.
+Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. An adversary-in-the-middle kit relays the password to the real identity provider as it is typed, so stopping at the MFA prompt rules out session theft, not credential theft. In Example C, the second click-through user's password was accepted from the proxy IP and MFA was never completed: she is recorded as credential-exposed, not clean, and swept like rvega.
 </Callout>
 
-A privileged identity changes the depth, not the checklist. It always fails the Level 0 <DefineTerm term="Eligibility Gate" display="eligibility gate" /> and routes to Level 2 (see <a href="/docs/fast-path/#the-depth-ladder">the depth ladder</a>), and the sweep must cover the tenant-level objects it could change: federation, roles, application credentials. If the sweep confirms an escalation criterion, the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" /> fires from whatever phase you are in, and the rest of the sweep runs as IR-assigned scoping support.
+A privileged identity does not change the checklist, but the sweep must also cover the tenant-level objects it could change: federation, roles, application credentials. If the sweep confirms an escalation criterion, the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" /> applies: stop widening, go straight to Risk and escalate, and the rest of the sweep runs as IR-assigned scoping support.
 
-**The window.** Start at the earliest possible exposure (lure delivery, the first attacker sign-in, the infostealer's first run) and look back 14 to 30 days on the affected identities, because these artifacts can predate the alert (see <a href="/docs/scope/time/">time boundaries</a>). Keep the forward window open until containment is verified. Sweep two ways: per identity, for every exposed account, and tenant-wide, by the attacker's fingerprints (source IPs and ASN, the application ID, the rule's shape), as Case C's Scope did.
+**The window.** Start at the earliest possible exposure (lure delivery, the first attacker sign-in, the infostealer's first run) and look back 14 to 30 days on the affected identities, because these artifacts can predate the alert (see <a href="/docs/scope/time/">time boundaries</a>). Keep the forward window open until containment is verified. Sweep two ways: per identity, for every exposed account, and tenant-wide, by the attacker's fingerprints (source IPs and ASN, the application ID, the rule's shape), as Example C's Scope did.
 
 ## The checklist
 
@@ -137,10 +137,10 @@ Run it a second time without the last <code>where</code> on the account and with
 
 ## Order of operations
 
-The sweep and the containment it feeds run in a fixed order: the order Case C ran, and the one <a href="/docs/escalation/preserve/">preserve before you contain</a> sets for every action.
+The sweep and the containment it feeds run in a fixed order: the order Example C ran, and the one <a href="/docs/escalation/preserve/">preserve before you contain</a> sets for every action.
 
 <ol class="sweep-order">
-  <li><strong>Check the tripwire first.</strong> If an <a href="/docs/escalation/criteria/">escalation criterion</a> is confirmed (supported at High confidence on <a href="/docs/documentation/standards/#confidence">the confidence rubric</a>), page IR now, on a channel the attacker cannot read (see <a href="/docs/escalation/communication/#out-of-band">out-of-band communication</a>).</li>
+  <li><strong>Check the tripwire first.</strong> If an <a href="/docs/escalation/criteria/">escalation criterion</a> is confirmed (supported at High confidence on <a href="/docs/documentation/standards/#confidence">the confidence rubric</a>), the alert is P1 whatever the cell: record it at Risk and page IR now, on a channel the attacker cannot read (see <a href="/docs/escalation/communication/#out-of-band">out-of-band communication</a>).</li>
   <li><strong>Preserve.</strong> Export the sign-in records (interactive and non-interactive, with session IDs) and the audit log for the window, and snapshot what later steps will remove: MFA methods and devices, grants and the app's service principal, rules and forwarding, delegates. Hash the exports and write the <a href="/docs/escalation/preserve/#custody-record">custody record</a>. Minutes, not an hour.</li>
   <li><strong>Run the reversible, pre-authorized actions.</strong> Disable the account, then revoke all sessions and refresh tokens, which is Microsoft's emergency order. In Okta, clear the user's sessions with the option that also revokes OAuth tokens. In Google Workspace, reset the sign-in cookies, after ending the session at any third-party identity provider, which could sign the user straight back in. Disable the app's sign-in; disable (not delete) the rules.</li>
   <li><strong>Verify, do not assume.</strong> The check is the attacker's next presentation, refused, with its time. Already-issued Entra ID access tokens live 60 to 90 minutes by default; continuous access evaluation, where the app supports it, enforces revocation in near real time, with up to 15 minutes of propagation. Sessions a SaaS app issued itself need that app's own revocation.</li>
@@ -157,9 +157,9 @@ A reset first is the version you cannot verify. Whether it ends existing session
 
 Record every checklist item, each line with its source, window, query time and result. A recorded negative ("MFA methods: one, the user's own; none registered in the window; AuditLogs, 30 days, queried 10:14 UTC") is a finding. An item not checked is a gap, and unknown is not low: it goes in the open questions, not down as "clean". In the <a href="/docs/escalation/handoff/">handoff packet</a>, the preservation steps and removals go in section 6, the hashed exports in section 7, and anything unswept in section 8.
 
-<Reveal summary="Case C, recorded this way" variant="example">
+<Reveal summary="Example C, recorded this way" variant="example">
 
-Uncover ran Case C's tenant sweep once, over 14 days and all users, as Scope bounded it. Found: one consent grant to the "Mail Backup Sync" app ID and one hiding inbox rule, both on rvega's mailbox, both made from the replayed session. None: forwarding rules, added delegates, MFA methods or devices registered from either attacker IP. One more exposed identity: the second click-through user, sessions revoked at 09:41, password reset and MFA methods reviewed at 09:44 with IR's approval. rvega's own review at 09:40 found only her own method. Those recorded negatives make "one account taken, one more exposed and reset, nothing else" a defensible claim instead of a hope. The full timeline is in the <a href="/docs/escalation/example/#case-c">Escalation example</a>.
+Uncover ran Example C's tenant sweep once, over 14 days and all users, as Scope bounded it. Found: one consent grant to the "Mail Backup Sync" app ID and one hiding inbox rule, both on rvega's mailbox, both made from the replayed session. None: forwarding rules, added delegates, MFA methods or devices registered from either attacker IP. One more exposed identity: the second click-through user, sessions revoked at 09:41, password reset and MFA methods reviewed at 09:44 with IR's approval. rvega's own review at 09:40 found only her own method. Those recorded negatives make "one account taken, one more exposed and reset, nothing else" a defensible claim instead of a hope. The full timeline is in the <a href="/docs/escalation/example/#example-c">Escalation example</a>.
 
 </Reveal>
 
@@ -168,7 +168,7 @@ Uncover ran Case C's tenant sweep once, over 14 days and all users, as Scope bou
 At 02:10 UTC the help desk resets a sales manager's MFA after a caller passes the identity questions. At 02:14 a new authenticator app is registered on the account from a residential proxy. At 02:20 the account signs in from a new device and consents to a file-sync app. The callback number on the ticket is not the manager's. What do you sweep, in what order, and what is a password reset worth here?
 
 <Reveal summary="One way to answer">
-The registration and the consent are follow-on activity from attacker infrastructure on an account the attacker reset into, and nothing contained it: that is a confirmed criterion, so the escalation tripwire fires and IR is paged out of band. The help-desk ticket is evidence (who called, from what number, how the caller was verified). Preserve first: sign-in and audit records from the reset onward, the MFA methods, the new device, the app's grant and service principal. Then disable the account, revoke all sessions and refresh tokens, disable the app's sign-in, and verify that the next attempt from the proxy is refused. With IR's approval, remove the attacker's authenticator and device, delete the grant, and reset the password. Sweep all eight items, not only the two you can see, and go tenant-wide by the proxy's IP and the app ID: a caller who got through the help desk once may have called about other users. On its own, the reset is worth little: the attacker's authenticator satisfies the next MFA prompt, and the grant keeps reading files.
+The registration and the consent are follow-on activity from attacker infrastructure on an account the attacker reset into, and nothing contained it: that is a confirmed criterion, so the alert is P1 whatever the cell: go straight to Risk and escalate, paging IR out of band. The help-desk ticket is evidence (who called, from what number, how the caller was verified). Preserve first: sign-in and audit records from the reset onward, the MFA methods, the new device, the app's grant and service principal. Then disable the account, revoke all sessions and refresh tokens, disable the app's sign-in, and verify that the next attempt from the proxy is refused. With IR's approval, remove the attacker's authenticator and device, delete the grant, and reset the password. Sweep all eight items, not only the two you can see, and go tenant-wide by the proxy's IP and the app ID: a caller who got through the help desk once may have called about other users. On its own, the reset is worth little: the attacker's authenticator satisfies the next MFA prompt, and the grant keeps reading files.
 </Reveal>
 
 <KeyTakeaway>

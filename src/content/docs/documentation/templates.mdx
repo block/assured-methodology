@@ -1,7 +1,7 @@
 ---
 title: "Documentation templates"
-description: "Alert reporting templates, timeline trackers, and the design principles that make templates efficient. Reduce cognitive load and ensure comprehensive capture."
-techVerified: "2026-10-13"
+description: "A short alert report, the escalation handoff packet, and the other templates ASSURED ships. Write down what is necessary, and finish most of the documentation at Escalation."
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -20,88 +20,74 @@ import "@/styles/pages/documentation.css";
 
 ## Why standardized templates
 
-A template is the difference between "what should I write?" and "fill in the next field" during an active case. The structure carries the completeness burden: every field the record needs is prompted, including the ones analysts forget under pressure, like negative findings and decision rationale. Consistency is what makes records comparable across cases; three phishing reports with the same fields can reveal a campaign; three free-form narratives cannot.
+A template is the difference between "what should I write?" and "fill in the next field" during an active alert. The structure carries the completeness burden: every field the record needs is prompted, including the ones analysts forget under pressure, like negative findings and decision rationale. Consistency is what makes records comparable across alerts; three phishing reports with the same fields can reveal a campaign; three free-form narratives cannot.
 
-In practice that means building the templates into the case-management system rather than a separate document, validating the critical fields so a case cannot close with them blank, and keeping one specialized variant per common event type instead of one giant form.
+In practice that means building the templates into the SOAR platform or the alert queue rather than a separate document, validating the critical fields so an alert cannot close with them blank, and keeping one specialized variant per common event type instead of one giant form.
 
 <Callout variant="info" title="Customize the core template by event type">
-The core template ships here and stays universal across the organization; specialized variants are built on top of it, and should exist for the common categories: <DefineTerm term="Phishing" display="phishing" />, <DefineTerm term="Credential" display="credential" /> compromise, <DefineTerm term="Ransomware" display="ransomware" />, insider misuse, <DefineTerm term="Data Exfiltration" display="data exfiltration" />. Two variants ship with the core. The <a href="/templates/alert-report-phishing.md" download>phishing variant</a> adds the message and its email <DefineTerm term="Artifacts" display="artifacts" /> (sender and authentication results), the recipients and delivery path through the mail <DefineTerm term="Infrastructure" display="infrastructure" />, the URL and attachment verdicts, and the click evidence. The <a href="/templates/alert-report-identity.md" download>identity-compromise variant</a> adds the session ID, the sign-in chain, the MFA ceremony, consent grants, mailbox rules, and the revocation order. Both paste into the core alert report after the activity summary; the core's fields do not change. Ransomware templates capture encryption details, ransom demands, and <DefineTerm term="Business Continuity" display="business continuity" /> impacts.
+The core template ships here and stays universal across the organization; specialized variants are built on top of it, and should exist for the common categories: <DefineTerm term="Phishing" display="phishing" />, <DefineTerm term="Credential" display="credential" /> compromise, <DefineTerm term="Ransomware" display="ransomware" />, insider misuse, <DefineTerm term="Data Exfiltration" display="data exfiltration" />. Two variants ship with the core. The <a href="/templates/alert-report-phishing.md" download>phishing variant</a> adds the message and its email <DefineTerm term="Artifacts" display="artifacts" /> (sender and authentication results), the recipients and delivery path through the mail <DefineTerm term="Infrastructure" display="infrastructure" />, the URL and attachment verdicts, and the click evidence. The <a href="/templates/alert-report-identity.md" download>identity-compromise variant</a> adds the session ID, the sign-in chain, the MFA ceremony, consent grants, mailbox rules, and the revocation order. Both paste into the core alert report under Uncover, where the findings go; the core's fields do not change. Ransomware templates capture encryption details, ransom demands, and <DefineTerm term="Business Continuity" display="business continuity" /> impacts.
 </Callout>
 
 ---
 
 ## The alert reporting template
 
-A well-designed alert report template captures all essential details consistently to support rapid understanding, <DefineTerm term="Event Correlation" display="event correlation" />, and knowledge reuse. Each report includes the following core fields.
+The alert report is the record of one alert, and it is short on purpose. Alert, Subject and Scope are mental steps, so the report asks only for what the alert does not already say: the raw alert holds most of it. Most of the writing happens at the end, in Escalation, where the decision is made and recorded. The sections follow ASSURED in order, and Documentation finalizes the record.
 
-Eight fields is a deliberate ceiling for the universal core, not a starting point; the specialized variants above add their event-type fields on top, but the core itself does not grow. Every field added to the core raises the cost of every report the team will ever write, and the fields skipped under pressure are exactly the discriminating ones. Of the eight, two do most of the retrospective work: the initial triage outcome, because it records what the analyst believed with the evidence available at the time, and the escalation decision, because it records the judgment call a reviewer is most likely to second-guess. Fill those two with care; the rest is largely mechanical capture.
+The specialized variants above add their event-type fields under Uncover; the core itself does not grow. Every field added to the core raises the cost of every report the team will ever write, and the fields skipped under pressure are exactly the discriminating ones. Two sections do most of the retrospective work: Risk, because it records what the analyst believed with the evidence available, and the escalation decision, because it records the judgment call a reviewer is most likely to second-guess. Confidence is recorded at Risk and at closure, not at the earlier steps. Fill those two sections with care; the rest is largely mechanical capture.
 
 <div class="alert-tpl">
   <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Event title and identifier</div>
-    <div class="alert-tpl__desc">Concise yet descriptive. Pairs with a unique identifier (e.g., CASE-YYYYMMDD-NNN; an INC- identifier is added only if the case is declared an incident) for chronological tracking and cross-referencing.</div>
+    <div class="alert-tpl__field">Alert</div>
+    <div class="alert-tpl__desc">What the rule looks for and why it fired, plus anything decoded or looked up that the alert did not state. With it: a concise title, the alert ID (every related alert ID when several are worked together; an INC- identifier is added only if the alert escalates and an incident is declared), the analyst, the UTC detection time, the detection source and rule, the intake channel, and material AI use. Do not copy what the alert already states.</div>
   </div>
   <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Detection timestamp and source</div>
-    <div class="alert-tpl__desc">Standardized UTC timestamp with optional local time. Detection source specifies the tool or control (EDR, SIEM, CSPM) responsible for generating the alert.</div>
+    <div class="alert-tpl__field">Subject</div>
+    <div class="alert-tpl__desc">Who or what the alert is about, in a line or two: user or service account, role, what the account or host is, and the asset's criticality.</div>
   </div>
   <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Activity summary</div>
-    <div class="alert-tpl__desc">Describes the observable behavior that triggered the alert. Balances technical clarity with readability, highlighting specific indicators and anomalies.</div>
+    <div class="alert-tpl__field">Scope</div>
+    <div class="alert-tpl__desc">The short plan: the questions to answer, the time window, and the sources and tools. It keeps the investigation inside its boundary. Skipped when the alert closes at Alert or Subject.</div>
   </div>
   <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Initial triage outcome</div>
-    <div class="alert-tpl__desc">Early classification on two axes: detection (true positive, false positive (logic), or false positive (data)) and activity (malicious, policy violation, authorized (benign true positive), benign-confirmed, or undetermined), with concise justification grounded in observable behaviors and detection logic.</div>
+    <div class="alert-tpl__field">Uncover</div>
+    <div class="alert-tpl__desc">Findings, each with the source and query behind it so the next analyst can re-run it. Negative findings say what was examined.</div>
   </div>
   <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Affected systems</div>
-    <div class="alert-tpl__desc">Endpoints, accounts, infrastructure elements involved, with business context (function, criticality, ownership).</div>
-  </div>
-  <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Risk assessment</div>
-    <div class="alert-tpl__desc">What Risk produced: impact, likelihood that the activity is malicious or unauthorized, confidence in that judgment, the matrix cell and priority (P1-P4), and a recommended move. Risk recommends; the escalation decision below decides.</div>
-  </div>
-  <div class="alert-tpl__row">
-    <div class="alert-tpl__field">Actions taken</div>
-    <div class="alert-tpl__desc">Investigative or containment steps with timestamps and outcomes. Telemetry reviews, process analysis, network validation, remediation.</div>
+    <div class="alert-tpl__field">Risk</div>
+    <div class="alert-tpl__desc">Impact, likelihood that the activity is malicious or unauthorized, confidence in that judgment, the matrix cell and priority (P1-P4), and a recommended move. Risk recommends; the escalation decision below decides.</div>
   </div>
   <div class="alert-tpl__row">
     <div class="alert-tpl__field">Escalation and final disposition</div>
-    <div class="alert-tpl__desc">Whether the case was escalated, to whom, and why, or why it was closed, with who decided and when (UTC). Final disposition on both axes, plus status: closed, escalated, or merged into a case.</div>
+    <div class="alert-tpl__desc">Whether the alert escalated, to whom, and why, or why it was closed, with who decided and when (UTC) and the phase it stopped at. Final disposition on both axes (detection: true positive, false positive (logic), or false positive (data); activity: malicious, policy violation, authorized (benign true positive), benign-confirmed, or undetermined), plus status: closed, escalated, or attached to an open alert. A close at Alert is a false positive and files a <a href="/templates/tuning-request.md" download>tuning request</a>.</div>
   </div>
 </div>
 
 <Reveal summary="Worked example: the Cursor IDE alert report" variant="example">
 
-A completed alert report for the macOS / Cursor IDE <DefineTerm term="Benign True Positive" display="benign-true-positive" /> case, in the standardized format. This is the alert-level report; Case B ran at Level 2, so the same facts also open its nine-section event report. Because the case closed, Escalation wrote a closure record (the decision header, the <a href="/docs/escalation/criteria/#closing">closure check</a> with the finding behind each item, the named gaps and reopen triggers, and the communication trail), not a handoff packet: nobody inherits the case. Documentation then assembles the event report from the case record under that header, as the <a href="/docs/escalation/transition/">Escalation transition</a> describes.
+A completed alert report for the macOS / Cursor IDE <DefineTerm term="Benign True Positive" display="benign-true-positive" /> alert in Example B. Because the alert closed, Escalation wrote the close record into the report (the <a href="/docs/escalation/criteria/#closing">closure check</a> with the finding behind each item, the named gaps and reopen triggers), not a handoff packet: nobody inherits the alert.
 
-| Field | Content |
+| Section | Content |
 |---|---|
-| **Event title and ID** | Empire-pattern behavior on developer workstation, CASE-20260311-017 |
-| **Detection date/time** | 2026-03-11T14:03:11Z |
-| **Detection source** | CrowdStrike EDR (cross-platform behavioral rule) |
-| **Activity summary** | EDR flagged a child of "Cursor Helper (Plugin)", the Cursor IDE's extension host, which runs without its sandbox by design. The child opened TLS connections to `repo42.cursor.sh` and `api2.cursor.sh`. The rule maps the pattern to Empire-style macOS <DefineTerm term="Post-Exploitation" display="post-exploitation" /> behavior. |
-| **Initial triage outcome** | **Detection: true positive · Activity: undetermined, leaning authorized (benign true positive).** The behavioral rule matched a signed helper process (Cursor Helper (Plugin)) running without its sandbox and launching a child that opened TLS sessions to Cursor-owned hosts; the pattern overlaps Empire macOS tradecraft. Requires contextual validation in Subject and Uncover. |
-| **Affected systems** | One managed macOS developer workstation, `dev-mac-0417` (owner: Web Platform team; criticality High, because the user's SSH keys reach the build environment). User `user-7f3a` (pseudonymized), frontend engineer, standard rights. |
-| **Risk assessment** | Impact High · likelihood Low · confidence High · High/Low cell, P3 · recommended move: keep working to the 18:03 forward watch, then a documented close if clean. |
-| **Actions taken** | See the actions log below. |
-| **Escalation** | Not escalated. No criterion confirmed; High/Low P3 held to the 18:03 forward watch; re-score clean at 18:05; documented close by the triage analyst at 18:08; close approved by the SOC manager at 18:10. |
-| **Final disposition** | Detection: true positive · Activity: authorized (benign true positive) · Status: closed. |
+| **Alert** | ALERT-20260311-017, Empire-pattern behavior on developer workstation. Detected 2026-03-11T14:03:11Z by CrowdStrike EDR (cross-platform behavioral rule). The rule maps a child of "Cursor Helper (Plugin)", the Cursor IDE's extension host, which runs without its sandbox by design, to Empire-style macOS <DefineTerm term="Post-Exploitation" display="post-exploitation" /> behavior. It fired because the child opened TLS connections to `repo42.cursor.sh` and `api2.cursor.sh`. Nothing decoded; the process and destinations are in the alert. |
+| **Subject** | User `user-7f3a` (pseudonymized), frontend engineer, standard rights, on `dev-mac-0417`, a managed macOS developer workstation (owner: Web Platform team; criticality High, because the user's SSH keys reach the build environment). |
+| **Scope** | Questions: is the child's code the vendor's or the user's approved extensions, does the behavior match peers, and who ran the terminal commands. Window 13:03 to 14:48, then a four-hour forward watch. Sources and tools: MDM inventory, a count-only fleet query, the IDE's agent-activity record, EDR and proxy. |
+| **Uncover** | See the findings table below. |
+| **Risk** | Impact High · likelihood Low · confidence High · High/Low cell, P3 · recommended move: keep working to the 18:03 forward watch, then a documented close if clean. |
+| **Escalation and final disposition** | Not escalated. No criterion confirmed; High/Low P3 held to the 18:03 forward watch; re-score clean at 18:05; documented close by the triage analyst at 18:08; close approved by the SOC manager at 18:10. Detection: true positive · Activity: authorized (benign true positive) · Status: closed. Next action: a tuning request for alert enrichment and a scoped, expiring exception. |
 
-**Actions log** (all times 2026-03-11 UTC)
+**Uncover findings** (all times 2026-03-11 UTC)
 
-| Time (UTC) | Actor | Action | Rationale | Outcome |
-|---|---|---|---|---|
-| 14:12 | Analyst | Verified signature, notarization and Team ID; compared version and hash with the MDM record | Signer and path alone do not clear | Match the vendor release |
-| 14:40 | Analyst | Pulled extension, MCP and workspace-task inventory from MDM | The host runs code the signature does not cover | Child ran a bundled extension; user extensions approved, none new in 14 days; one approved MCP server; no autorun tasks |
-| 14:44 | Analyst | Fleet prevalence query, 30 days, counts only | Test the peer baseline | Eleven other managed developer Macs, three on the user's team |
-| 14:52 | Analyst | Reviewed the IDE's agent-activity record for the window (read-only) | Settle who ran the terminal commands, and whether anything but the user steered the agent | One user prompt; every terminal command was the agent's and matches EDR; workspace files only; no MCP tool calls |
-| 14:55 | Analyst | EDR and proxy review, 13:03-14:48 | Destinations, persistence, credential access | Allowlisted destinations only; no persistence; no credential-path reads |
-| 15:10 | Analyst | Risk assessment | Score and recommend | High/Low, P3, High confidence; hold to the 18:03 forward watch |
-| 18:05 | Analyst | Re-score after the forward watch | Named P3 trigger | Clean; cell unchanged |
-| 18:08-18:10 | Analyst, SOC manager | Documented close; close approved | E rule at P3 after a clean trigger | Closed |
+| Finding | Source and query (evidence) |
+|---|---|
+| Signature, notarization and Team ID match the vendor release; version and hash match the MDM record. Signer and path alone do not clear, so the next checks followed. | Code-signing check; MDM record |
+| The child ran a bundled extension. User extensions are approved, none new in 14 days; one approved MCP server; no autorun tasks. | MDM extension, MCP and workspace-task inventory, pulled 14:40 |
+| Eleven other managed developer Macs show the same behavior, three on the user's team. | Fleet prevalence query, 30 days, counts only, 14:44 |
+| One user prompt; every terminal command was the agent's and matches EDR; workspace files only; no MCP tool calls. | The IDE's agent-activity record for the window (read-only), 14:52 |
+| Allowlisted destinations only; no persistence; no credential-path reads. | EDR and proxy review, 13:03 to 14:48, 14:55 |
+| The forward watch came back clean; the cell is unchanged. | EDR and proxy re-check, 14:03 to 18:03, re-scored 18:05 |
 
-The same template, filled differently for the finance-team phishing case, would have produced a P1 escalation record: detection true positive, activity malicious, status escalated to IR with the incident ID linked.
+The same template, filled differently for the finance-team phishing alert, would have produced a P1 escalation record: detection true positive, activity malicious, status escalated to IR with the incident ID linked.
 
 </Reveal>
 
@@ -109,7 +95,7 @@ The same template, filled differently for the finance-team phishing case, would 
 
 ## Timeline and action tracking
 
-Maintaining an accurate, timestamped timeline is fundamental to effective documentation. The timeline provides a sequential record of activities, decisions, and communications, supporting retrospective analysis and accountability.
+Maintaining an accurate, timestamped timeline is fundamental to effective documentation once an alert escalates. The timeline provides a sequential record of activities, decisions, and communications, supporting retrospective analysis and accountability. The alert report does not carry one: its findings table is the evidence. The handoff packet and the event report carry the timeline.
 
 Each timeline entry should contain five components. The five exist because a timeline that only answers "what happened when" is half a record. Timestamp, actor, and action reconstruct the sequence, and anyone with the raw logs could rebuild those. Rationale and outcome are the two components the logs cannot supply, and they are the reason the timeline is written by the analyst instead of exported from the SIEM: rationale preserves why the step made sense at the time, and outcome records whether reality cooperated.
 
@@ -142,7 +128,7 @@ Each timeline entry should contain five components. The five exist because a tim
 </div>
 
 <Callout variant="info" title="Real-time, collaborative timelines">
-Timelines should be maintained in real time and synchronized across the systems involved in the event lifecycle. Case-management and SOAR platforms (e.g. TheHive, DFIR-IRIS, Microsoft Sentinel incidents, Google SecOps cases) and forensic timeline tools (e.g. Timesketch) support shared, attributed timeline entries, so several responders can add to one <DefineTerm term="Incident Response" display="incident response" /> timeline. These integrated timelines become the authoritative record of event progression, supporting handoffs, <a href="/docs/operating-variants/#shift-handover">shift changes</a>, and distributed-team coordination.
+Timelines should be maintained in real time and synchronized across the systems involved in the event lifecycle. SOAR and incident-management platforms (e.g. TheHive, DFIR-IRIS, Microsoft Sentinel incidents, Google SecOps) and forensic timeline tools (e.g. Timesketch) support shared, attributed timeline entries, so several responders can add to one <DefineTerm term="Incident Response" display="incident response" /> timeline. These integrated timelines become the authoritative record of event progression, supporting handoffs, <a href="/docs/operating-variants/#shift-handover">shift changes</a>, and distributed-team coordination.
 </Callout>
 
 ---
@@ -150,69 +136,55 @@ Timelines should be maintained in real time and synchronized across the systems 
 <a id="copy-ready"></a>
 ## Copy-ready templates
 
-Everything above describes the templates; these are the templates themselves. Pick by depth and outcome:
+Everything above describes the templates; these are the templates themselves. Pick by where the alert ends:
 
-| Case | What Escalation writes | What Documentation finalizes |
+| Where the alert ends | What Escalation writes | What Documentation finalizes |
 |---|---|---|
-| Level 0 pattern close | The five-field pattern-close record, at close (the close is an early escalation decision) | Nothing further: the five-field record is the whole record |
-| Level 1 standard triage | The alert report's escalation and disposition fields | The alert report, written as you go and finalized at close |
-| Level 1 phishing or identity alert | The alert report's escalation and disposition fields | The alert report with the phishing or identity-compromise variant pasted in after the activity summary |
-| Level 2, closed | The closure record: the decision header, the closure check with its findings, the named gaps and reopen triggers, and the communication trail | The nine-section event report, assembled from the case record under that header |
-| Any Level 2 case, while it is worked | Nothing yet: the case is still open | The case record, opened at Alert and filled phase by phase: the Subject handoff, the Scope boundary statement and the Risk verdict block land in it at each transition, and the packet or report is assembled from it |
-| Any escalation | The handoff packet, at escalation | The triage-side event report, mapping the packet in and linking IR's outputs |
-| Any case still open at a shift change | Nothing yet: the case is still open | The shift handover, at every shift change (one per customer for an MSSP or MDR), linking each open case record rather than replacing it |
-| A Level 2, P1/P2 or escalated-then-closed record before it is submitted | Nothing further | The closure review, run by a reviewer who is not the record's author (Level 0 and 1 closes go through the weekly QA sample instead) |
+| Closed at Alert, Subject or Scope | The alert report's escalation and final disposition lines. A close at Alert is a false positive and files a tuning request | The alert report, which is the whole record |
+| Closed after Uncover and Risk | The alert report's Risk and escalation and final disposition lines: the closure check with its findings, the named gaps and reopen triggers | The alert report, which is the close record, with the phishing or identity-compromise variant pasted in under Uncover when the event type fits |
+| Escalated | The handoff packet, at escalation | The triage-side event report, mapping the packet in and linking IR's outputs |
+| Any alert still open at a shift change | Nothing yet: the alert is still open | The shift handover, at every shift change (one per customer for an MSSP or MDR), linking each open alert's record rather than replacing it |
+| Any P1, P2 or escalated-then-closed record, before it is submitted | Nothing further | The closure review, run by a reviewer who is not the record's author (the other closes go through the weekly QA sample instead) |
 
-Whichever artifact applies, the investigative entries lock at handoff or close; corrections and reopenings are appended with author, time, and reason, never overwritten (see <a href="/docs/documentation/standards/#amending">amending a locked record</a>). The Cursor alert report above is the alert-level artifact; its facts later open that case's event report. Each block below is rendered from the shipped file, so what you copy is exactly what you download. Each is plain Markdown: paste it into a case management system, a ticket, or a shared doc, or download the file and drop it into the team's template library. Every field name and enum value in them is defined in the <a href="/docs/glossaries/assured/">ASSURED terms glossary</a>, and the verdict fields use its <a href="/docs/glossaries/assured/#verdicts">verdict vocabulary</a> exactly. Lines marked optional (depth level, grouped member alerts, distribution, regulatory flags, the hypothesis ledger) are what make a record shareable and countable later; leave them out only when they do not apply. The optional regulatory flags block in the handoff packet and the event report records, for each regime that may apply, the data class and trigger observed, the candidate awareness timestamp, and when the owner was engaged; triage records the facts a clock may start from, and the regime's owner decides whether it started (see the <a href="/docs/scope/clocks/#flags-block">flags block on the notification-clocks page</a>). The alert report's timeline uses the five components above (timestamp, actor, action taken, rationale, outcome). The handoff packet's and the event report's timelines add a Source and a Confidence column, so each row names the record it came from and its label on the shared rubric, and their hypothesis ledgers carry a provenance column (the source and query behind the deciding evidence).
+Whichever artifact applies, the investigative entries lock at handoff or close; corrections and reopenings are appended with author, time, and reason, never overwritten (see <a href="/docs/documentation/standards/#amending">amending a locked record</a>). Each block below is rendered from the shipped file, so what you copy is exactly what you download. Each is plain Markdown: paste it into the SOAR platform, a ticket, or a shared doc, or download the file and drop it into the team's template library. Every field name and enum value in them is defined in the <a href="/docs/glossaries/assured/">ASSURED terms glossary</a>, and the verdict fields use its <a href="/docs/glossaries/assured/#verdicts">verdict vocabulary</a> exactly. Lines marked optional (distribution, regulatory flags, the hypothesis ledger, the insider posture) are what make a record shareable and countable later; leave them out only when they do not apply. The optional regulatory flags block in the handoff packet and the event report records, for each regime that may apply, the data class and trigger observed, the candidate awareness timestamp, and when the owner was engaged; triage records the facts a clock may start from, and the regime's owner decides whether it started (see the <a href="/docs/scope/clocks/#flags-block">flags block on the notification-clocks page</a>). The handoff packet's and the event report's timelines use the five components above (timestamp, actor, action taken, rationale, outcome) and add a Source and a Confidence column, so each row names the record it came from and its label on the shared rubric, and their hypothesis ledgers carry a provenance column (the source and query behind the deciding evidence).
 
 <div class="tpl-downloads">
-  <a href="/templates/pattern-close-record.md" download><span aria-hidden="true">⬇ </span>Level 0 pattern-close record (Markdown)</a>
-  <a href="/templates/pattern-entry.md" download><span aria-hidden="true">⬇ </span>Pattern-library entry (Markdown)</a>
   <a href="/templates/alert-report.md" download><span aria-hidden="true">⬇ </span>Alert report (Markdown)</a>
+  <a href="/templates/alert-report-phishing.md" download><span aria-hidden="true">⬇ </span>Alert report variant: phishing (Markdown)</a>
+  <a href="/templates/alert-report-identity.md" download><span aria-hidden="true">⬇ </span>Alert report variant: identity compromise (Markdown)</a>
+  <a href="/templates/subject-summary.md" download><span aria-hidden="true">⬇ </span>Subject summary, optional (Markdown)</a>
+  <a href="/templates/scope-boundary.md" download><span aria-hidden="true">⬇ </span>Scope plan, optional (Markdown)</a>
+  <a href="/templates/risk-verdict.md" download><span aria-hidden="true">⬇ </span>Risk verdict block (Markdown)</a>
   <a href="/templates/handoff-packet.md" download><span aria-hidden="true">⬇ </span>Nine-section handoff packet (Markdown)</a>
   <a href="/templates/event-report.md" download><span aria-hidden="true">⬇ </span>Nine-section event report (Markdown)</a>
   <a href="/templates/escalation-checklist.md" download><span aria-hidden="true">⬇ </span>Escalation-criteria checklist (Markdown)</a>
   <a href="/templates/shift-handover.md" download><span aria-hidden="true">⬇ </span>Shift handover (Markdown)</a>
   <a href="/templates/tuning-request.md" download><span aria-hidden="true">⬇ </span>Tuning request (Markdown)</a>
   <a href="/templates/monthly-triage-report.md" download><span aria-hidden="true">⬇ </span>Monthly triage report (Markdown)</a>
-  <a href="/templates/case-record.md" download><span aria-hidden="true">⬇ </span>Case record, one section per phase (Markdown)</a>
-  <a href="/templates/subject-summary.md" download><span aria-hidden="true">⬇ </span>Subject handoff (Markdown)</a>
-  <a href="/templates/scope-boundary.md" download><span aria-hidden="true">⬇ </span>Scope boundary statement (Markdown)</a>
-  <a href="/templates/risk-verdict.md" download><span aria-hidden="true">⬇ </span>Risk verdict block (Markdown)</a>
   <a href="/templates/closure-review.md" download><span aria-hidden="true">⬇ </span>Closure review checklist (Markdown)</a>
-  <a href="/templates/alert-report-phishing.md" download><span aria-hidden="true">⬇ </span>Alert report variant: phishing (Markdown)</a>
-  <a href="/templates/alert-report-identity.md" download><span aria-hidden="true">⬇ </span>Alert report variant: identity compromise (Markdown)</a>
 </div>
 
-<p><strong>Which template when:</strong> the case record opens at Alert and gains one section per phase; the handoff packet and the event report are assembled from it, not written from scratch. Inside it, the phase records land in order: the <a href="/docs/subject/transition/">Subject handoff</a> at the end of Subject, the <a href="/docs/scope/transition/">Scope boundary statement</a> at the Scope transition, pinned above Uncover's query window, and the <a href="/docs/risk/impact-likelihood/#verdict-block">Risk verdict block</a> at the end of Risk. At Level 1 each of those is a few lines in the alert report instead, with the phishing or identity variant pasted in when the event type fits. The closure review is the reviewer's checklist for a Level 2, P1/P2 or escalated-then-closed record before it is submitted; Level 0 and 1 closes go through the weekly QA sample instead. The shift handover goes out at every shift change, one per customer for an MSSP or MDR.</p>
+<p><strong>Which template when:</strong> the alert report is the record for every alert, and for most alerts it is the only one. Alert, Subject and Scope stay mental; the optional <a href="/templates/subject-summary.md" download>subject summary</a> and <a href="/templates/scope-boundary.md" download>scope plan</a> are a few lines each for the alert that needs them (a privileged account, a critical asset, a wide window), and the <a href="/docs/risk/impact-likelihood/#verdict-block">Risk verdict block</a> is the Risk section written out at the end of Risk. The alert report is also the close record. When the alert escalates, the handoff packet carries the detail and the nine-section event report follows from it. The closure review is the reviewer's checklist for every P1, P2 and escalated-then-closed record before it is submitted; the other closes go through the weekly QA sample instead. The shift handover goes out at every shift change, one per customer for an MSSP or MDR.</p>
 
-The escalation-criteria checklist is the run-at-every-phase companion to these: the four canonical categories as checkable items, with the escalation-tripwire decision rule at the bottom. The [one-page reference](/docs/reference/) carries the same checklist in printable form. The tuning request is what Documentation files to detection engineering after a verdict; the <a href="/docs/detection-feedback/#the-routing-table">routing table</a> picks its request type and owner for each verdict. The monthly triage report rolls the records' key times and verdicts up into the team-level numbers described on <a href="/docs/measuring-triage/">Measuring triage</a>. For practicing with the templates on synthetic cases before a real one lands, the [hands-on exercises](/docs/exercises/) provide eight scenario packets with answer keys. Training materials (session checklist, alert set, anchors, capstone) live with the <a href="/docs/teaching/kit/">facilitator kit</a>.
+The escalation-criteria checklist is the companion to these, run in Uncover as findings come in and again at Risk and Escalation: the four canonical categories as checkable items, with the escalation-tripwire decision rule at the bottom. The [one-page reference](/docs/reference/) carries the same checklist in printable form. The tuning request is what Documentation files to detection engineering after a verdict (and with every close at Alert); the <a href="/docs/detection-feedback/#the-routing-table">routing table</a> picks its request type and owner for each verdict. The monthly triage report rolls the records' key times and verdicts up into the team-level numbers described on <a href="/docs/measuring-triage/">Measuring triage</a>. For practicing with the templates on synthetic alerts before a real one lands, the [hands-on exercises](/docs/exercises/) provide eight scenario packets with answer keys. Training materials (session checklist, alert set, anchors, capstone) live with the <a href="/docs/teaching/kit/">facilitator kit</a>.
 
 ### Machine-readable schemas
 
-Every record template also ships as a JSON Schema (draft 2020-12) at `/templates/schema/<name>.schema.json`, linked from each template block below. The verdict, case-status, priority, matrix-cell, confidence and depth-level enums are defined once, in the shared <a href="/templates/schema/assured-vocabulary.schema.json">vocabulary schema</a>, and every template schema points at them, so a SOAR playbook or a case tool can load the fields and pick lists directly instead of retyping them. The build fails if a template, its schema and the vocabulary drift apart, so the schema always describes what the Markdown asks for.
+Every record template also ships as a JSON Schema (draft 2020-12) at `/templates/schema/<name>.schema.json`, linked from each template block below. The verdict, alert-status, priority, matrix-cell and confidence enums are defined once, in the shared <a href="/templates/schema/assured-vocabulary.schema.json">vocabulary schema</a>, and every template schema points at them, so a SOAR playbook or an alert-handling tool can load the fields and pick lists directly instead of retyping them. The build fails if a template, its schema and the vocabulary drift apart, so the schema always describes what the Markdown asks for.
 
-- **OCSF:** the schemas describe case records, not events. Keep the raw events in your <DefineTerm term="OCSF" /> store (or ECS, ASIM or UDM) and cite them from the record by event ID. Where the platform models findings in OCSF, the record's detection-axis and activity-axis verdicts and its priority map onto the Detection Finding and Incident Finding classes; check the attribute names against the OCSF version you ingest.
+- **OCSF:** the schemas describe alert records, not events. Keep the raw events in your <DefineTerm term="OCSF" /> store (or ECS, ASIM or UDM) and cite them from the record by event ID. Where the platform models findings in OCSF, the record's detection-axis and activity-axis verdicts and its priority map onto the Detection Finding and Incident Finding classes; check the attribute names against the OCSF version you ingest.
 - **STIX:** the indicators-and-observables section exports as <DefineTerm term="Structured Threat Information Expression (STIX)" display="STIX" /> 2.1 Indicator or Observed Data objects, with the record's TLP marking carried as a STIX marking definition. ATT&CK technique IDs keep the ATT&CK version they were mapped against.
 - **Versioning:** the published schemas describe the current edition's templates, and every template download carries a "Template version" line naming that edition. Renaming or removing a field or an enum value changes the meaning of an existing deliverable, so under the repository's <a href="https://github.com/block/assured-methodology/blob/main/GOVERNANCE.md" target="_blank" rel="noopener noreferrer">versioning policy</a> it ships only in a major version, and the <a href="https://github.com/block/assured-methodology/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">changelog</a> lists every field change.
 
-### Level 0 pattern-close record
-
-The five-field record from the [fast path](/docs/fast-path/#five-field) is the entire documentation burden of a Level 0 pattern close. A grouped case closes here only if every member alert passes the gate; list every member alert ID.
-
-<TemplateEmbed name="pattern-close-record.md" />
-
-The companion [pattern-entry template](/templates/pattern-entry.md) is the library side of the contract: discriminators, owner, review date, and any pattern-specific eligibility constraints, written down where a wrong pattern can be corrected in one place.
-
 ### Alert report
 
-The eight core fields described above, as a fill-in skeleton, with the optional lines that make the record shareable and countable.
+The sections described above, as a fill-in skeleton. It is the alert's record, and the close record when the alert does not escalate.
 
 <TemplateEmbed name="alert-report.md" />
 
 ### Nine-section handoff packet
 
-The escalation packet: a case-metadata header, then the sections exactly as the [Handoff page](/docs/escalation/handoff/) defines them. Target: readable in five minutes.
+The escalation packet: an alert-metadata header, then the sections exactly as the [Handoff page](/docs/escalation/handoff/) defines them. Target: readable in five minutes.
 
 <TemplateEmbed name="handoff-packet.md" />
 
@@ -222,20 +194,20 @@ The closure-time record: a decision header (verdict, priority, confidence, prove
 
 <TemplateEmbed name="event-report.md" />
 
-For a rendered example of this report filled in, see the finance-team record in the [Documentation working example](/docs/documentation/example/#case-a), which fills all nine sections; the Cursor and token-theft cases on the same page show what changes for a documented close and for an identity compromise. Before a record is submitted, the reviewer runs it against the [closure review checklist](/docs/documentation/standards/#closure-review).
+For a rendered example of this report filled in, see the finance-team record in the [Documentation working example](/docs/documentation/example/#example-a), which fills all nine sections; Example B (Cursor) and Example C (token theft) on the same page show what changes for a documented close and for an identity compromise. Before a record is submitted, the reviewer runs it against the [closure review checklist](/docs/documentation/standards/#closure-review).
 
 ### Shift handover
 
-One record per shift change, and one per customer for an MSSP or MDR. It transfers ownership of the open cases and the clocks running on them, and links each case record rather than restating it; P1 and P2 cases also transfer warm. The <a href="/docs/operating-variants/#shift-handover">shift handover section</a> explains when and how it is used.
+One record per shift change, and one per customer for an MSSP or MDR. It transfers ownership of the open alerts and the clocks running on them, and links each alert's record rather than restating it; P1 and P2 alerts also transfer warm. The <a href="/docs/operating-variants/#shift-handover">shift handover section</a> explains when and how it is used.
 
 <TemplateEmbed name="shift-handover.md" collapse />
 
 ### Closure review checklist
 
-The ten checks every reviewer runs against a Level 2, P1/P2 or escalated-then-closed record before it is submitted, from the <a href="/docs/documentation/standards/#closure-review">closure review</a> on the Standards page. The reviewer is not the record's author; every box left open gets one line under Findings.
+The ten checks every reviewer runs against every P1, P2 and escalated-then-closed record before it is submitted, from the <a href="/docs/documentation/standards/#closure-review">closure review</a> on the Standards page. The reviewer is not the record's author; every box left open gets one line under Findings.
 
 <TemplateEmbed name="closure-review.md" collapse />
 
-<KeyTakeaway>A template is not a constraint; it is scaffolding. Templates make documentation faster, more consistent, and more complete. Time invested in designing the right template saves hours of inconsistent records, and the right alert-reporting template plus a timestamped action timeline cover most of what any audit, post-mortem, or shift handoff will ask for.</KeyTakeaway>
+<KeyTakeaway>A template is not a constraint; it is scaffolding. Templates make documentation faster, more consistent, and more complete. Time invested in designing the right template saves hours of inconsistent records, and the short alert report plus the handoff packet cover most of what any audit, post-mortem, or shift handoff will ask for.</KeyTakeaway>
 
 <ContinueCard current="documentation" nextHref="/docs/documentation/pitfalls/" nextLabel="Pitfalls" ctaLabel="Read pitfalls" />

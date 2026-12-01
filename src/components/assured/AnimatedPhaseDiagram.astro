@@ -4,8 +4,8 @@
  * scroll-triggered reveal. Stage bands fade up first, then each phase
  * piece slides into place, then the connecting arrows draw in, then the
  * dashed feedback loop draws in last. A red escalation-tripwire bus above
- * the cells shows the early exit: a confirmed criterion leaves any Orient
- * or Investigate phase straight for Escalation.
+ * the cells shows the tripwire: a criterion confirmed in Uncover goes
+ * straight to Risk and on to Escalation.
  *
  * Stage and phase names come from src/data/navigation.ts. The stage bands
  * are neutral (slate), so the only colors in the diagram are the seven
@@ -99,16 +99,12 @@ const subLoopPath = `M ${subLoopFrom} ${CELL_Y + CELL_H + 2} Q ${subLoopFrom} ${
 const SUB_LOOP_LABEL = "New-subject loop: a new entity re-enters Subject";
 const LEGEND_Y = VIEW_H - 22;
 
-/* Escalation tripwire: a stub up from each Orient and Investigate cell to a
-   bus, which drops into the Escalation cell. */
+/* Escalation tripwire: a stub up from the Uncover cell to a bus, which drops
+   into the Escalation cell. Only Uncover can fire it. */
 const escalation = cellOf("escalation");
-const tripSources = cells.filter(
-  (c) => c.stage === "Orient" || c.stage === "Investigate",
-);
-const tripStubs = tripSources.map((c) => c.cx);
-const tripBusX1 = tripStubs[0];
-const TRIP_LABEL =
-  "Escalation tripwire: a confirmed criterion exits from any phase";
+const tripStubs = [uncover.cx];
+const tripBusX1 = uncover.cx;
+const TRIP_LABEL = "Escalation tripwire: a criterion confirmed in Uncover";
 
 const stageMembers = (stage: StageName) =>
   phases.filter((p) => p.stage === stage);
@@ -120,7 +116,7 @@ const description =
   `Three stages in order: ${stages.map((st) => `${st} (${names(st)})`).join(", then ")}. ` +
   `A dashed feedback loop runs from Risk back to Scope: refine scope, re-uncover, re-validate. ` +
   `A second dashed loop runs from Uncover back to Subject: a new entity found in Uncover re-enters Subject, and Scope then redraws the boundary. ` +
-  `An escalation tripwire runs from every Orient and Investigate phase straight to Escalation: a confirmed criterion exits from any phase.`;
+  `An escalation tripwire runs from Uncover to Escalation: a criterion confirmed in Uncover goes straight to Risk and escalates immediately.`;
 ---
 
 <figure class="anim-diagram" data-anim-diagram>
@@ -203,7 +199,7 @@ const description =
       ))}
     </g>
 
-    <!-- Escalation tripwire: early exit from any Orient/Investigate phase -->
+    <!-- Escalation tripwire: a criterion confirmed in Uncover -->
     <g class="anim-tripwire" data-tripwire>
       {tripStubs.map((x, i) => (
         <path class="anim-line anim-trip-line" style={`--delay: ${1300 + i * 60}ms;`} d={`M ${x} ${CELL_Y - 2} L ${x} ${TRIP_Y}`}/>
@@ -247,7 +243,7 @@ const description =
           <>
             <p class="anim-stack__loop"><span aria-hidden="true">↻ </span>{`${LOOP_LABEL}. The loop runs from Risk back to Scope.`}</p>
             <p class="anim-stack__loop anim-stack__loop--sub"><span aria-hidden="true">↻ </span>{`${SUB_LOOP_LABEL}. The loop runs from Uncover back to Subject.`}</p>
-            <p class="anim-stack__trip"><span aria-hidden="true">⇥ </span>{`${TRIP_LABEL}, straight to Escalation.`}</p>
+            <p class="anim-stack__trip"><span aria-hidden="true">⇥ </span>{`${TRIP_LABEL}, straight to Risk and then Escalation.`}</p>
           </>
         )}
       </>

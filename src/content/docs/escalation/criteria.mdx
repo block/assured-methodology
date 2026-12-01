@@ -1,7 +1,7 @@
 ---
 title: "Close or escalate: the criteria"
 description: "The E rule, the four canonical escalation criteria (confirmed malicious activity not fully contained by a control, business-critical systems, lateral movement or exfiltration, ongoing campaigns), the escalation tripwire, and the closure check a documented close must pass."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -14,13 +14,13 @@ import EscalationRule from "@/components/assured/EscalationRule.astro";
 import TemplateEmbed from "@/components/assured/TemplateEmbed.astro";
 import "@/styles/pages/escalation.css";
 
-<SubPageHero phase="escalation" lede="Escalation criteria are pre-defined thresholds. When one is confirmed, the case escalates, and the triage analyst does not override it. Criteria turn the SOC's collective wisdom into a default that holds up under pressure; the closure check does the same for the cases that close."/>
+<SubPageHero phase="escalation" lede="Escalation criteria are pre-defined thresholds. When Uncover confirms one, the alert escalates, and the triage analyst does not override it. Criteria turn the SOC's collective wisdom into a default that holds up under pressure; the closure check does the same for the alerts that close."/>
 
 <PillNav chapter="escalation" />
 
 <h2 id="e-rule">The E rule</h2>
 
-Risk scores the case and recommends a move; Escalation makes the call and records it. One rule decides it, and the <a href="#closing">closure check</a> below is how a documented close meets the same evidence standard as an escalation:
+Risk scores the alert and recommends a move; Escalation makes the call and records it. Escalation comes only after Uncover and Risk: Alert, Subject and Scope never escalate. Deconfliction (the red team, change windows, other teams) also comes after Uncover and before this decision, never at Alert. One rule decides it, and the <a href="#closing">closure check</a> below is how a documented close meets the same evidence standard as an escalation:
 
 <EscalationRule show={["rule"]} />
 
@@ -28,12 +28,12 @@ Risk scores the case and recommends a move; Escalation makes the call and record
   <table class="clock-table">
     <caption>The E rule as a fork: three branches, and every one ends in the record.</caption>
     <thead>
-      <tr><th scope="col">The case reaches E with</th><th scope="col">The call</th><th scope="col">It ends in the record as</th></tr>
+      <tr><th scope="col">The alert reaches E with</th><th scope="col">The call</th><th scope="col">It ends in the record as</th></tr>
     </thead>
     <tbody>
-      <tr><td>A criterion confirmed (from any phase), or a P1 or P2 cell</td><td><strong>Escalate</strong> through the tier the protocol names: P1 immediately with a warm handoff, P2 within 4 hours</td><td>The handoff packet, the E fields, and the communication record</td></tr>
-      <tr><td>A P3 cell</td><td><strong>Keep working</strong> to the named re-score trigger (within 24 hours; within hours at High / Low), then take the escalate branch or the close branch</td><td>The re-score and its trigger, then whichever branch the case takes</td></tr>
-      <tr><td>A P4 cell, no criterion confirmed or open</td><td><strong>Documented close</strong> once the <a href="#closing">closure check</a> passes: a first-class verdict</td><td>The closure record (the event report) and the E fields</td></tr>
+      <tr><td>A criterion confirmed in Uncover, or a P1 or P2 cell</td><td><strong>Escalate</strong> through the tier the protocol names: P1 immediately with a warm handoff, P2 within 4 hours</td><td>The handoff packet, the E fields, and the communication record</td></tr>
+      <tr><td>A P3 cell</td><td><strong>Keep working</strong> to the named re-score trigger (within 24 hours; within hours at High / Low), then take the escalate branch or the close branch</td><td>The re-score and its trigger, then whichever branch the alert takes</td></tr>
+      <tr><td>A P4 cell, no criterion confirmed or open</td><td><strong>Documented close</strong> once the <a href="#closing">closure check</a> passes: a first-class verdict</td><td>The close record (the <a href="/templates/alert-report.md" download>alert report</a>) and the E fields</td></tr>
     </tbody>
   </table>
 </figure>
@@ -41,9 +41,9 @@ Risk scores the case and recommends a move; Escalation makes the call and record
 <div class="e-routes">
   <p class="e-routes__title">Three routes to escalation</p>
   <ol>
-    <li><strong>A confirmed criterion:</strong> the <a href="#tripwire">escalation tripwire</a>. P1 whatever the matrix cell, from any phase.</li>
+    <li><strong>A confirmed criterion:</strong> the <a href="#tripwire">escalation tripwire</a>. P1 whatever the matrix cell, once Uncover confirms it.</li>
     <li><strong>The Risk matrix:</strong> a cell at P1 or P2, with no criterion confirmed. P2 escalates within 4 hours with a complete handoff packet.</li>
-    <li><strong>Capacity or a lapsed time box, operational routes:</strong> a single analyst who cannot both watch the queue and work a confirmed case escalates on capacity (see <a href="/docs/escalation/protocols/">protocols</a>). A case that reaches its Scope <a href="/docs/scope/time/">time box</a> without converging, and is not re-scoped, escalates on this operational route as "still investigating": the packet names the open hypotheses, what was checked, and the time box that lapsed.</li>
+    <li><strong>Capacity or a lapsed time box, operational routes:</strong> a single analyst who cannot both watch the queue and work a confirmed alert escalates on capacity (see <a href="/docs/escalation/protocols/">protocols</a>). An investigation that reaches the <a href="/docs/scope/time/">time box</a> set at Scope without converging, and is not re-scoped, escalates on this operational route as "still investigating": the packet names the open hypotheses, what was checked, and the time box that lapsed.</li>
   </ol>
   <p>The handoff names the route that fired, with a one-line rationale citing the evidence.</p>
 </div>
@@ -57,7 +57,7 @@ Risk scores the case and recommends a move; Escalation makes the call and record
   <a href="#campaign" class="cat-card"><h3>Ongoing or widespread campaign</h3><p>Multiple hosts, users, or organizations. Coordinated activity demanding organization-level response.</p></a>
 </div>
 
-The four categories also ship as a run-at-every-phase checklist, with sub-checks and the decision rule, and are printed on the <a href="/docs/reference/">one-page reference</a>. The checklist rephrases this page's signs as checkable observations; where the wording differs, this page and the <a href="/docs/risk/framework/">Risk framework</a> are the reference.
+The four categories also ship as a checklist to run on the Uncover findings, with sub-checks and the decision rule, and are printed on the <a href="/docs/reference/">one-page reference</a>. The checklist rephrases this page's signs as checkable observations; where the wording differs, this page and the <a href="/docs/risk/framework/">Risk framework</a> are the reference.
 
 <TemplateEmbed name="escalation-checklist.md" collapse />
 
@@ -65,34 +65,34 @@ The four categories also ship as a run-at-every-phase checklist, with sub-checks
 A criterion is **confirmed** when the claim behind it reaches High on the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>: direct evidence from a source trusted for exactly this kind of claim, corroborated by at least one independent source (or one structurally unambiguous source, such as a session reused with no authentication ceremony), with the leading benign alternative tested and ruled out. A single threat-intelligence match, an ATT&amp;CK mapping, or asset value alone is never confirmation. Below High, the claim is a suspicion, and suspicion refines Scope.
 </Callout>
 
-<Callout variant="warn" title="The escalation tripwire: a confirmed criterion escalates from any phase">
-<span id="tripwire"></span>The seven phases are a thinking order, not a waiting queue. The moment any canonical criterion is **confirmed** (in Alert, in Subject, in Uncover, anywhere), the case is P1 whatever the matrix cell, and it escalates immediately: page the IR lead, <a href="/docs/escalation/preserve/">preserve what containment would destroy</a>, start the warm handoff (a live, synchronous handoff on a call or bridge in which the receiver confirms ownership, as opposed to a ticket reassignment), and let the remaining phases complete under IR's clock, in parallel with containment. Do not finish the loop first. An investigation that is still revealing new lateral movement is not "not ready to escalate"; it is the definition of a case IR should already own. Suspicion is different: an unconfirmed signal refines Scope and re-runs the loop. Confirmation trips the wire. (This rule was <a href="/docs/glossaries/assured/#differently">formerly called the break-glass rule</a>; on this site, break-glass now means only emergency-access accounts.)
+<Callout variant="warn" title="The escalation tripwire: a criterion confirmed in Uncover escalates immediately">
+<span id="tripwire"></span>Triage is performed before any escalation: the analyst reads the alert, understands the subject, sets the scope, and gathers the evidence in Uncover. Alert, Subject and Scope never escalate. What they find can raise urgency (work the alert now), nothing more. Escalation comes from Uncover, after Risk. A criterion confirmed in Uncover makes the alert P1 whatever the cell: the analyst stops widening Uncover, goes straight to Risk, and escalates immediately. Page the IR lead, <a href="/docs/escalation/preserve/">preserve what containment would destroy</a>, start the warm handoff (a live, synchronous handoff on a call or bridge in which the receiver confirms ownership, as opposed to a ticket reassignment), and let the remaining evidence work continue under IR's clock, in parallel with containment. Do not finish the loop first. An investigation that is still revealing new lateral movement is not "not ready to escalate"; it is the definition of an alert IR should already own. Suspicion is different: an unconfirmed signal refines Scope and re-runs the loop. Confirmation in Uncover trips the wire. (This rule was <a href="/docs/glossaries/assured/#differently">formerly called the break-glass rule</a>; on this site, break-glass now means only emergency-access accounts.)
 </Callout>
 
 <div class="e-rules">
   <div class="e-rules__item">
     <h3>After the page</h3>
-    <p>Triage works only on tasks the IR owner assigns, inside IR's case record, and runs no independent queries. "Scoping support" means assigned work; "standby" means no freelancing.</p>
+    <p>Triage works only on tasks the IR owner assigns, inside IR's incident record, and runs no independent queries. "Scoping support" means assigned work; "standby" means no freelancing.</p>
   </div>
   <div class="e-rules__item">
     <h3>Who can override</h3>
-    <p>A confirmed criterion is not overridable by the triage analyst. If the analyst disagrees, the disagreement goes into the packet with its evidence. Only the receiving owner (the IR lead or on-call responder) can hand the case back or de-escalate it after receipt, with a named reason (see <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">De-escalation</a>). On unconfirmed cases, the analyst may depart from the matrix default with documented reasoning.</p>
+    <p>A confirmed criterion is not overridable by the triage analyst. If the analyst disagrees, the disagreement goes into the packet with its evidence. Only the receiving owner (the IR lead or on-call responder) can hand the alert back or de-escalate it after receipt, with a named reason (see <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">De-escalation</a>). On unconfirmed alerts, the analyst may depart from the matrix default with documented reasoning.</p>
   </div>
   <div class="e-rules__item">
     <h3>Contained by a control</h3>
-    <p>Malicious activity that a control verifiably blocked or quarantined, with no execution and no follow-on evidence (no persistence, credential exposure, or spread), is not criterion 1. Verify that the control held, record the case at P3 or P4 on its matrix cell, and propose it as a pattern-entry candidate. It does not page IR. Any execution or follow-on activity means it was not fully contained, and the tripwire applies.</p>
+    <p>Malicious activity that a control verifiably blocked or quarantined, with no execution and no follow-on evidence (no persistence, credential exposure, or spread), is not criterion 1. Verify that the control held, record the alert at P3 or P4 on its matrix cell, and file a tuning request if it recurs (or just record it). It does not page IR. Any execution or follow-on activity means it was not fully contained, and the tripwire applies.</p>
   </div>
 </div>
 
-<span id="late-p1"></span>The clock that matters is the time from the first confirmed criterion to the page, not the time from the alert to a finished packet. A P1 set hours after its first criterion was confirmed is a late P1, however good the packet is, and further confirmations do not restart the clock: the tripwire fires on the first one. The <a href="/docs/escalation/example/#case-a">finance-team example</a> shows what those hours cost, and the <a href="/docs/measuring-triage/#flow-how-the-queue-moves">triage-quality measures</a> track the interval for every escalation.
+<span id="late-p1"></span>The clock that matters is the time from the first confirmed criterion to the page, not the time from the alert to a finished packet. A P1 set hours after its first criterion was confirmed is a late P1, however good the packet is, and further confirmations do not restart the clock: the tripwire fires on the first one. The <a href="/docs/escalation/example/#example-a">finance-team example</a> shows what those hours cost, and the <a href="/docs/measuring-triage/#flow-how-the-queue-moves">triage-quality measures</a> track the interval for every escalation.
 
-Grouped alerts are one case. When several alerts share an entity and a time window, a campaign indicator, or a vendor incident ID, the criteria are checked against the case as a whole, and its riskiest member sets the depth level (see <a href="/docs/fast-path/#correlated-cases">Correlated cases</a>). A confirmed criterion on any member escalates the whole case.
+Related alerts worked together are checked together. When several alerts share an entity and a time window, a campaign indicator, or a vendor incident ID, the criteria are checked against all of them as a whole. A criterion confirmed on any one of them escalates all of them.
 
 ---
 
 <h2 id="malicious">Confirmed malicious activity not fully contained by a control</h2>
 
-Escalation is warranted when evidence establishes intentional adversary behavior that no control has fully stopped. A match to a known <DefineTerm term="Threat" display="threat" /> actor or campaign strengthens the case but is never required: novel tooling and unattributed operators are confirmed from behavior alone.
+Escalation is warranted when evidence establishes intentional adversary behavior that no control has fully stopped. A match to a known <DefineTerm term="Threat" display="threat" /> actor or campaign strengthens the finding but is never required: novel tooling and unattributed operators are confirmed from behavior alone.
 
 <div class="malicious-grid">
   <div class="malicious-card">
@@ -119,9 +119,9 @@ Every card above needs a second, independent source before it counts as confirma
 
 <h2 id="high-impact">High impact / business-critical systems affected</h2>
 
-When confirmed malicious or unauthorized activity touches systems essential to operations, <DefineTerm term="Regulatory Compliance" display="regulatory compliance" />, or <DefineTerm term="Sensitive Data" display="sensitive data" /> protection, the case escalates before the evidence picture is complete: nobody waits to quantify blast radius on a crown jewel. Business-critical systems support mission-critical services, store regulated data, or perform functions whose disruption could cause substantial operational, financial, or reputational harm.
+When confirmed malicious or unauthorized activity touches systems essential to operations, <DefineTerm term="Regulatory Compliance" display="regulatory compliance" />, or <DefineTerm term="Sensitive Data" display="sensitive data" /> protection, the alert escalates before the evidence picture is complete: nobody waits to quantify blast radius on a crown jewel. Business-critical systems support mission-critical services, store regulated data, or perform functions whose disruption could cause substantial operational, financial, or reputational harm.
 
-What this criterion is not: asset value by itself. An unvalidated alert on a domain controller has not confirmed anything, and paging IR on asset profile alone floods the escalation path with weak cases until nobody answers the page. What the asset profile does do is tighten the clock under the <a href="/docs/risk/framework/">Risk framework's override rules</a>:
+What this criterion is not: asset value by itself. An unvalidated alert on a domain controller has not confirmed anything, and paging IR on asset profile alone floods the escalation path with weak alerts until nobody answers the page. What the asset profile does do is tighten the clock under the <a href="/docs/risk/framework/">Risk framework's override rules</a>:
 
 <table class="clock-table">
   <thead>
@@ -156,7 +156,7 @@ What this criterion is not: asset value by itself. An unvalidated alert on a dom
   </div>
 </div>
 
-Business-critical systems usually need IT operations, compliance, and executive owners in the response. Escalating is what brings those owners into the case while notification clocks can still be met; a triage analyst cannot engage them alone (see <a href="/docs/escalation/protocols/#organizational-stakeholders">organizational stakeholders</a>).
+Business-critical systems usually need IT operations, compliance, and executive owners in the response. Escalating is what brings those owners into the response while notification clocks can still be met; a triage analyst cannot engage them alone (see <a href="/docs/escalation/protocols/#organizational-stakeholders">organizational stakeholders</a>).
 
 ---
 
@@ -194,7 +194,7 @@ The four stages are a simplification. Credential access and privilege escalation
 <Callout variant="warn" title="Lateral-movement and exfiltration signs that demand immediate escalation">
 
 - **<DefineTerm term="Unauthorized Access" display="Unauthorized access" />** to multiple endpoints or servers beyond the initial compromise.
-- **<DefineTerm term="Credential Dumping" display="Credential dumping" /> (T1003) followed by credential-use techniques** like <DefineTerm term="Pass-the-Hash" display="pass-the-hash" /> (T1550.002) or <DefineTerm term="Pass-the-Ticket" display="pass-the-ticket" /> (T1550.003). Dumping extracts the hash or Kerberos ticket; pass-the-hash/ticket is the subsequent use of the stolen material to authenticate as that identity. Seeing both stages on the same case is a strong escalation signal.
+- **<DefineTerm term="Credential Dumping" display="Credential dumping" /> (T1003) followed by credential-use techniques** like <DefineTerm term="Pass-the-Hash" display="pass-the-hash" /> (T1550.002) or <DefineTerm term="Pass-the-Ticket" display="pass-the-ticket" /> (T1550.003). Dumping extracts the hash or Kerberos ticket; pass-the-hash/ticket is the subsequent use of the stolen material to authenticate as that identity. Seeing both stages on the same alert is a strong escalation signal.
 - **Remote execution on additional hosts** with PsExec (S0029) or WMI (T1047), especially from a workstation that has no administrative role.
 - **Suspicious lateral connections** at unusual hours or from unexpected source systems.
 - **Tunneling mechanisms** designed to hide communication between compromised hosts.
@@ -223,7 +223,7 @@ Attack campaigns requiring rapid escalation indicate sustained adversary presenc
   </div>
   <div class="campaign-card">
     <h3>Operator adaptation</h3>
-    <p>Technique changes seen within this case or across related alerts (new tooling after a block, a switched C2 channel, re-staging after containment) suggest a human operator adapting in real time, a sign the detections that caught this alert will not keep catching the next one. Different hashes alone do not qualify: per-sample mutation is a built-in feature of much commodity malware.</p>
+    <p>Technique changes seen within this alert's activity or across related alerts (new tooling after a block, a switched C2 channel, re-staging after containment) suggest a human operator adapting in real time, a sign the detections that caught this alert will not keep catching the next one. Different hashes alone do not qualify: per-sample mutation is a built-in feature of much commodity malware.</p>
   </div>
   <div class="campaign-card">
     <h3>Threat intelligence context</h3>
@@ -237,7 +237,7 @@ Escalating a campaign is what makes organization-wide defense possible: a fleet-
 
 ## Priority levels: P1 to P4
 
-The priority bands have one home: the <a href="/docs/risk/framework/#matrix">triage matrix</a> maps each impact and likelihood cell to a band, and <a href="/docs/risk/framework/#clocks">default clocks for each band</a> gives each one its acknowledgment and decision clocks. P1 to P4 is a priority scale (how fast someone must act), not a severity taxonomy. Likelihood and confidence are separate: a High-likelihood case is confirmed only when the claim also reaches High confidence, which is why the Medium / High and Low / High cells still apply to probable-but-unconfirmed activity and to confirmed activity a control contained.
+The priority bands have one home: the <a href="/docs/risk/framework/#matrix">triage matrix</a> maps each impact and likelihood cell to a band, and <a href="/docs/risk/framework/#clocks">default clocks for each band</a> gives each one its acknowledgment and decision clocks. P1 to P4 is a priority scale (how fast someone must act), not a severity taxonomy. Likelihood and confidence are separate: a High-likelihood alert is confirmed only when the claim also reaches High confidence, which is why the Medium / High and Low / High cells still apply to probable-but-unconfirmed activity and to confirmed activity a control contained.
 
 The same default clocks, with what each band means for Escalation:
 
@@ -249,20 +249,20 @@ Map the band labels onto your organization's own paging tiers; the meaning of ea
 
 <h2 id="closing">Closing at triage: the closure check</h2>
 
-Most triaged cases close. A documented close is a first-class verdict, not the absence of an escalation, and it passes a named check before it is recorded:
+Most triaged alerts close. A close at Alert, Subject or Scope is simply a close, recorded in the alert's close record: a false positive with a tuning request at Alert, benign at Subject or Scope. A close that went through Uncover and Risk is a documented close, a first-class verdict, not the absence of an escalation, and it passes a named check before it is recorded:
 
 <ol class="closure-check">
   <li><strong>No escalation criterion confirmed, or open as a suspicion.</strong></li>
   <li><strong>The cell allows it:</strong> P4, or a P3 whose named re-score trigger came back clean.</li>
   <li><strong>No persistence or credential access</strong> observed in the evidence examined.</li>
-  <li><strong>The case's own alternatives checked clean:</strong> the specific paths the evidence left open, such as the extension, MCP-server, and workspace-task inventory and the agent-command review in the <a href="/docs/escalation/example/#case-b">Cursor example</a>.</li>
+  <li><strong>The alert's own alternatives checked clean:</strong> the specific paths the evidence left open, such as the extension, MCP-server, and workspace-task inventory and the agent-command review in the <a href="/docs/escalation/example/#example-b">Cursor example</a>.</li>
   <li><strong>Gaps bounded:</strong> each named, with the reopen triggers written down.</li>
 </ol>
 
-The close records the verdict on both axes (detection: true positive, false positive (logic), or false positive (data); activity: malicious, policy violation, authorized (benign true positive), benign-confirmed, or undetermined), the priority and confidence, the five checks with the finding behind each, and the communication record. A benign true positive is a correct detection of authorized activity, never a false positive. A close produces no handoff packet, because nobody inherits the case; Documentation finalizes the record as the event report and runs the <a href="/docs/documentation/standards/#closure-review">closure review</a> on it.
+The close records the verdict on both axes (detection: true positive, false positive (logic), or false positive (data); activity: malicious, policy violation, authorized (benign true positive), benign-confirmed, or undetermined), the priority and confidence, the five checks with the finding behind each, and the communication record. A benign true positive is a correct detection of authorized activity that only who acted and whether it was allowed tells apart, so it gets no tuning; when something in the alert itself tells the activity apart, the close is a false positive with a tuning request. A close produces no handoff packet, because nobody inherits the alert; Documentation finalizes the close record and runs the <a href="/docs/documentation/standards/#closure-review">closure review</a> on it.
 
 <KeyTakeaway>
-Escalation criteria are the SOC's pre-committed answer to "should I escalate?" Four canonical categories cover most cases: confirmed malicious activity not fully contained by a control, high impact, lateral movement / <DefineTerm term="Exfiltration" display="exfiltration" />, and ongoing campaign. A criterion confirmed at any phase escalates from that phase; that is the escalation tripwire. Otherwise the matrix cell decides: P1 or P2 escalates, P3 keeps working to its trigger, P4 closes with the closure check. A confirmed criterion always escalates: if the analyst disagrees, the disagreement goes into the packet with its evidence, and only the receiving owner can hand the case back or de-escalate it, with a named reason (see <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">De-escalation</a>).
+Escalation criteria are the SOC's pre-committed answer to "should I escalate?" Four canonical categories cover most escalations: confirmed malicious activity not fully contained by a control, high impact, lateral movement / <DefineTerm term="Exfiltration" display="exfiltration" />, and ongoing campaign. A criterion confirmed in Uncover makes the alert P1 and escalates it at once; that is the escalation tripwire. Otherwise the matrix cell decides: P1 or P2 escalates, P3 keeps working to its trigger, P4 closes with the closure check. A confirmed criterion always escalates: if the analyst disagrees, the disagreement goes into the packet with its evidence, and only the receiving owner can hand the alert back or de-escalate it, with a named reason (see <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">De-escalation</a>).
 </KeyTakeaway>
 
 <ContinueCard current="escalation" nextHref="/docs/escalation/protocols/" nextLabel="Internal and external protocols" ctaLabel="Read protocols" />

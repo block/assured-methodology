@@ -5,12 +5,12 @@
      with attribution; note any changes you make.
      ASSURED documentation: an event-type variant of the core alert report
      (https://assured-methodology.vercel.app/docs/documentation/templates).
-     This file is an add-on, not a replacement: paste these sections into the
-     core alert report (alert-report.md) after "Activity summary". The core's
-     fields do not change. Defang every indicator (hxxps, [.]). Do not open
-     the lure link or detonate the attachment outside a sandbox: a URL in a
-     live phish is attacker infrastructure. Fields marked (optional) can be
-     left out when they do not apply. -->
+     This file is an add-on, not a replacement: paste these sections under
+     "Uncover" in the alert report (alert-report.md), where the findings go.
+     The core's fields do not change. Defang every indicator (hxxps, [.]).
+     Do not open the lure link or detonate the attachment outside a sandbox:
+     a URL in a live phish is attacker infrastructure. Fields marked
+     (optional) can be left out when they do not apply. -->
 
 ## Message
 
@@ -21,17 +21,14 @@
 - Authentication results (SPF / DKIM / DMARC, with the signing domain):
 - How it arrived (gateway detection, user report, or both; for a user
   report, the reporters and when each reported):
-- Grouped reports (optional: every report or alert ID merged into this case):
 
 ## Recipients and delivery path
 
 <!-- From the message trace, not from the reports: reporters are a sample of
      the recipients, never the whole list. -->
 
-- Recipients (count, and the list or the query that produces it):
+- Recipients (count, and the query that produces the list):
 - Delivered / quarantined / junked (counts):
-- Delivery path (gateway, rewriting or detonation services, the verdict at
-  delivery):
 - Purged (count, at UTC, by whom; recipients the purge could not reach):
 
 ## URL and attachment verdicts
@@ -39,9 +36,9 @@
 <!-- Record the verdict at delivery and the verdict now: a URL that had no
      reputation at delivery often turns malicious later. -->
 
-| URL or attachment (defanged; filename and SHA-256 for a file) | Verdict at delivery | Verdict now, and its source | Sandbox or detonation result (optional) |
-| --- | --- | --- | --- |
-|  |  |  |  |
+| URL or attachment (defanged; filename and SHA-256 for a file) | Verdict at delivery | Verdict now, and its source |
+| --- | --- | --- |
+|  |  |  |
 
 ## Click and open evidence
 

@@ -1,7 +1,7 @@
 ---
 title: "Entity boundaries"
 description: "Which entities are in scope, and which are not. Primary, secondary, relationship mapping, access modeling, and dependency tracing."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -15,28 +15,28 @@ import "@/styles/pages/scope.css";
 
 <SubPageHero
   phase="scope"
-  lede="Subject produced a map of identities. Entity boundaries decide which of those identities are formally in the investigation, which are watched but not investigated, and which are out of scope until a new signal pulls them in."
+  lede="Subject produced a map of identities. Entity boundaries decide which of those identities are in the plan for Uncover, which are watched but not investigated, and which are out until a new signal pulls them in."
 />
 
 <PillNav chapter="scope" />
 
 ## Primary vs. secondary
 
-Subject hands Scope a provisional classification of its <DefineTerm term="Entity" display="entity" /> map. Scope's first call is to confirm or revise it against the evidence and make it binding: who gets full depth, who gets baseline depth, who is placed but not investigated, and who is explicitly out. That split is what keeps investigation depth proportional to evidence instead of spending equal time on every identity in the graph.
+Subject already sorted the <DefineTerm term="Entity" display="entity" /> map into primary, secondary and downstream. Scope uses that sorting, and revises it where the evidence says to, to decide who gets a full investigation, who gets a baseline comparison, who is placed but not investigated, and who is explicitly out. That split keeps the work proportional to the evidence instead of spending equal time on every identity in the graph.
 
 <div class="entity-bounds">
   <div class="entity-bound entity-bound--primary">
     <span class="entity-bound__tag">Primary</span>
-    <p>Entities directly implicated by the alert. The user whose account activity triggered the alert. The host that produced the telemetry. The service account that authenticated the action. The cloud resource the action targeted. Other credentials of the same principal are primary too, even when the alert never names them: the user's federated cloud identity, for example, because a compromise running as the user can carry over to it. Primary entities receive full investigation depth: every dimension, every available data source, the full historical window the threat type warrants.</p>
+    <p>Entities directly implicated by the alert. The user whose account activity triggered the alert. The host that produced the telemetry. The service account that authenticated the action. The cloud resource the action targeted. Other credentials of the same principal are primary too, even when the alert never names them: the user's federated cloud identity, for example, because a compromise running as the user can carry over to it. Primary entities get a full investigation: every dimension, every available data source, the full historical window the threat type warrants.</p>
   </div>
   <div class="entity-bound entity-bound--secondary">
     <span class="entity-bound__tag">Secondary</span>
-    <p>Entities connected to the primary set but not directly named in the alert. Peer accounts that share a trust path. Systems the primary entities have access to. Parent services that issued credentials. Secondary entities receive baseline-comparison depth: are they behaving normally? They are investigated more thoroughly only if a primary investigation surfaces them.</p>
+    <p>Entities connected to the primary set but not directly named in the alert. Peer accounts that share a trust path. Systems the primary entities have access to. Parent services that issued credentials. Secondary entities get a baseline comparison: are they behaving normally? They are investigated more thoroughly only if a primary investigation surfaces them.</p>
   </div>
 </div>
 
 <Callout variant="info" title="Why this split matters">
-A SOC that treats every connected identity as primary spends six hours on one alert. A SOC that only investigates the named identity misses the <DefineTerm term="Lateral Movement" display="lateral movement" />. The two-tier split is the methodology's answer: deep on what the alert touched directly, baseline-only on what is connected, with explicit upgrade criteria.
+A SOC that treats every connected identity as primary spends hours on one alert. A SOC that only investigates the named identity misses the <DefineTerm term="Lateral Movement" display="lateral movement" />. The two-tier split is the methodology's answer: deep on what the alert touched directly, baseline-only on what is connected, with explicit upgrade criteria.
 </Callout>
 
 Upgrade a secondary to primary when any of these holds, and record which criterion fired:
@@ -47,9 +47,9 @@ Upgrade a secondary to primary when any of these holds, and record which criteri
 4. Its credentials or keys were reachable from a compromised primary (cached tickets, hardcoded secrets).
 5. It is a high-value entity with any contact from the primary set.
 
-One identity rule overrides the depth split: any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. Treat that user as primary, whatever the alert named.
+One identity rule overrides the split: any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed. Treat that user as primary, whatever the alert named.
 
-Subject's map may also carry a third ring: **downstream systems** the compromised identities can reach but that show no activity yet. Downstream entities do not get an investigation tier of their own; they get placed. Write them into the boundary as reachable, pin their logs to the infrastructure check, and name the signal that would promote them to secondary or primary. Leaving them off the boundary statement is how a federated platform or a connected CRM silently falls out of the case.
+Subject's map may also carry a third ring: **downstream systems** the compromised identities can reach but that show no activity yet. Downstream entities do not get an investigation tier of their own; they get placed. Write them into the plan as reachable, pin their logs to the infrastructure check, and name the signal that would promote them to secondary or primary. Leaving them off the plan is how a federated platform or a connected CRM silently falls out of the investigation.
 
 The worked examples use a few more categories. The rings below show how they nest; the table after them is the same set in text form.
 
@@ -85,7 +85,7 @@ The worked examples use a few more categories. The rings below show how they nes
   </svg>
 </figure>
 
-| Category | What qualifies | Depth | Promotion signal |
+| Category | What qualifies | How closely | Promotion signal |
 |---|---|---|---|
 | Primary | Directly implicated by the alert or the evidence: the actor, the host, the credential, the target | Full: every dimension, every source, the full window | Not applicable |
 | Secondary (immediate, mid, distal) | Connected to the primary set by management, trust or shared infrastructure | Baseline comparison; distal ones often watched only | Any upgrade criterion below |
@@ -98,7 +98,7 @@ The worked examples use a few more categories. The rings below show how they nes
 
 ## Primary entities by type
 
-Primary entities require immediate, rigorous scrutiny. They are the foundation for everything Uncover will do, and capturing volatile or early-stage evidence depends on getting their scoping right at this moment. Four common categories cover most cases.
+Primary entities require immediate, rigorous scrutiny. They are the foundation for everything Uncover will do, and capturing volatile or early-stage evidence depends on getting their scoping right at this moment. Four common categories cover most alerts.
 
 <div class="primary-grid">
   <div class="primary-card">
@@ -160,7 +160,7 @@ Primary entities require immediate, rigorous scrutiny. They are the foundation f
 
 ## High-value categories
 
-Any entity in scope (primary, secondary or downstream) that falls into one of these categories gets elevated attention from the moment it appears: a high-value secondary is monitored in real time and upgraded on any anomaly. The three categories are kinds, not a ranking.
+Subject classifies these categories, as part of [asset and user criticality](/docs/subject/criticality/). Any entity in the plan (primary, secondary or downstream) that falls into one of them gets elevated attention from the moment it appears: a high-value secondary is monitored in real time and upgraded on any anomaly. The three categories are kinds, not a ranking.
 
 <div class="tier-grid">
   <div class="tier-card tier-card--zero">
@@ -176,7 +176,7 @@ Any entity in scope (primary, secondary or downstream) that falls into one of th
   <div class="tier-card tier-card--priv">
     <span class="tier-card__tag">PRIVILEGED</span>
     <h3>Administrative identities</h3>
-    <p>Enterprise and Domain Admins, Entra Global and Privileged Role Administrators, cloud roles with <code>iam:&#42;</code> or equivalent, <DefineTerm term="Break-glass Account" display="break-glass accounts" />, CI/CD deploy identities, and database sysadmin accounts (SQL Server <code>sa</code>). Any identity that can administer a control-plane system belongs to the control plane itself: treat its compromise as a compromise of every system it controls. Privileged identities always fail the Level 0 eligibility gate and route to Level 2 on the <a href="/docs/fast-path/">depth ladder</a>.</p>
+    <p>Enterprise and Domain Admins, Entra Global and Privileged Role Administrators, cloud roles with <code>iam:&#42;</code> or equivalent, <DefineTerm term="Break-glass Account" display="break-glass accounts" />, CI/CD deploy identities, and database sysadmin accounts (SQL Server <code>sa</code>). Any identity that can administer a control-plane system belongs to the control plane itself: treat its compromise as a compromise of every system it controls. Privileged identities have the widest blast radius, so they get the closest attention.</p>
   </div>
 </div>
 
@@ -184,7 +184,7 @@ Any entity in scope (primary, secondary or downstream) that falls into one of th
 
 ## Scope evolution: the decision tree
 
-Entity scope is not a one-time decision. It evolves as evidence develops. The evolution should follow a structured, documented pattern.
+Entity scope is not a one-time decision. It evolves as evidence develops, and each change follows a structured pattern.
 
 <div class="decision-tree">
   <div class="decision-row">
@@ -192,7 +192,7 @@ Entity scope is not a one-time decision. It evolves as evidence develops. The ev
     <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Incorporate fileserver into scope. Pull access logs, file modification history, share-permission changes.</p></div>
   </div>
   <div class="decision-row">
-    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>User authenticated to VPN inside the case window (from the first suspected activity onward)</p></div>
+    <div class="decision-row__cond"><span class="decision-row__kw">IF</span><p>User authenticated to VPN inside the alert window (from the first suspected activity onward)</p></div>
     <div class="decision-row__then"><span class="decision-row__kw">THEN</span><p>Examine MFA logs and add VPN concentrators to scope. Validate session origin, device fingerprint, and concurrent-session behavior.</p></div>
   </div>
   <div class="decision-row">
@@ -205,19 +205,19 @@ Entity scope is not a one-time decision. It evolves as evidence develops. The ev
   </div>
 </div>
 
-<Callout variant="info" title="Document each scope addition">
-Every entity added to scope after the initial decision should carry three lines of documentation:
+<Callout variant="info" title="Note each addition">
+Every entity added to the plan after the initial decision gets a short note with three parts:
 <ul>
   <li><strong>The evidence linking it in.</strong> e.g., "PowerShell script executed at 2024-03-14T15:32:27Z connecting to internal Jenkins server 10.45.67.89."</li>
   <li><strong>The risk assessment.</strong> e.g., "Jenkins server has pipeline access to production Kubernetes clusters; supply-chain compromise risk."</li>
   <li><strong>The required actions.</strong> e.g., "(1) Flag for volatile-evidence capture (AVML or LiME on Linux, WinPmem on Windows, analyzed later in Volatility 3) per the acquisition playbook, before any containment that would reboot the host; (2) review RBAC permissions; (3) validate build-artifact SHA-256 checksums."</li>
 </ul>
-This documentation is what makes the scope expansion defensible later.
+A line or two for each part is enough. It is what makes the expansion defensible later.
 </Callout>
 
 ### Re-scoping both ways
 
-Expansion follows the decision tree. Contraction follows evidence too: when an entity's four-dimension read and the indicator sweep come back clean, demote it to watched or out of scope with one line of justification. Re-scope whenever Uncover or Risk surfaces a new entity, a new window, or a new regulated data class. Version the boundary statement (v1, v2...) so the record shows what was in scope when each conclusion was drawn.
+Expansion follows the decision tree. Contraction follows evidence too: when an entity's four-dimension read and the indicator sweep come back clean, demote it to watched or out of scope with one line of justification. Re-scope whenever Uncover or Risk surfaces a new entity, a new window, or a new regulated data class. Keep the plan's changes dated so the record shows what was in scope when each conclusion was drawn.
 
 ---
 
@@ -256,7 +256,7 @@ Documenting this tiering keeps Uncover from spreading effort evenly across a lon
 
 ## Containment and the entity scope
 
-Scope does not decide containment. Authority comes from the written list of pre-authorized actions ([containment authority](/docs/escalation/triage-vs-ir/)), and evidence comes first ([preserve before you contain](/docs/escalation/preserve/)). Scope answers one question for whoever acts: **what breaks if this entity is cut off?** Record the answer in the scope note so Escalation weighs business collateral alongside the threat. Weigh three risks, not one: business collateral, evidence loss, and tipping off an active adversary (run the [tip-off check](/docs/escalation/preserve/#the-tip-off-check)).
+Scope does not decide containment. Authority comes from the written list of pre-authorized actions ([containment authority](/docs/escalation/triage-vs-ir/)), and evidence comes first ([preserve before you contain](/docs/escalation/preserve/)). Scope answers one question for whoever acts: **what breaks if this entity is cut off?** Note the answer in the plan so Escalation weighs business collateral alongside the threat. Weigh three risks, not one: business collateral, evidence loss, and tipping off an active adversary (run the [tip-off check](/docs/escalation/preserve/#the-tip-off-check)).
 
 <div class="containment-cards">
   <div class="containment-card">
@@ -269,16 +269,16 @@ Scope does not decide containment. Authority comes from the written list of pre-
   </div>
 </div>
 
-Credential rotation and network blocks are usually IR's call; the scope note only needs to say which consumers share the key or which legitimate services share the indicator.
+Credential rotation and network blocks are usually IR's call; the plan only needs to say which consumers share the key or which legitimate services share the indicator.
 
 <KeyTakeaway>
-Entity scope is the difference between "investigate the user" and "investigate the user, the three accounts that authenticate as them, the four systems those credentials access, and the two cloud roles those systems can assume." The second is far more useful, and Scope is the phase that draws the lines, tiers them, and documents the evidence that justifies each addition.
+Entity scope is the difference between "investigate the user" and "investigate the user, the three accounts that authenticate as them, the four systems those credentials access, and the two cloud roles those systems can assume." The second is far more useful, and Scope is the phase that draws the lines, tiers them, and notes the evidence that justifies each addition.
 </KeyTakeaway>
 
 <ContinueCard
   current="scope"
-  nextHref="/docs/scope/criticality/"
-  nextLabel="Asset and user criticality"
-  nextDescription="Which entities matter most if the activity is real: asset tiers, privileged and dormant identities, and how the weighting orders the work."
-  ctaLabel="Read criticality"
+  nextHref="/docs/scope/infrastructure/"
+  nextLabel="Infrastructure boundaries"
+  nextDescription="What the SOC can actually see: network segments, cloud accounts, regions, tooling and retention, and how to name what is invisible."
+  ctaLabel="Read infrastructure boundaries"
 />

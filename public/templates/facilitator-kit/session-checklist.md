@@ -29,20 +29,21 @@ debate before you cut the exercise.
 
 ## Session 1 · The shape of the work (A)
 
-Kit files: `depth-ladder-alert-set.md` (one per participant), unless you
+Kit files: `early-close-alert-set.md` (one per participant), unless you
 have five sanitized alerts from your own queue.
 
 | Minutes | Block |
 | --- | --- |
 | 0-5 | Open: the seven questions, and why the record is the deliverable |
-| 5-25 | Case A's Alert example, one person per step, "what would you do next" before each reveal |
+| 5-25 | Example A's Alert example, one person per step, "what would you do next" before each reveal |
 | 25-55 | Alert quiz as argued discussion: answer alone, defend splits, then explanations |
-| 55-80 | Depth ladder: assign a level to each alert, one-line justification, then the key |
-| 80-90 | Close: when should IR have been paged in Case A, and what did the wait cost |
+| 55-80 | Early-close set: write the earliest phase each alert can close, one-line justification, then the key |
+| 80-90 | Close: in Example A the criterion was confirmed early in Uncover at 09:24 and IR was paged at 14:00. Why did the analyst keep widening Uncover, and what did the 4 h 36 min cost |
 
-- [ ] Collected: each participant's level assignments with justifications.
+- [ ] Collected: each participant's close-point assignments with
+      justifications.
 - [ ] Noted: the quiz item that split the room, and the alert most people
-      mis-levelled.
+      closed too early or too late.
 
 ## Session 2 · Who and how much (S · S)
 
@@ -111,7 +112,7 @@ Kit files: `capstone-packet.md` (one per candidate, coded, no names),
 
 ## After the course
 
-- [ ] Sign-off on two real cases per participant (a lead reviews two of
+- [ ] Sign-off on two real alerts per participant (a lead reviews two of
       their own queue records; both pass all five rubric checks).
 - [ ] Results reported in aggregate only, never used in performance
       evaluation.

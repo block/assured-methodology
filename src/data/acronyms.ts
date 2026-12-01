@@ -71,7 +71,7 @@ export const acronyms: AcronymEntry[] = [
     "source": "clear",
     "sourceTitle": "C.L.E.A.R. glossary",
     "firstUse": {
-      "href": "/docs/escalation/example/#case-c",
+      "href": "/docs/escalation/example/#example-c",
       "title": "Escalation working example"
     }
   },
@@ -424,7 +424,7 @@ export const acronyms: AcronymEntry[] = [
     "source": "clear",
     "sourceTitle": "C.L.E.A.R. glossary",
     "firstUse": {
-      "href": "/docs/risk/example/#case-a",
+      "href": "/docs/risk/example/#example-a",
       "title": "Risk working example"
     }
   },
@@ -744,7 +744,7 @@ export const acronyms: AcronymEntry[] = [
     "source": "clear",
     "sourceTitle": "C.L.E.A.R. glossary",
     "firstUse": {
-      "href": "/docs/risk/example/#case-b",
+      "href": "/docs/risk/example/#example-b",
       "title": "Risk working example"
     }
   },

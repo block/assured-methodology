@@ -1,7 +1,7 @@
 ---
 title: "What a benign close teaches"
-description: "A closed case is not a wasted case. Reflecting on a benign close, whether a false positive or a benign true positive, sharpens detection and the analyst's instinct."
-techVerified: "2026-10-13"
+description: "A closed alert is not a wasted alert. Reflecting on a benign close, whether a false positive or a benign true positive, sharpens detection and the analyst's instinct."
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -13,7 +13,7 @@ import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import "@/styles/pages/risk.css";
 
-<SubPageHero phase="risk" lede="Most alerts close without an incident: sometimes because the rule misfired (a false positive), often because it fired correctly on authorized or expected activity (a benign true positive). The methodology asks the analyst to treat either closure as a finding, not as a non-event."/>
+<SubPageHero phase="risk" lede="Most alerts close without an incident: sometimes because the rule misfired (a false positive), sometimes because it fired correctly on authorized activity (a benign true positive). The methodology asks the analyst to treat either closure as a finding, not as a non-event."/>
 
 <PillNav chapter="risk" />
 
@@ -26,11 +26,11 @@ import "@/styles/pages/risk.css";
   </div>
   <div class="fp-card">
     <h3>Analyst instinct</h3>
-    <p>The first benign close on a new alert type feels productive. The fiftieth feels like waste. Both reactions are useful: the first builds knowledge, and the fiftieth is a sign the alert needs tuning (if the closes are false positives) or a scoped allowlist or pattern entry (if they are benign true positives).</p>
+    <p>The first benign close on a new alert type feels productive. The fiftieth feels like waste. Both reactions are useful: the first builds knowledge, and the fiftieth is a sign the alert needs a tuning request (if the closes are false positives) or a scoped, expiring exception (if they are benign true positives).</p>
   </div>
   <div class="fp-card">
     <h3>Environmental drift</h3>
-    <p>Benign closes, false positives and benign true positives alike, often surface legitimate operational changes the SOC was not told about. A new automation tool, a new vendor integration, a configuration change. The closed case becomes a feedback channel to other teams.</p>
+    <p>Benign closes, false positives and benign true positives alike, often surface legitimate operational changes the SOC was not told about. A new automation tool, a new vendor integration, a configuration change. The closed alert becomes a feedback channel to other teams.</p>
   </div>
 </div>
 
@@ -40,14 +40,18 @@ import "@/styles/pages/risk.css";
 
 Even a clean benign close should produce:
 
-- **The verdict on both axes.** Detection: true positive, <DefineTerm term="False Positive" display="false positive" /> (logic), or false positive (data). Activity: malicious, policy violation, authorized (<DefineTerm term="Benign True Positive" display="benign true positive" />), benign-confirmed, or undetermined. An undetermined activity verdict is not a benign close: it closes only with its gaps named and a reopen trigger written, or the case moves up a level.
+- **The verdict on both axes.** Detection: true positive, <DefineTerm term="False Positive" display="false positive" /> (logic), or false positive (data). Activity: malicious, policy violation, authorized (<DefineTerm term="Benign True Positive" display="benign true positive" />), benign-confirmed, or undetermined. An undetermined activity verdict is not a benign close: it closes only with its gaps named and a reopen trigger written, or the work continues rather than closing.
 - **What fired and why.** The alert source, the rule, the inputs.
-- **What the analyst checked.** Which dimensions, which sources, which queries.
-- **What ruled the case out.** The specific evidence that supported the benign verdict.
-- **What to change.** Detection-engineering feedback, a pattern entry, baseline adjustments, or knowledge to share with the team, routed by verdict (below).
+- **What the analyst checked.** Which phases, which sources, which queries.
+- **What ruled the activity out.** The specific evidence that supported the benign verdict.
+- **What to change.** A tuning request, a scoped exception, baseline adjustments, or knowledge to share with the team, routed by verdict (below).
 
 <Callout variant="warn" title="False positive or benign true positive? The fork matters">
-Two different verdicts hide under "nothing bad happened," and they route differently. A <strong>false positive</strong> means the detection misread the activity: the rule claimed adversary behavior and the behavior was not that, because the logic is flawed or the input data was wrong. The fix is detection-side: a logic change with a regression test, or a parser or pipeline ticket for bad data. <a href="/docs/cases/case-d/">Case D</a> works a data-caused false positive end to end. A <strong>benign true positive</strong> means the detection read the activity correctly and the activity was authorized anyway: a pentest, an admin script, a sanctioned scanner doing exactly what the rule describes. That detection is healthy, and suppressing it would blind the SOC to the real thing. The fix is context-side: a one-off is documented and closed; a recurring class gets a <a href="/docs/fast-path/">pattern entry</a>, so the alert still fires and closes fast against written discriminators, or, when a silencing control is truly needed, a scoped allowlist entry with an expiry date and an owner. Writing "false positive" on a benign true positive files the wrong kind of ticket (a logic change instead of a scoped, expiring exception) and, worse, invites de-tuning a rule that works.
+Two different verdicts hide under "nothing bad happened," and they route differently. The test is what tells the benign activity apart from the malicious version of it.
+
+If something in the alert itself tells them apart (a signed tool, a known path, a vendor destination), the rule is over-broad or its data is wrong, and the verdict is a <strong>false positive</strong>. Every close at Alert is one, because Alert works from the alert and business understanding alone. The fix is detection-side: a tuning request for a narrow exclusion or logic change with a regression test, or a parser or pipeline ticket for bad data. <a href="/docs/examples/example-d/">Example D</a> works a data-caused false positive end to end.
+
+If only who acted and whether it was allowed tells them apart, the detection read the activity correctly and the activity was authorized anyway: a pentest, an admin script, a sanctioned scanner doing exactly what the rule describes. That is a <strong>benign true positive</strong>. It can only be known at Subject or later, and it does not tune the rule, because an exclusion would also hide an attacker doing the same thing. A one-off is documented and closed. When a recurring class needs a silencing control, the tuning request asks for a scoped exception with an expiry date and an owner, or for enrichment so the alert carries the context. Writing "false positive" on a benign true positive invites de-tuning a rule that works.
 </Callout>
 
 <table class="route-table">
@@ -57,16 +61,16 @@ Two different verdicts hide under "nothing bad happened," and they route differe
   </thead>
   <tbody>
     <tr><th scope="row">Benign true positive, one-off</th><td>Document it in the close.</td></tr>
-    <tr><th scope="row">Benign true positive, recurring class</th><td>A pattern entry (<a href="/templates/pattern-entry.md" download>template</a>), or a scoped, expiring exception keyed to the context that makes it benign (for a tool: its version, the extension or plugin ID, and the destination set), with an owner and re-fire triggers. Never keyed on signer and install path alone.</td></tr>
-    <tr><th scope="row">False positive (logic)</th><td>A logic change plus a regression test proving the rule still fires on the malicious variant.</td></tr>
+    <tr><th scope="row">Benign true positive, recurring class</th><td>A <a href="/templates/tuning-request.md" download>tuning request</a> for a scoped, expiring exception or for enrichment, keyed to the context that makes it benign (for a tool: its version, the extension or plugin ID, and the destination set), with an owner and re-fire triggers. Never keyed on signer and install path alone.</td></tr>
+    <tr><th scope="row">False positive (logic)</th><td>A tuning request: a logic change or narrow exclusion, plus a regression test proving the rule still fires on the malicious variant.</td></tr>
     <tr><th scope="row">False positive (data)</th><td>A parser or pipeline ticket, not a rule ticket.</td></tr>
-    <tr><th scope="row">Undetermined</th><td>Not a benign close. Score it with the evidence rules, name the gaps and a re-score trigger, then close with a reopen trigger or move the case up a level (see <a href="/docs/risk/framework/#undetermined">undetermined verdicts</a>).</td></tr>
+    <tr><th scope="row">Undetermined</th><td>Not a benign close. Score it with the evidence rules, name the gaps and a re-score trigger, then close with a reopen trigger or keep working (see <a href="/docs/risk/framework/#undetermined">undetermined verdicts</a>).</td></tr>
   </tbody>
 </table>
 
 The full routing table, the tuning-request template and exception governance are on <a href="/docs/detection-feedback/">Triage and detection engineering</a>.
 
-The reflection is the value. Closing a case without documenting the reasoning is a missed opportunity: the record takes minutes, and its value compounds as the SOC's collective knowledge grows.
+The reflection is the value. Closing an alert without documenting the reasoning is a missed opportunity: the record takes minutes, and its value compounds as the SOC's collective knowledge grows.
 
 ---
 
@@ -90,7 +94,7 @@ The triage process is not about proving evil. It is about accurately characteriz
 
 ## When benign-close volume becomes its own signal
 
-A single benign close is a closure with feedback. A pattern of benign closes on the same rule, environment, or asset class is a signal about the detection stack itself. Say which kind each pattern is: false-positive patterns get logic or data fixes; benign-true-positive patterns get context, and the rule stays as written.
+A single benign close is a closure with feedback. A pattern of benign closes on the same rule, environment, or asset class is a signal about the detection stack itself. Say which kind each pattern is: false-positive patterns get logic or data fixes; benign-true-positive patterns get context (a scoped exception or enrichment), and the rule stays as written.
 
 <div class="fp-pattern-grid">
   <div class="fp-pattern-card">
@@ -99,7 +103,7 @@ A single benign close is a closure with feedback. A pattern of benign closes on 
   </div>
   <div class="fp-pattern-card">
     <h3>Same asset class</h3>
-    <p>Either kind. If the rule misreads normal behavior on this class, an asset-class-aware variant. If it reads the behavior correctly and the behavior is sanctioned, a pattern entry or scoped exception for that class.</p>
+    <p>Either kind. If the rule misreads normal behavior on this class, an asset-class-aware variant. If it reads the behavior correctly and the behavior is sanctioned, a scoped, expiring exception or enrichment for that class.</p>
   </div>
   <div class="fp-pattern-card">
     <h3>Same time window</h3>
@@ -111,10 +115,10 @@ A single benign close is a closure with feedback. A pattern of benign closes on 
   </div>
 </div>
 
-One pattern points the other way. Several low-priority closes on the same account or host within days are not necessarily unrelated benign closes; slow attacks live in that gap. Re-score the entity's recent activity as one case before closing the next alert on it (see <a href="/docs/risk/framework/#entity">watching the entity</a> on the priority matrix page).
+One pattern points the other way. Several low-priority closes on the same account or host within days are not necessarily unrelated benign closes; slow attacks live in that gap. Re-score the entity's recent activity as one body of work before closing the next alert on it (see <a href="/docs/risk/framework/#entity">watching the entity</a> on the priority matrix page).
 
 <Callout variant="warn" title="Exceptions, suppressions, and tuning">
-Three tools, often confused: an **exception** is narrow and context-based, and the rule still runs; a **suppression** hides the alert; **tuning** changes the logic. Each becomes a detection gap when over-used. Every exception or suppression records its scope (entity- and field-level, never rule-wide), a rationale with the case link, an owner, an approver, an expiry date, storage as code next to the rule, a monitored hit count, and a re-test at expiry proving the rule still fires on the malicious variant. For a sanctioned tool, key it to the context that makes the behavior benign (the tool version, the extension or plugin ID, and the destination set), with re-fire triggers for a version change, a new extension, or a new destination. Never key it on signer and install path alone: code running inside a signed host inherits both. A suppression that no one ever reviews becomes the place an attacker hides. The governance rules in full are under <a href="/docs/detection-feedback/#exception-and-suppression-governance">exception and suppression governance</a>.
+Three tools, often confused: an **exception** is narrow and context-based, and the rule still runs; a **suppression** hides the alert; **tuning** changes the logic. Each becomes a detection gap when over-used. Every exception or suppression records its scope (entity- and field-level, never rule-wide), a rationale with the alert link, an owner, an approver, an expiry date, storage as code next to the rule, a monitored hit count, and a re-test at expiry proving the rule still fires on the malicious variant. For a sanctioned tool, key it to the context that makes the behavior benign (the tool version, the extension or plugin ID, and the destination set), with re-fire triggers for a version change, a new extension, or a new destination. Never key it on signer and install path alone: code running inside a signed host inherits both. A suppression that no one ever reviews becomes the place an attacker hides. The governance rules in full are under <a href="/docs/detection-feedback/#exception-and-suppression-governance">exception and suppression governance</a>.
 </Callout>
 
 ## Is the feedback working?

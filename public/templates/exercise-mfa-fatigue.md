@@ -6,7 +6,7 @@
      ASSURED hands-on exercise, learner packet
      (https://assured-methodology.vercel.app/docs/exercises). -->
 
-**Identity · Level 1 at intake · 30-45 minutes.** Work every task in writing
+**Identity · escalation only after Uncover · 30-45 minutes.** Work every task in writing
 before you open the answer key. The key, with the traps planted in this
 packet and a scoring grid, is on the exercises page:
 https://assured-methodology.vercel.app/docs/exercises
@@ -47,15 +47,15 @@ Helpdesk chat, 22:52 UTC (opened by mtorres)
 ## Tasks
 
 1. **Alert.** Did the rule do its job? Write the verdict on both axes as far
-   as the alert alone supports it, and the depth level you start at.
+   as the alert alone supports it, and whether the alert can close early.
 
 2. **Subject → Scope.** Who holds the session that began at 22:41? What does
    the helpdesk message settle, and what can it not settle? Which entities
    go in scope?
 
 3. **Escalation.** Is a criterion confirmed? If so, which one, on
-   what evidence, and from which phase does the case escalate? Record the
-   matrix cell as well.
+   what evidence, and which phase confirms it? What do you do the moment it
+   is confirmed? Record the matrix cell as well.
 
 4. **Containment.** List, in order, what triage does before IR picks up, and
    what waits for IR or owner approval.

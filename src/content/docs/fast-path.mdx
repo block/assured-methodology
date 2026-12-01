@@ -1,7 +1,7 @@
 ---
-title: "The fast path: triage at volume"
-description: "The depth ladder decides how much of the seven-phase arc each case that reaches an analyst gets: Level 0 pattern close, Level 1 standard triage, Level 2 full arc."
-techVerified: "2026-10-13"
+title: "Closing early: triage at volume"
+description: "Every alert runs ASSURED in order and can stop where the answer is clear: at Alert as a false positive with a tuning request, at Subject or Scope as a benign close, or on through Uncover, Risk, Escalation and Documentation. Plus the capacity math per close point, related alerts, sampling, and time per phase."
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -11,198 +11,80 @@ import LetterChip from "@/components/assured/LetterChip.astro";
 import { timeBudgets, timeBudgetTotals } from "@/data/time-budgets";
 import "@/styles/pages/root.css";
 
-Two facts look incompatible. SOCs see thousands of alerts per day, and the full seven-phase arc takes a senior analyst 25–80 minutes per alert (the <a href="#time-per-phase-by-experience-level">time table</a> below). Run the math on those two numbers and no team on earth can operate this methodology. Part of the reconciliation is that **the full arc is not the unit of triage work; the depth ladder is.** Depth is a decision the analyst makes per case, and in a healthy queue most cases close on the ladder's lowest rung.
+Two facts look incompatible. SOCs see thousands of alerts per day, and an alert that runs all seven phases takes a senior analyst 25 to 80 minutes (the <a href="#time-per-phase-by-experience-level">time table</a> below). Run the math on those two numbers and no team can operate this methodology. Part of the reconciliation is that **ASSURED is the order for every alert, and it does not have to run to the end.** Each phase can stop the alert where the answer is clear, and in a healthy queue most alerts stop early.
 
-The seven chapters teach the full arc because that is the skill that has to exist before it can be compressed: an analyst who cannot run Subject cannot safely skip it. This page is the operating model that the trained skill plugs into.
+The seven chapters teach every phase in full because that is the skill that has to exist before it can be compressed: an analyst who cannot run Subject cannot safely close on it. This page is the operating model the trained skill plugs into.
 
 <Callout variant="info" title="Read this page twice">
-You will meet the eligibility gate, discriminators, the escalation tripwire and the P1 to P4 priorities properly in the chapters; the <a href="/docs/glossaries/assured/#depth">ASSURED terms glossary</a> defines each one in a line. Read this page now for the shape of the operating model, and again after the Escalation chapter, when every term on it has been taught.
+You will meet the escalation criteria, the escalation tripwire and the P1 to P4 priorities properly in the chapters; the <a href="/docs/glossaries/assured/">ASSURED terms glossary</a> defines each one in a line. Read this page now for the shape of the operating model, and again after the Escalation chapter, when every term on it has been taught.
 </Callout>
 
+<a id="the-depth-ladder"></a>
+## Every alert runs ASSURED, and can stop early
+
+The order never changes: Alert, Subject, Scope, Uncover, Risk, Escalation, Documentation. What changes is where the answer becomes clear. There are three ways an alert ends.
+
+1. **Closed at Alert.** The alert's own data and the analyst's understanding of the business show the activity is expected here, and something in the alert itself tells it apart: a signed tool, a known path, a vendor destination. The rule is over-broad, so that is a <DefineTerm term="False Positive" display="false positive" /> (logic or data), and the close carries a <a href="/docs/detection-feedback/#the-tuning-request">tuning request</a> for a narrow exclusion so the detection stops firing on it. Nothing is queried: if the answer needs logs, it is not an Alert close. What Alert can and cannot conclude is on the <a href="/docs/alert/validation/">Validation page</a>.
+2. **Closed at Subject or Scope.** Knowing who or what the subject is makes the activity expected: an engineer running an admin command that engineers run, a tool doing what it exists to do. These closes can be true or false positives, but they are always benign. If only who acted and whether it was allowed tells the activity apart, the rule caught authorized activity correctly (a <DefineTerm term="Benign True Positive" display="benign true positive" />) and is not tuned, because an exclusion would hide an attacker doing the same thing. Scope closes the same way when the boundaries show there is nothing left to check.
+3. **Continued through Uncover.** Anything that is not clearly expected goes on to Uncover, where the logs are queried, and then to Risk, Escalation and Documentation. A malicious verdict always needs Uncover.
+
+Alert and Subject understanding lead to most closures. Alert is slow at first, while the analyst learns the data points in the alert and the business behind it, and fast once both are familiar. "I cannot tell yet" is never a close: it moves the alert to the next phase.
+
+<a id="ladder-rules"></a>
+### Escalation comes after Uncover and Risk
+
+Triage is performed before any escalation, so no close or escalation happens at Alert, Subject or Scope except the closes above. Earlier phases can raise urgency (work the alert now), never escalate. Escalation comes out of Uncover, after Risk has been rated. The <a href="/docs/escalation/criteria/#tripwire">escalation tripwire</a> keeps its force there: a criterion confirmed in Uncover makes the alert P1 whatever the cell: go straight to Risk and escalate immediately. Stop widening Uncover, record P1, and let IR finish the investigation. Activity a control blocked or quarantined, with no execution or follow-on evidence, is contained by control: it is recorded at P3 or P4 and sent to detection engineering, not paged.
+
+Deconfliction with a red team, a change window or another team also happens after Uncover. An alert on its own is not something you deconflict.
+
 <a id="five-field"></a>
-## The five-field record
+### What an early close records
 
-Most cases close on the ladder's lowest rung, Level 0 (the <a href="#the-depth-ladder">depth ladder</a> below), and these five fields are its entire documentation burden. Anything that cannot be honestly captured in these five fields does not belong at Level 0.
+A close at Alert, Subject or Scope is recorded in the alert's own record, using the <a href="/docs/documentation/templates/">alert report</a>, and it stays short. Write down the verdict, what the close rested on (the alert's own data, or who the subject is), who closed it and when, material AI use (the assistant and version, or none), and the tuning request reference. Everything the alert already says is not retyped. In a SOAR or SIEM, the alert details, the detection and the enrichment should fill themselves in; the analyst attests to what they concluded.
 
-<div class="ff-record">
-  <div class="ff-row"><span class="ff-field">1 · Alert</span><span class="ff-desc">Alert ID (or the case ID and every member alert ID), detection source, timestamp.</span></div>
-  <div class="ff-row"><span class="ff-field">2 · Pattern</span><span class="ff-desc">The pattern-library entry this matched, by ID, name and version, with its owner and current review date.</span></div>
-  <div class="ff-row"><span class="ff-field">3 · Checks</span><span class="ff-desc">The eligibility gate first, each item from its source system (asset criticality, privilege and sensitive capability, regulated-data reach); then the discriminators verified, with what was actually observed: not "matches pattern" but "extension ID on the entry, destinations within the entry's set, no credential-path reads, no persistence writes." Signer and install path are table stakes, not discriminators: they do not cover code a signed host runs. An unknown gate check ends the Level 0 close right here.</span></div>
-  <div class="ff-row"><span class="ff-field">4 · Verdict</span><span class="ff-desc">Both axes, one line of justification. Detection: true positive · false positive (logic) · false positive (data). Activity: malicious · policy violation · authorized (benign true positive) · benign-confirmed · undetermined. Only authorized and benign-confirmed can close at Level 0: malicious trips the escalation tripwire, and policy violation or undetermined moves the case to Level 1. A correct detection of authorized behavior is a <DefineTerm term="Benign True Positive" display="benign true positive" />, not a <DefineTerm term="False Positive" display="false positive" />.</span></div>
-  <div class="ff-row"><span class="ff-field">5 · Closure</span><span class="ff-desc">Closed at Level 0 (an early escalation decision); the analyst, or the automation and pattern version for a machine close; time; material AI use (assistant and version, or none); tuning ticket reference if the rule keeps firing.</span></div>
-</div>
+<a id="run-the-math-on-the-ladder-too"></a>
+## Run the math per close point
 
-In a case system, fields 1 and 2 and the gate facts should auto-populate from the alert, the pattern entry and enrichment; the analyst attests to what was observed and does not retype it. A copy-ready version lives on the [templates page](/docs/documentation/templates/#copy-ready), alongside the nine-section event report that Level 2 cases get. Try it: the <a href="/docs/exercises/#exercise-3--the-level-0-drill">Level 0 drill</a> is one alert, one pattern entry, and a five-minute timer.
+Early closes alone do not close the gap. At 3,000 alerts a day, even a four-minute close at Alert on every alert is 200 analyst-hours. The capacity check is simple enough to run on your own queue: **alerts reaching a person × Σ (share closing at each point × minutes to close there) ÷ productive minutes per analyst shift.** Using an experienced analyst's minutes from the <a href="#time-per-phase-by-experience-level">time table</a> (about 4 to close at Alert, about 15 at Subject or Scope, about 90 to run through Documentation), a 60/30/10 split across those three outcomes costs about 795 analyst-hours a day, roughly 133 six-hour productive shifts. The full worked capacity math is on <a href="/docs/measuring-triage/#capacity-math">Measuring triage</a>, and how the work splits across shifts, providers and a one-person SOC is on <a href="/docs/operating-variants/">operating variants</a>.
 
-## Run the math on the ladder too
+The volume becomes workable **before** the analyst, in three places:
 
-The ladder alone does not close the gap. At 3,000 alerts a day, even a five-minute Level 0 close on every alert is 250 analyst-hours. A 90/10 split between Level 0 and a 30-minute Level 1 is about 375 hours, roughly 47 eight-hour shifts. The capacity check is simple enough to run on your own queue: volume × level mix × minutes per level ÷ productive minutes per analyst shift. The full worked capacity math is on <a href="/docs/measuring-triage/#capacity-math">Measuring triage</a>, and how the work splits across shifts, providers and a one-person SOC is on <a href="/docs/operating-variants/">operating variants</a>.
+- **Grouping.** Alerts that are one activity seen by several sensors, or one entity inside one window, are worked together (see <a href="#correlated-cases">related alerts</a> below and <a href="/docs/alert/validation/attack-chains/">attack chains</a>).
+- **Tuning.** Known noise is tuned, suppressed, or allowed at the detection, with an owner, an expiry and a review date (see <a href="/docs/risk/false-positive/">what a benign close teaches</a> and the <a href="/docs/detection-feedback/">detection feedback loop</a>). Recurring expected activity goes to detection engineering as a tuning request, not into a list the analyst keeps.
+- **Enrichment.** Identity, asset and detection context is placed on the alert when it fires, so the analyst reads the facts instead of researching them. That moves more time than a faster close.
 
-The volume becomes workable **before** the ladder, in three places:
-
-- **Grouping.** Alerts that are one activity seen by several sensors, or one entity inside one window, become one case (see <a href="#correlated-cases">Correlated cases</a> below and <a href="/docs/alert/validation/attack-chains/">attack chains</a>).
-- **Tuning.** Known noise is tuned, suppressed, or allowlisted at the detection, with an owner, an expiry and a review date (see <a href="/docs/risk/false-positive/">what a benign close teaches</a> and the <a href="/docs/detection-feedback/">detection feedback loop</a>).
-- **Governed machine closes.** A narrow set of patterns can close by machine at Level 0 parity, under the rule below.
-
-The ladder governs the cases that survive that and reach a person.
-
-## The depth ladder
-
-<div class="ladder">
-  <div class="ladder__level" data-level="0">
-    <div class="ladder__head">
-      <span class="ladder__num">Level 0</span>
-      <h3 class="ladder__name">Pattern close</h3>
-      <span class="ladder__time">≤ 5 minutes</span>
-    </div>
-    <p class="ladder__what">For cases that match a <strong>documented known-benign pattern</strong> in the team's pattern library. The analyst validates the match, records a five-field close, and moves on. This is where the bulk of a healthy queue closes: the routine, known-benign majority the <a href="/docs/alert/validation/">Validation page</a> describes.</p>
-    <div class="ladder__cols">
-      <div>
-        <h4>What runs</h4>
-        <ul>
-          <li>Alert, compressed: confirm the alert's discriminators match the documented pattern, not just its shape</li>
-          <li>Subject and Scope, compressed: the three-item eligibility gate (asset criticality, privilege and sensitive capability, regulated-data reach), each item proven from its source system</li>
-          <li>Documentation, compressed: the <a href="#five-field">five-field record</a>, referencing the pattern by ID and version</li>
-        </ul>
-        <p class="ladder__note">The close itself is an early escalation decision, recorded in the five-field record. The rest of Escalation does not run at Level 0 unless an escalation criterion is confirmed (see Ladder rules).</p>
-      </div>
-      <div>
-        <h4>Entry criteria (all required)</h4>
-        <ul>
-          <li>A written pattern entry exists, approved by a second person, with named discriminators, an owner, a version, and a current review date</li>
-          <li>Every discriminator checks out; nothing about the alert is novel</li>
-          <li>The pattern's close volume and host spread today are within its normal range</li>
-          <li>Every other alert grouped into the same case passes too (see <a href="#correlated-cases">Correlated cases</a>)</li>
-          <li>
-            <span>The subject passes the eligibility gate, each item proven from a source system:</span>
-            <ul>
-              <li>(a) not a crown-jewel asset;</li>
-              <li>(b) not a privileged identity, and not <a href="/docs/subject/non-human-identities/#answering-who-is-behind-this">automation with deploy, signing, secrets or repository-write capability</a> (a CI runner can outrank its owner);</li>
-              <li>(c) no regulated data in reach (standing access to a store the data inventory classifies as regulated).</li>
-            </ul>
-            <strong>Unknown fails the gate.</strong>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <div class="ladder__level" data-level="1">
-    <div class="ladder__head">
-      <span class="ladder__num">Level 1</span>
-      <h3 class="ladder__name">Standard triage</h3>
-      <span class="ladder__time">~15–45 minutes</span>
-    </div>
-    <p class="ladder__what">The compressed pass for cases with <strong>no matching pattern but a bounded blast radius</strong>. Every phase still happens; several collapse into single moves.</p>
-    <div class="ladder__cols">
-      <div>
-        <h4>What runs</h4>
-        <ul>
-          <li><strong>Validate:</strong> Alert, as taught</li>
-          <li><strong>Context:</strong> Subject and Scope as one sweep, asking <em>who is this, and what can they reach?</em></li>
-          <li><strong>Investigate:</strong> Uncover narrowed to the one question the verdict turns on</li>
-          <li><strong>Decide:</strong> Risk rates the case and recommends; Escalation closes or escalates</li>
-          <li><strong>Document:</strong> as-you-go, using the <a href="/docs/documentation/templates/">alert report template</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Entry criteria</h4>
-        <ul>
-          <li>No documented pattern match, or a match with one discriminator failing</li>
-          <li>Single subject, ordinary privilege, and nothing on its face suggesting the activity touched regulated data (data merely in reach is a Scope flag, not a reason to climb)</li>
-          <li>The verdict question is answerable from telemetry you already have</li>
-        </ul>
-      </div>
-    </div>
-    <p class="ladder__note"><strong>Single subject</strong> means one primary entity named by the alert (a user, a host, or a non-human identity such as a service account, role or process), together with the sessions, devices and processes it directly used. A second independent actor, or any additional account or host the activity moved into, is a second subject; if confirmed, it is also the lateral-movement criterion. If privilege or data access stays unknown after the context sweep, record it as a visibility gap; if the unknown is material to the verdict, move to Level 2.</p>
-  </div>
-
-  <div class="ladder__level" data-level="2">
-    <div class="ladder__head">
-      <span class="ladder__num">Level 2</span>
-      <h3 class="ladder__name">Full arc</h3>
-      <span class="ladder__time">~25–80 min (senior)</span>
-    </div>
-    <p class="ladder__what">The seven phases as the chapters teach them, with the Scope → Uncover → Risk loop running until the residual risk is understood. This is what the <a href="#time-per-phase-by-experience-level">time table</a> below prices, and it is reserved for the cases that earn it.</p>
-    <div class="ladder__cols">
-      <div>
-        <h4>What runs</h4>
-        <ul>
-          <li>Alert → Subject → Scope → Uncover → Risk → Escalation → Documentation, in full</li>
-        </ul>
-      </div>
-      <div>
-        <h4>Entry criteria (any one suffices)</h4>
-        <ul>
-          <li>Anything suspicious survived Level 1 without a defensible verdict. An undetermined verdict at P3 or P4 is defensible when it closes with its gaps named, the exposure it implies removed and a reopen trigger written (<a href="/docs/cases/case-d/#escalation-a-documented-close-undetermined">Case D</a> closes this way); climb when a source exists that more depth could reach</li>
-          <li>Crown-jewel subject, privileged identity (including automation holding sensitive capability), or regulated data plausibly accessed by the activity under review</li>
-          <li>A second subject</li>
-          <li>A novel detection, or multiple alerts correlating into a chain</li>
-          <li>A spike in closes against one pattern entry</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</div>
-
-## Ladder rules
-
-<div class="ladder-rules">
-  <div class="ladder-rule">
-    <h3>The ladder is a ratchet</h3>
-    <p>Any surprise moves the case <strong>up</strong> a level, and it never slides back down mid-case. A failed discriminator at Level 0 makes it a Level 1 case; a failed gate item sends a crown-jewel subject or a privileged identity straight to Level 2. A privileged identity never earns a pattern entry, however routine its work: a recurring privileged change gets an expected-change record linked to its change ticket, which speeds the Level 2 pass without ever closing it at Level 0 (<a href="/docs/exercises/#exercise-2--the-consent-grant-in-the-migration-window">Exercise 2</a> works this way). A Level 1 context sweep that finds a second subject, a privileged account, or regulated data the activity plausibly touched makes it Level 2. A spike in closes against one pattern entry (new hosts, a new time window, many at once) is itself a Level 2 trigger: alert on close-rate anomalies per pattern, not just per alert. Down-scoping happens only between cases, never within one.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>The escalation tripwire overrides everything</h3>
-    <p>The ladder governs how much process a case gets, not when to escalate. An <a href="/docs/escalation/criteria/">escalation criterion</a> confirmed (supported at High confidence) at any level escalates immediately under the escalation tripwire and makes the case P1 whatever its cell, even from inside a five-minute Level 0 check. Suspicion refines Scope instead. Activity a control blocked or quarantined, with no execution or follow-on evidence, is contained by control: it is recorded at P3 or P4 and becomes a pattern-entry candidate, not a page. Depth and urgency are separate decisions.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>Level 0 runs on a governed pattern library, not on memory</h3>
-    <p>"I've seen this before" is not a pattern. A pattern entry is written down and governed like code: named discriminators (the checks that distinguish the benign behavior from the threat it mimics), an owner, a second person's approval before it goes live, a version history, a review date (by default every 90 days), invalidation triggers that force an immediate re-review (a rule change, a re-tagged asset group, an observed abuse), a machine-close flag, and a reversal threshold that suspends the entry automatically. A reusable schema ships as <a href="/templates/pattern-entry.md" download>pattern-entry.md</a>. Every Level 0 close references the entry and version it matched, which is what makes five-minute closes defensible instead of sloppy, and what makes a wrong pattern correctable in one place. Prefer discriminators an attacker cannot cheaply forge: exact destination match, parent process, extension or plugin ID, directory group membership. Names, paths and ports are cheap to fake, and a signer or install path does not vouch for code a signed host runs (extensions, plugins, <DefineTerm term="Model Context Protocol (MCP)" display="MCP" /> servers, package-manager scripts), so none of them is a discriminator on its own. If the same rule closes benign at Level 1 three times for the same cause within a month, write the pattern entry and file the <a href="/docs/risk/false-positive/">tuning feedback</a>.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>Level 0 is audited, not trusted</h3>
-    <p>Every week a second analyst re-verifies a random sample of Level 0 closes against raw telemetry: start at 2 to 5 percent per pattern, and at least one close per pattern. A confirmed false close suspends the pattern until its owner re-reviews it, and the result goes into the entry's false-close history; the entry's reversal threshold (by default, a single reversed close) suspends it automatically. Track closes per pattern, their host spread and the false-close rate (<a href="/docs/measuring-triage/#fast-path-health-is-level-0-earning-its-speed">fast-path health</a>); a volume spike is a reason to sample, and a sensor that goes silent is a possible tampering finding. Three Level 0 closes on the same entity in seven days force a Level 1 review. A pattern that is never sampled is not a pattern.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>Assume the pattern will be imitated</h3>
-    <p>The methodology is public, so assume an adversary knows what a pattern entry looks like and will shape activity to match one: a malicious extension running inside a signed IDE, a payload named after the backup agent, a scheduled task started in the maintenance window. The fields an imitation copies first are the cheap ones: signer, install path, process name, time of day. The discriminator that defeats it is a field the attacker cannot reproduce without giving itself away. <a href="/docs/documentation/example/#case-b">Case B's</a> draft entry PTN-031 shows the shape: the extension ID loaded from inside the signed bundle, destinations within the entry's set, no credential-path reads, no persistence writes. A malicious extension fails the first check, and almost anything worth doing with one fails another of the four. Each entry therefore records a validation test (how to generate an imitation of its benign pattern that the discriminators must still catch) and re-runs it whenever the entry changes.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>Automation moves the starting line; machines execute only at Level 0 parity</h3>
-    <p>When a <DefineTerm term="SOAR (concept)" display="SOAR" /> playbook pre-runs enrichment (identity lookups, asset criticality, sandbox verdicts), it is pre-answering Subject and Scope questions, so Level 1's context sweep starts from the enrichment output instead of from scratch. Enrichment is input to the ladder, never a verdict. Accountability is never delegated; execution may be, at Level 0 parity. A machine may close a case only when all of these hold: the pattern entry carries the machine-close flag; every discriminator is evaluated by code against an authoritative source; the eligibility gate is enforced by code, not assumed; human QA samples the machine's closes under the audit rule; reversal and miss rates are tracked; and a kill switch and a named owner exist. How to run those controls (QA rates, pause triggers, the kill switch test) is on <a href="/docs/ai-governance/#level-0-parity">Governing automated triage</a>. The record names the automation and the pattern version. Everything above Level 0 parity stays with the analyst; <a href="/docs/ai-triage/#governed-automation">AI-assisted triage</a> applies the same tier to assistants and vendor agents.</p>
-  </div>
-  <div class="ladder-rule">
-    <h3>Make the gate cheap before you make it fast</h3>
-    <p>Unknown fails the gate, so a gate the analyst must research by hand leaves Level 0 nearly empty. Define each item operationally: crown-jewel means tagged so in the asset inventory; privileged means a member of a privileged role or group in the identity provider, or automation holding deploy, signing, secrets or repository-write rights; regulated data in reach means standing access to a store the data inventory classifies as regulated. Have enrichment fetch the three facts onto the alert, and let a pattern entry pre-certify the gate for a tagged population ("applies only to hosts tagged ephemeral-runner and nonprivileged"). The analyst verifies the facts; they do not research them. The <a href="/docs/exercises/#exercise-3--the-level-0-drill">Level 0 drill</a> works this way.</p>
-  </div>
-</div>
+Automation may enrich and draft. If a team allows any automated close, it is governed on the <a href="/docs/ai-governance/">AI governance page</a>, not by this one.
 
 <a id="correlated-cases"></a>
-## Correlated cases: the case is the unit of work
+## Related alerts are worked together
 
-The queue item is a case, not an alert. Most XDR and SIEM consoles already group alerts into incidents, and a single intrusion can fire dozens of alerts that each look routine on their own. The ladder applies to the group, not to each member separately.
+An alert can be one alert or several related alerts. Most XDR and SIEM consoles already group alerts into incidents, and a single intrusion can fire dozens of alerts that each look routine on their own. The early-close decision applies to the group, not to each member separately.
 
-- **Grouping rules.** Alerts that share an entity inside one time window (the same user, host or non-human identity), share a campaign indicator, or carry the same vendor incident ID form one case.
-- **The riskiest member sets the level.** A grouped case never closes at Level 0 if any member fails eligibility or any member's discriminators fail; every member must match a pattern entry. One privileged identity in the group makes the whole case Level 2.
-- **Splitting.** A vendor-grouped incident that mixed unrelated activity gets split, with the reason recorded. Each part becomes its own case and is laddered on its own.
-- **Which verdict goes where.** Alert runs once per distinct detection. Subject and Scope run once per case. The activity verdict, the priority and the escalation decision are recorded once per case. Each member alert keeps its own detection-axis verdict (true positive, false positive (logic), or false positive (data)) so detection engineering gets per-rule feedback. "Merged into case" is a status on the member alert, not a disposition.
+- **Grouping rules.** Alerts that share an entity inside one time window (the same user, host or non-human identity), share a campaign indicator, or carry the same vendor incident ID are worked together.
+- **The weakest member decides.** The group closes early only if every member does. One member that cannot be explained at its close point moves the whole group on to Uncover.
+- **Splitting.** A vendor-grouped incident that mixed unrelated activity gets split, with the reason recorded. Each part is worked on its own.
+- **Which verdict goes where.** Alert runs once per distinct detection. Subject and Scope run once for the group. The activity verdict, the priority and the escalation decision are recorded once for the group. Each member alert keeps its own detection verdict (true positive, false positive (logic), or false positive (data)) so detection engineering gets per-rule feedback.
+- **Attached duplicates.** A duplicate or related alert that arrives while one is being worked is attached to the open alert. "Attached to an open alert" is a status, not a verdict.
 - **Scored aggregates.** When the queue item is a risk-scored aggregate (risk-based alerting, a correlation rule), treat the risk object as the primary subject, and record which contributors were judged benign so the score or the correlation rule can be tuned.
 
 The <a href="/docs/uncover/correlation/">correlation page</a> covers how the members' evidence joins into one timeline.
 
-<Callout variant="warn" title="What the ladder is not">
-The ladder is not permission to skip thinking. Level 0 without a real pattern library degrades into bulk-closing on gut feel: the exact failure mode Validation exists to prevent. The discipline is the trade: five-minute closes are earned by the written, governed pattern entry, the audit sample, the ratchet, and the escalation tripwire, not granted by the timer.
+## Early closes are sampled
+
+An early close is quick, so it is checked by someone else. Every week a second analyst re-verifies a random sample of early closes, starting at 2 to 5 percent, against the raw alert and what the business expects. A close that does not hold is reopened, and the reason goes into a tuning request or a training note. Track closes per phase and how many are reversed (<a href="/docs/measuring-triage/#early-close-health-are-early-closes-holding">early-close health</a>); a sudden spike in closes on one rule is a reason to sample more, and a sensor that goes quiet is a possible tampering finding. Three early closes on the same entity in seven days are a reason to look at that entity as a whole before the next one closes alone.
+
+<Callout variant="warn" title="Closing early is not skipping">
+An early close is a conclusion, not a shortcut around thinking. Bulk-closing on gut feel is the failure mode Validation exists to prevent. A close earns its speed from what the analyst knows about the alert and the business, the second analyst's sample, and a tuning request that makes the detection stop firing on it.
 </Callout>
 
 ## Time per phase, by experience level
 
-These are operational shift times for a full investigation, not reading times. Both ends of each range are normal. The same phase takes very different time depending on who's working it. A senior analyst who knows the detection logic, the business, and the environment may close Alert in under a minute. A new analyst in their second week may spend 15 minutes on the same alert, partly understanding the detection, partly understanding what the systems involved even *do*. The ranges below cover all three experience levels so you can recognize where you are.
+These are operational shift times for an alert that runs every phase, not reading times. Both ends of each range are normal. The same phase takes very different time depending on who's working it. A senior analyst who knows the detection logic, the business, and the environment may close Alert in under a minute. A new analyst in their second week may spend 15 minutes on the same alert, partly understanding the detection, partly understanding what the systems involved even *do*. The ranges below cover three experience levels so you can recognize where you are.
 
 {/* Rows render from src/data/time-budgets.ts, the same source that feeds
-    each chapter hero's "Full-arc time (Level 2)" chip (the experienced column). */}
+    each chapter hero's time-per-phase chip (the experienced column). */}
 <table class="time-budget">
-  <caption>Time per phase by experience level, for a full-arc (Level 2) investigation</caption>
+  <caption>Time per phase by experience level, for an alert that runs every phase</caption>
   <thead>
     <tr><th scope="col">Phase</th><th scope="col">New (0–12 mo)</th><th scope="col">Experienced (1–3 yr)</th><th scope="col">Senior (3+ yr)</th></tr>
   </thead>
@@ -218,15 +100,15 @@ These are operational shift times for a full investigation, not reading times. B
 
 These ranges are the author's practitioner estimates from one SOC's queue, not measured benchmarks. Treat them as orientation, calibrate them against your own time-in-phase data (see <a href="/docs/measuring-triage/">Measuring triage</a>), and do not use them as quotas or in performance conversations.
 
-**This table prices the full arc; most alerts never get it.** A SOC handling thousands of alerts per day cannot spend a complete seven-phase investigation on every alert, and the methodology doesn't ask it to: most of a healthy queue closes in minutes against documented known-benign patterns, and only the alerts that earn it get the full arc. The <a href="#the-depth-ladder">depth ladder</a> above decides how much of it each case gets, and the <a href="#five-field">five-field record</a> shows what a defensible five-minute close looks like.
+**This table prices an alert that runs all seven phases; most alerts never do.** A SOC handling thousands of alerts per day cannot run every phase on every alert, and the methodology does not ask it to: most of a healthy queue closes in minutes at Alert or Subject, and only the alerts that are not clearly expected go on to Uncover. <a href="#the-depth-ladder">Closing early</a> above shows where an alert can stop, and the <a href="#run-the-math-per-close-point">math per close point</a> shows what that does to the hours.
 
 ### What makes the difference between new and senior
 
 The gap between a new analyst and a senior one is rarely raw speed. It's three things.
 
-**1. Context familiarity.** A senior analyst recognizes the detection that fired before they finish reading the alert. They know which mailbox rule on which finance laptop usually triggers it, what a normal Tuesday looks like for dlin (the finance analyst whose case threads through the worked examples), and which on-call to page if the answer isn't quick. A new analyst has to assemble all of that fresh. **The fastest path to closing this gap is shift time.** Six months on the same alert queue teaches more about your environment than any course can.
+**1. Context familiarity.** A senior analyst recognizes the detection that fired before they finish reading the alert. They know which mailbox rule on which finance laptop usually triggers it, what a normal Tuesday looks like for dlin (the finance analyst in the worked examples), and which on-call to page if the answer isn't quick. A new analyst has to assemble all of that fresh. **The fastest path to closing this gap is shift time.** Six months on the same alert queue teaches more about your environment than any course can.
 
-**2. Pattern recognition for benign alerts.** Senior analysts close benign alerts faster because they have seen the same known-benign pattern 200 times. The methodology is what lets the new analyst close the *first* one defensibly, with a record the team can learn from. Read <a href="/docs/risk/false-positive/">the Risk chapter's page on benign closes</a> early (including its false-positive versus benign-true-positive fork); it is the highest-leverage page on the site for closing the speed gap.
+**2. Recognizing benign alerts.** Senior analysts close benign alerts faster because they have seen the same expected activity 200 times. The methodology is what lets the new analyst close the *first* one defensibly, with a record the team can learn from. Read <a href="/docs/risk/false-positive/">the Risk chapter's page on benign closes</a> early; it is the highest-leverage page on the site for closing the speed gap.
 
 **3. Knowing when to stop.** New analysts go down rabbit holes. (Every analyst has a story like it: two hours on a single PowerShell command that turns out to be a sysadmin's harmless inventory script.) The good news: every rabbit hole you walk out of teaches you what entering one feels like. Six months in you'll catch yourself reaching for the next log query and recognize the pattern. By year two you'll stop yourself before you start. The methodology helps by giving you explicit phase boundaries. When Uncover starts to feel open-ended, step back to Scope and ask whether the boundaries are still right.
 
@@ -234,10 +116,10 @@ These three skills compound. They are also why the time ranges in the table abov
 
 ### When you blow past the upper bound
 
-Even a senior analyst hits the upper bound sometimes. Past the top of your Alert range (20 minutes for a new analyst, 8 for an experienced one) and still unclear what the detection logic saw? That is usually a sign the alert came from a system you do not yet understand; pull in a peer or a senior analyst. Past the top of your Uncover range (two hours for a new analyst, 45 minutes for an experienced one) with no convergence? Stop and write down what you know and what you do not. Then either pull in a peer or senior analyst (or hand the case up a tier if it exceeds your mandate), or keep it open as unresolved and let Risk's priority set the clock: at P3, keep working to a named re-score trigger within 24 hours; if a high-impact subject is unresolved because evidence is missing, the case floors at P2 and escalates within 4 hours. Escalation to IR runs on the criteria and the matrix, not on elapsed time. The ranges exist so you notice these moments, not so you race against them.
+Even a senior analyst hits the upper bound sometimes. Past the top of your Alert range (20 minutes for a new analyst, 8 for an experienced one) and still unclear what the detection logic saw? That is usually a sign the alert came from a system you do not yet understand; pull in a peer or a senior analyst. Past the top of your Uncover range (two hours for a new analyst, 45 minutes for an experienced one) with no convergence? Stop and write down what you know and what you do not. Then either pull in a peer or senior analyst (or hand the alert up a tier if it exceeds your mandate), or keep it open as unresolved and let Risk's priority set the clock: at P3, keep working to a named re-score trigger within 24 hours; if a high-impact subject is unresolved because evidence is missing, the alert floors at P2 and escalates within 4 hours. Escalation to IR runs on the criteria and the matrix, not on elapsed time. The ranges exist so you notice these moments, not so you race against them.
 
 <KeyTakeaway>
-Depth is a per-case decision, made once at intake and revised only upward, and grouped alerts take the level of their riskiest member. Level 0 pattern-closes the routine majority in five minutes against a written, governed and audited pattern library. Level 1 runs the compressed pass when there is no pattern but the blast radius is bounded. Level 2 is the full arc the chapters teach, reserved for cases that earn it. The escalation tripwire cuts across all three: confirmation escalates now, from any level. And the ladder works only on the volume that survives grouping and tuning.
+Every alert runs ASSURED in order and stops where the answer is clear. Alert closes expected activity as a false positive with a tuning request. Subject or Scope closes benign activity, true or false positive. Everything else goes through Uncover, Risk, Escalation and Documentation, and a criterion confirmed in Uncover makes the alert P1 and escalates immediately. Related alerts are worked together, early closes are sampled by a second analyst, and the volume that reaches a person is cut first by grouping, tuning and enrichment.
 </KeyTakeaway>
 
 <div class="end-cta">

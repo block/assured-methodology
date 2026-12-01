@@ -51,7 +51,7 @@ Same seven phases, fewer hints than Exercise 1, on purpose. The discipline
 being trained is verification.
 
 1. **Alert.** Did the rule do its job? What verdict type is still open, and
-   which C.L.E.A.R. glossary term names it?
+   which C.L.E.A.R. glossary term names it? Can the alert close at Alert?
 
 2. **Subject → Uncover.** The change ticket looks like it explains
    everything. List every claim in the ticket you can independently verify
@@ -66,5 +66,5 @@ being trained is verification.
    waves scheduled. What artifact should this close produce so waves 4 and 5
    start from a written verification checklist instead of from scratch, and
    which two fields in it must be re-verified every wave rather than
-   assumed? (Check first: what is the lowest rung of the depth ladder this
-   subject can ever be worked at, and why?)
+   assumed? (Check first: can waves 4 and 5 close at Alert or Subject because
+   "there was a ticket", and why not?)

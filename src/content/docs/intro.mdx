@@ -38,34 +38,34 @@ The letters are the method. Each one is a question the analyst answers before mo
 
 Three things are worth knowing before you start.
 
-- **Most alerts are settled early.** Understanding what the alert is actually saying (Alert) and who it is about (Subject) is enough to close a large share of alerts before any real investigation begins: a rule that misfired on bad data, a documented benign pattern, a service account doing exactly its job. The later phases exist for the alerts those two questions cannot settle. The <a href="/docs/fast-path/">depth ladder</a> is how ASSURED keeps that early close fast and defensible.
+- **Most alerts are settled early.** Understanding what the alert is actually saying (Alert) and who it is about (Subject) is enough to close a large share of alerts before any real investigation begins: a rule that misfired on bad data, activity this business expects, a service account doing exactly its job. The later phases exist for the alerts those two questions cannot settle. <a href="/docs/fast-path/">Closing early</a> is how ASSURED keeps that early close fast and defensible.
 - **The two S's: who before where.** Subject resolves the person or system behind the activity; Scope then draws the lines around it. You cannot bound an actor you have not identified.
 - **Reaching E does not mean escalating.** E is where the close-or-escalate call is made and recorded, and closing is the more common answer. Risk rates the alert and recommends a move; E makes the call on the evidence. An alert settled at Alert or Subject still gets that call, made early and recorded the same way.
 
 The thinking traps (anchoring, confirmation bias and their relatives) have their own page, <a href="/docs/cognitive-traps/">Cognitive traps in triage</a>.
 
-<a id="case-a"></a>
+<a id="example-a"></a>
 
 ### One alert, seven questions
 
-Here is Case A, the finance-team phishing intrusion that threads through the worked examples, one row per letter. Each row says what the phase established and the evidence it rested on, so you can see what each question can (and cannot) answer on its own.
+Here is Example A, the finance-team phishing intrusion that threads through the worked examples, one row per letter. Each row says what the phase established and the evidence it rested on, so you can see what each question can (and cannot) answer on its own.
 
-<div class="table-scroll case-a-table">
+<div class="table-scroll example-a-table">
 
-| Phase | What Case A established | How it got there |
+| Phase | What Example A established | How it got there |
 |---|---|---|
-| **A** · Alert | At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: hidden, encoded PowerShell started from the Run dialog and is beaconing to a domain registered four days earlier. By 09:24 the alert is validated: a true positive, malicious, at High confidence, not contained by any control. | Alert's own validation checks, not later phases: the decoded command is a download cradle; EDR and the web proxy independently record the transfer; the beacon is still running; and the calendar and dlin's 30-day history rule out a red-team test or an IT script. |
-| **S** · Subject | dlin, her laptop and her federated cloud identity are primary. Three other finance users who received the same message stay secondary. | The identity record and the asset inventory for dlin and the laptop; the message trace for the other recipients, whose opens are not yet checked. |
-| **S** · Scope | Regulated data is in reach: dlin can read a cloud finance platform holding vendor-contact records of people in the EU. The boundary takes in the platform's audit logs, and compliance and the data protection officer are engaged. | dlin's access entitlements and the platform's data classification. Reach only: nothing is known to be accessed yet. |
-| **U** · Uncover | The stage read dlin's browser cookies, an outside address replayed her session against the platform at 10:41, and at 10:52 a second finance user opened the same lure; that chain ran without raising an alert. | Correlating EDR, identity-provider sign-in logs and the platform's audit log across the scope window. |
-| **R** · Risk | Impact High, likelihood High, confidence High: P1, with a recommendation to escalate now. | The impact and likelihood scales applied to Uncover's evidence, read off the priority matrix. |
-| **E** · Escalation | Escalate to IR at P1. Criterion 1 (confirmed malicious activity not fully contained by a control) was met at 09:24, so the <a href="/docs/escalation/criteria/">escalation tripwire</a> called for escalation then. The record shows the decision at 14:00; the worked examples show what the delay cost. | The pre-committed escalation criteria, checked against what Alert had already confirmed. |
-| **D** · Documentation | The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted. | The case record and the detection-feedback entry. |
+| **A** · Alert | At 09:11 UTC on Tuesday 3 March 2026, a <DefineTerm term="SIEM (concept)" display="SIEM" /> rule fires on dlin's finance laptop: hidden, encoded PowerShell started from the Run dialog and is beaconing to a domain registered four days earlier. By 09:16 the alert is read and understood, not yet proven: nothing in it closes it, and Alert does not escalate. It moves on. | Reading the rule and its history, the decoded command (a download cradle) and the domain's registration. Nothing is queried yet. |
+| **S** · Subject | dlin is a finance analyst on a managed finance laptop, and her federated identity reaches the cloud finance reporting platform. PowerShell is not part of her role. | The identity record and the asset inventory for dlin and the laptop. |
+| **S** · Scope | A short plan at 09:22: did the chain run and what did it reach, and who else received the email. A 72-hour window over EDR, the proxy, the identity provider and the mail gateway; regulated data in reach is flagged for later. | The plan only draws the lines. Nothing is known to be accessed yet. |
+| **U** · Uncover | At 09:24 EDR confirms the chain ran and the beacon is live: criterion 1 is met. The analyst keeps widening. The stage read dlin's browser cookies, an outside address replayed her session against the platform at 10:41, and at 10:52 a second finance user opened the same lure; that chain ran without raising an alert. Uncover ends at 13:05. | Correlating EDR, the proxy, identity-provider sign-in logs and the platform's audit log across the scope window. |
+| **R** · Risk | Impact High, likelihood High, confidence High: P1, with a recommendation to escalate now. The criteria had made it P1 at 09:24. | The impact and likelihood scales applied to Uncover's evidence, read off the priority matrix. |
+| **E** · Escalation | Escalate to IR at P1, at 14:00. A criterion confirmed in Uncover calls for going straight to Risk and escalating, so the <a href="/docs/escalation/criteria/">escalation tripwire</a> called for escalation within minutes of 09:24, 4 hours 36 minutes before it happened. The worked examples show what the delay cost. | The pre-committed escalation criteria, checked against what Uncover had confirmed. The handoff packet to IR is written here. |
+| **D** · Documentation | The record is finalized and linked to IR's report, including the detection gap: the rule's network leg read only the web proxy, so the off-network laptop never alerted. | The event report and the tuning request to detection engineering. |
 
 </div>
 
 <Callout variant="warn" title="Triage is not incident response">
-Triage produces the close-or-escalate **decision**; IR runs the **response** once a case is escalated. They are different jobs even when one person does both: on a small team, the escalation decision is the moment you change hats, and it still deserves a written handoff to your future self. **<a href="/docs/escalation/triage-vs-ir/">Triage vs. IR</a>** draws the full line.
+Triage produces the close-or-escalate **decision**; IR runs the **response** once an alert is escalated. They are different jobs even when one person does both: on a small team, the escalation decision is the moment you change hats, and it still deserves a written handoff to your future self. **<a href="/docs/escalation/triage-vs-ir/">Triage vs. IR</a>** draws the full line.
 </Callout>
 
 <div class="intro-section-head">
@@ -109,7 +109,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
     <li>Rate impact and likelihood with a stated confidence.</li>
     <li>Make and record the close-or-escalate decision.</li>
     <li>Leave a record a reviewer can reconstruct without you.</li>
-    <li>Run the <a href="/docs/fast-path/">depth ladder</a>, including a five-minute Level 0 close you can defend.</li>
+    <li><a href="/docs/fast-path/">Close early</a> where the answer is clear, including a five-minute close at Alert you can defend.</li>
   </ol>
 </div>
 
@@ -255,7 +255,7 @@ Triage produces the close-or-escalate **decision**; IR runs the **response** onc
 
 Three aims, none of them measured yet; <a href="/docs/development/">Development and evidence</a> says what has and has not been established.
 
-- **Strategic automation:** enrichment, correlation and assembling the scoring inputs can be handed to tooling, while the phase boundaries keep human judgment where it is needed. Accountability is never delegated. Execution may be, at Level 0 parity, under the conditions on the <a href="/docs/ai-triage/">AI-assisted triage page</a>.
+- **Strategic automation:** enrichment, correlation and assembling the scoring inputs can be handed to tooling, while the phase boundaries keep human judgment where it is needed. Accountability is never delegated. Execution may be, for a governed automated close, under the conditions on the <a href="/docs/ai-triage/">AI-assisted triage page</a>.
 - **Process consistency:** two analysts working the same alert produce outputs a reviewer can compare line by line, because the inputs and deliverables are named.
 - **Scales with the team:** nothing in the phase structure assumes a team size or a tool stack. A one-person SOC runs all seven phases itself; a multi-shift team passes the Documentation record between shifts. <a href="/docs/operating-variants/">Operating variants</a> covers solo SOCs, shift handovers and provider-run queues.
 

@@ -1,7 +1,7 @@
 ---
 title: "Regulatory clock card"
 description: "A recognition table for the notification clocks a triage analyst can start: GDPR, UK GDPR, NIS2, DORA, the Cyber Resilience Act, SEC 8-K and Regulation S-P, the FTC Safeguards Rule, the US banking 36-hour rule, NYDFS 500.17, HIPAA, DFARS, US state laws, card brands, contracts, CERT-In and CIRCIA's status. What starts each clock, the first deadline, who decides, and the primary source, with a law-as-of date."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -28,11 +28,11 @@ Whether a regime applies depends on jurisdiction, contracts and your organizatio
 
 ## How to use this page
 
-[Regulatory boundaries](/docs/scope/regulatory/) teaches the four moves: recognize, commit the timestamps, preserve, get the owner in. This page is the lookup table behind the first two. Use it in three steps.
+[Regulatory boundaries](/docs/scope/regulatory/) teaches four steps: recognize, commit the timestamps, preserve, get the owner in. This page is the lookup table behind the first two. Use it in three steps.
 
-1. **Recognize.** Match what you can see in the case (the "What you see" column) against the rows. A plausible match is enough. You are flagging a candidate, not deciding applicability.
+1. **Recognize.** Match what you can see in the alert and what Uncover has found so far (the "What you see" column) against the rows. A plausible match is enough. You are flagging a candidate, not deciding applicability.
 2. **Flag.** Record the regime, the data class or trigger, the candidate start timestamp in UTC, and the owner you engaged and when, in the [regulatory flags block](#flags-block). Your timestamp is a candidate; the owner decides which moment counts.
-3. **Route.** Engage the owner in the "Decision owner" column. For any clock measured in hours, that means the same hour, through the paging path in the [escalation protocols](/docs/escalation/protocols/), not a ticket for the morning.
+3. **Route.** Engage the owner in the "Decision owner" column once Uncover shows the regulated data was plausibly reached by the activity, and no later than Escalation. At Scope, regulated data in reach is only a flag in the plan: it raises urgency, and it escalates nothing by itself. For any clock measured in hours, routing means the same hour, through the paging path in the [escalation protocols](/docs/escalation/protocols/), not a note for the morning.
 
 Four things stay outside the analyst's job: deciding that a regime applies, deciding that notification is required, contacting a regulator or law enforcement, and calling anything a "breach" in the record. The last one is a legal conclusion; write what you observed (see [writing for discovery](/docs/documentation/standards/#discovery)).
 
@@ -103,7 +103,7 @@ For every other state, use a maintained tracker through counsel: the [Privacy Ri
 
 ### Contractual, card-brand and insurance clocks
 
-These are not statutes, and they are often the shortest clock in the case.
+These are not statutes, and they are often the shortest clock in an incident.
 
 | Clock | What you see | Clock starts at | First deadline | Decision owner |
 |---|---|---|---|---|
@@ -128,7 +128,7 @@ These are not statutes, and they are often the shortest clock in the case.
 
 One event can start several clocks, each with its own start, deadline and owner. They run at the same time, not in sequence, and none of them waits for the investigation to finish. The SOC does not track the clocks; it keeps the timestamp record every clock owner will draw on.
 
-[Case A, the finance-team intrusion](/docs/scope/example/#case-a), shows the pattern. At 09:42 UTC the analyst recognizes that the compromised user can reach a cloud finance reporting platform holding personal data of vendor contacts in the EU and possibly card data. At 09:45, compliance and the DPO are in the case.
+[Example A, the finance-team intrusion](/docs/scope/example/#example-a), shows the pattern. At 09:42 UTC the analyst recognizes that the compromised user can reach a cloud finance reporting platform holding personal data of vendor contacts in the EU and possibly card data, and flags it in the Scope plan. The owners come in when Uncover shows the platform was actually reached.
 
 | Candidate clock | What the analyst recorded | Who decides and tracks it |
 |---|---|---|
@@ -141,7 +141,7 @@ Three rules keep parallel clocks from colliding.
 
 - **The shortest clock sets the pace.** If any candidate clock is measured in hours (CERT-In, DORA, NIS2, NYDFS's ransom notice, a 24-hour contract), every owner is engaged in that window, not only the one whose clock it is.
 - **One timestamp record, many readers.** Record each candidate start once, in UTC, with what you knew at that moment. Each owner reads the same record and decides which moment counts for their regime.
-- **Each clock has one named owner.** The [handoff packet](/docs/escalation/handoff/) carries the flags and the owners engaged, so incident response inherits the clocks with the case and nobody assumes someone else filed.
+- **Each clock has one named owner.** The [handoff packet](/docs/escalation/handoff/) carries the flags and the owners engaged, so incident response inherits the clocks with the incident and nobody assumes someone else filed.
 
 ---
 
@@ -157,13 +157,13 @@ A payment starts its own clocks: NYDFS 500.17 (24 hours, then a 30-day written e
 
 ### Child sexual abuse material
 
-Stop. Do not view it further, copy, download or forward it, even to a colleague or into the case. Record only the metadata the tooling already shows (location, hash, time), and route it to counsel and the organization's legal reporting channel. In the US, providers of electronic communication or remote computing services must report apparent child sexual abuse material to NCMEC's CyberTipline ([18 U.S.C. §2258A](https://www.law.cornell.edu/uscode/text/18/2258A)), and the report is treated as a request to preserve for one year. Counsel decides whether that duty applies to you. The analyst is rotated off the case and offered support (see [cognitive traps](/docs/cognitive-traps/)).
+Stop. Do not view it further, copy, download or forward it, even to a colleague or into the alert's record. Record only the metadata the tooling already shows (location, hash, time), and route it to counsel and the organization's legal reporting channel. In the US, providers of electronic communication or remote computing services must report apparent child sexual abuse material to NCMEC's CyberTipline ([18 U.S.C. §2258A](https://www.law.cornell.edu/uscode/text/18/2258A)), and the report is treated as a request to preserve for one year. Counsel decides whether that duty applies to you. The analyst is rotated off the work and offered support (see [cognitive traps](/docs/cognitive-traps/)).
 
 ---
 
 <h2 id="flags-block">The regulatory flags block</h2>
 
-This page feeds one field, the <DefineTerm term="Regulatory Flags Block" display="regulatory flags block" />. The [event report](/templates/event-report.md) and the [handoff packet](/templates/handoff-packet.md) carry the same block, so the flags travel with the case. Under the table, three lines carry what the owner needs before deciding on notice: the estimated affected individuals and their jurisdictions; the preservation or legal-hold status and its scope; and counsel's handling instructions for the record (labeling, channel, distribution). Write "unknown" or "none yet" rather than leaving a line blank.
+This page feeds one field, the <DefineTerm term="Regulatory Flags Block" display="regulatory flags block" />. The [event report](/templates/event-report.md) and the [handoff packet](/templates/handoff-packet.md) carry the same block, so the flags travel with the alert. Under the table, three lines carry what the owner needs before deciding on notice: the estimated affected individuals and their jurisdictions; the preservation or legal-hold status and its scope; and counsel's handling instructions for the record (labeling, channel, distribution). Write "unknown" or "none yet" rather than leaving a line blank.
 
 ```text
 ### Regulatory flags (optional, when regulated data is plausibly involved)
@@ -180,18 +180,18 @@ This page feeds one field, the <DefineTerm term="Regulatory Flags Block" display
 - Counsel handling instructions (labeling, channel, distribution), if any:
 ```
 
-<Reveal summary="The block, filled in for Case A at the end of Scope" variant="example">
+<Reveal summary="The block, filled in for Example A at the end of Scope" variant="example">
 
 | Regime | Data class and trigger observed | Candidate awareness or trigger timestamp (UTC) | Owner engaged (who), at (UTC) | Owner's decision |
 |---|---|---|---|---|
-| GDPR Art. 33 | Personal data of vendor contacts in the EU on the cloud finance reporting platform. Reach only: no platform activity seen | 09:42 (regulated data recognized in reach) | DPO, 09:45 | Pending; DPO to reassess on any platform finding |
-| Card-brand rules (PCI DSS) | Card data, *if* the platform touches it (unconfirmed) | 09:42 | Compliance (acquirer-relationship owner), 09:45 | Pending: compliance confirming whether the platform is in PCI scope |
+| GDPR Art. 33 | Personal data of vendor contacts in the EU on the cloud finance reporting platform. Reach only: no platform activity seen | 09:42 (regulated data recognized in reach) | Not yet; engaged when Uncover shows platform access | Pending; DPO to reassess on any platform finding |
+| Card-brand rules (PCI DSS) | Card data, *if* the platform touches it (unconfirmed) | 09:42 | Not yet; compliance (acquirer-relationship owner) engaged with the DPO | Pending: compliance to confirm whether the platform is in PCI scope |
 
 - Estimated affected individuals and their jurisdictions: unknown; no platform record has been seen accessed. EU vendor contacts are in reach.
 - Preservation or legal-hold status and scope: technical preservation only (the script and its hash, the RunMRU export, proxy-log cleanup paused, platform audit logs held past rotation). No legal hold yet; whether one is needed is counsel's call.
 - Counsel handling instructions: none yet.
 
-A documented "none" belongs in the record too. [Case B](/docs/scope/example/#case-b) records "no regulated data in reach; source code is sensitive but not regulated", which is a regulatory boundary as real as Case A's.
+A documented "none" belongs in the record too. [Example B](/docs/scope/example/#example-b) records "no regulated data in reach; source code is sensitive but not regulated", which is a regulatory boundary as real as Example A's.
 
 </Reveal>
 
@@ -209,7 +209,7 @@ All checked October 13, 2026.
 - **Elsewhere:** [CERT-In Directions No. 20(3)/2022](https://www.cert-in.org.in/PDF/CERT-In_Directions_70B_28.04.2022.pdf). Australia, Department of Home Affairs [ransomware payment reporting factsheet](https://www.homeaffairs.gov.au/cyber-security-subsite/files/factsheet-ransomware-payment-reporting.pdf).
 
 <KeyTakeaway>
-Recognize, flag, route. Match what the case shows against the table, record each candidate start in UTC with what you knew at the time, and get every owner in within the window of the shortest clock. Clocks start at awareness, discovery, suspicion, a determination, or a payment, and several of them run in hours. Notification is decided by privacy, legal and compliance; the speed at which they hear about it is decided in triage.
+Recognize, flag, route. Match what the alert shows against the table, record each candidate start in UTC with what you knew at the time, and get every owner in within the window of the shortest clock. Clocks start at awareness, discovery, suspicion, a determination, or a payment, and several of them run in hours. Notification is decided by privacy, legal and compliance; the speed at which they hear about it is decided in triage.
 </KeyTakeaway>
 
 <ContinueCard

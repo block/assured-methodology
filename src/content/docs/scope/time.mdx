@@ -1,7 +1,7 @@
 ---
 title: "Time boundaries"
 description: "Historical review windows, real-time investigation, and retention limits. When the investigation starts and stops."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -25,11 +25,11 @@ import "@/styles/pages/scope.css";
 <div class="time-types">
   <div class="time-card">
     <h3>Lookback window (historical)</h3>
-    <p>Looking backward from the alert. How far back the investigation pulls evidence. Short windows (hours to a day) work for fast-moving attacks like ransomware staging. Longer windows (weeks to months) are needed for slow-burn insider cases or campaigns that establish persistence over time.</p>
+    <p>Looking backward from the alert. How far back the investigation pulls evidence. Short windows (hours to a day) work for fast-moving attacks like ransomware staging. Longer windows (weeks to months) are needed for slow-burn insider activity or campaigns that establish persistence over time.</p>
   </div>
   <div class="time-card">
     <h3>Forward window (live)</h3>
-    <p>From the alert until containment or close: what you watch as it happens, so that new activity, scheduled execution, or attacker reaction is caught while the case is open. It shapes how quickly the handoff to incident response needs to be ready.</p>
+    <p>From the alert until containment or close: what you watch as it happens, so that new activity, scheduled execution, or attacker reaction is caught while the alert is open. It shapes how quickly an escalation to incident response could need to be ready.</p>
   </div>
 </div>
 
@@ -61,7 +61,7 @@ import "@/styles/pages/scope.css";
   <div class="window-row">
     <span class="window-row__label">Slow-burn insider</span>
     <span class="window-row__value">Last 3 to 12 months</span>
-    <p>The trajectory is what reveals the case. A short window will not capture the gradual deviation.</p>
+    <p>The trajectory is what reveals the activity. A short window will not capture the gradual deviation.</p>
   </div>
   <div class="window-row">
     <span class="window-row__label">Espionage / edge-device intrusion</span>
@@ -70,10 +70,10 @@ import "@/styles/pages/scope.css";
   </div>
 </div>
 
-These ranges are starting points, not measurements. Published incident data shows why they spread so widely: M-Trends 2026 reports a 14-day global median <DefineTerm term="Dwell Time" display="dwell time" /> and 122 days for cyber-espionage intrusions, while CrowdStrike's 2026 Global Threat Report puts average eCrime breakout at 29 minutes. Recalibrate against your own case history each year.
+These ranges are starting points, not measurements. Published incident data shows why they spread so widely: M-Trends 2026 reports a 14-day global median <DefineTerm term="Dwell Time" display="dwell time" /> and 122 days for cyber-espionage intrusions, while CrowdStrike's 2026 Global Threat Report puts average eCrime breakout at 29 minutes. Recalibrate against your own alert history each year.
 
 <Callout variant="info" title="Retention is a real constraint">
-The window the analyst chooses is bounded by what the SOC actually retains. If retention is 30 days and the case calls for a 6-month look, the investigation has to acknowledge that gap rather than pretend it does not exist. Document the retention limit as part of the Scope output.
+The window the analyst chooses is bounded by what the SOC actually retains. If retention is 30 days and the alert calls for a 6-month look, the investigation has to acknowledge that gap rather than pretend it does not exist. Note the retention limit in the plan.
 </Callout>
 
 ### Four elements of a defensible historical review
@@ -150,7 +150,7 @@ It is rarely feasible to maintain continuous visibility across the entire enviro
   </div>
   <div class="priority-card">
     <h4>Systems with elevated access</h4>
-    <p>Domain controllers, identity providers, cloud control planes, key vaults. If they were touched during the alert window, they get real-time eyes. This applies whether the system is primary or secondary: a touched control-plane system gets real-time monitoring even when its investigation depth is baseline-only.</p>
+    <p>Domain controllers, identity providers, cloud control planes, key vaults. If they were touched during the alert window, they get real-time eyes. This applies whether the system is primary or secondary: a touched control-plane system gets real-time monitoring even when it is only getting a baseline comparison.</p>
   </div>
   <div class="priority-card">
     <h4>Anomalous-after-the-alert hosts</h4>
@@ -160,12 +160,12 @@ It is rarely feasible to maintain continuous visibility across the entire enviro
 
 ### Operational considerations
 
-- **Coverage model.** In an 8/5 SOC, Scope must decide before end of shift who watches the forward window overnight (on-call, MDR, or automated containment rules) and write that into the handoff (see [what transfers](/docs/operating-variants/#what-transfers) at a shift handover). In a 24/7 SOC, name the shift that inherits the watch.
+- **Coverage model.** In an 8/5 SOC, Scope must decide before end of shift who watches the forward window overnight (on-call, MDR, or automated containment rules) and write that in the plan (see [what transfers](/docs/operating-variants/#what-transfers) at a shift handover). In a 24/7 SOC, name the shift that inherits the watch.
 - **<DefineTerm term="Containment" /> timing.** A few actions (isolating a host, disabling an account, terminating a session) may be on your SOC's written list of pre-authorized immediate actions; everything else waits for <DefineTerm term="Incident Response" display="incident response" />. Scope does not grant that authority. It records which pre-authorized actions apply to the in-scope entities, and what has to be preserved before any of them runs (volatile evidence, and the artifacts the action would destroy), so they are ready if the playbook's trigger is met. Preserve before you contain: the order of operations is on [Preserve before you contain](/docs/escalation/preserve/), and the authority question on [containment authority](/docs/escalation/triage-vs-ir/).
-- **Time-boxing.** Open-ended investigations consume resources without producing results. Scope sets a soft deadline at which the case is reassessed (converge, re-scope, or report "still investigating" to whoever owns the clock) even if not every thread has been chased: for example, a first convergence check 45 minutes into Uncover (10:35 UTC in [Case A](/docs/scope/example/#case-a)). Typical full-arc phase times (diagnostic ranges, not quotas) are in the [time-per-phase table](/docs/fast-path/#time-per-phase-by-experience-level); alerts that do not earn a full Scope take the [fast path](/docs/fast-path/).
+- **Time-boxing.** Open-ended investigations consume resources without producing results. Scope sets a soft deadline at which the alert is reassessed (converge, re-scope, or report "still investigating" to whoever owns the clock) even if not every thread has been chased: for example, a first convergence check 45 minutes into Uncover (10:35 UTC in [Example A](/docs/scope/example/#example-a)). Typical phase times (diagnostic ranges, not quotas) are in the [time-per-phase table](/docs/fast-path/#time-per-phase-by-experience-level), and [closing early](/docs/fast-path/) covers alerts that need no full plan.
 
 <KeyTakeaway>
-The right window depends on the threat: hours to a day for fast-moving attacks, 3-12 months for insider and slow-burn cases (with the most recent 60-90 days examined in full detail against the older baseline). Choose it deliberately, document why, and move it only on documented extension triggers, not curiosity.
+The right window depends on the threat: hours to a day for fast-moving attacks, 3-12 months for insider and slow-burn activity (with the most recent 60-90 days examined in full detail against the older baseline). Choose it deliberately, note why, and move it only on a stated extension trigger, not curiosity.
 </KeyTakeaway>
 
 <ContinueCard

@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assured-methodology.vercel.app/templates/schema/alert-report.schema.json",
   "title": "Alert report",
-  "description": "The core alert report for Level 1 cases. Risk records the cell, band, confidence and a recommended move; the Escalation section records the decision.",
+  "description": "The record of one alert, short by design, and its close record. Alert, Subject and Scope are mental steps, so only what the alert does not already say is written down. Risk records the cell, band, confidence and a recommended move; the Escalation section records the decision.",
   "x-assured-template": "alert-report.md",
   "type": "object",
   "properties": {
-    "eventTitleAndIdentifier": {
-      "x-assured-section": "Event title and identifier",
+    "alert": {
+      "x-assured-section": "Alert",
       "type": "object",
       "properties": {
         "title": {
@@ -15,87 +15,47 @@
           "type": "string",
           "description": "Title"
         },
-        "caseId": {
-          "x-assured-prompt": "Case ID",
-          "$ref": "assured-vocabulary.schema.json#/$defs/caseId",
-          "description": "Case ID: CASE-YYYYMMDD-NNN"
+        "alertId": {
+          "x-assured-prompt": "Alert ID",
+          "$ref": "assured-vocabulary.schema.json#/$defs/alertIds",
+          "description": "Alert ID (every related alert ID, when several are worked together)"
+        },
+        "reopensAlert": {
+          "x-assured-prompt": "Reopens alert",
+          "type": "string",
+          "description": "Reopens alert (optional: the ID of the earlier closed alert)"
         },
         "relatedIncidentId": {
           "x-assured-prompt": "Related incident ID",
           "$ref": "assured-vocabulary.schema.json#/$defs/incidentId",
-          "description": "Related incident ID (only if declared): INC-YYYYMMDD-NNN"
-        },
-        "reopensCase": {
-          "x-assured-prompt": "Reopens case",
-          "$ref": "assured-vocabulary.schema.json#/$defs/caseId",
-          "description": "Reopens case (optional: the prior case ID, when this alert reopens a closed case)"
+          "description": "Related incident ID (optional: only if the alert escalated and an incident was declared)"
         },
         "analyst": {
           "x-assured-prompt": "Analyst",
           "type": "string",
           "description": "Analyst"
         },
-        "depthLevel": {
-          "x-assured-prompt": "Depth level",
-          "$ref": "assured-vocabulary.schema.json#/$defs/depth",
-          "description": "Depth level (0 / 1 / 2), and any upward moves with their reason (a case moves up the ladder, never down)"
-        },
-        "groupedAlerts": {
-          "x-assured-prompt": "Grouped alerts",
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "description": "Grouped alerts (optional: every member alert ID, when several alerts form this one case; the riskiest member sets the level)"
-        },
-        "distribution": {
-          "x-assured-prompt": "Distribution",
-          "$ref": "assured-vocabulary.schema.json#/$defs/distribution",
-          "description": "Distribution (optional: TLP, the Traffic Light Protocol, and any need-to-know limits)"
-        },
-        "regulatoryFlags": {
-          "x-assured-prompt": "Regulatory flags",
-          "type": "string",
-          "description": "Data classes plausibly involved, candidate awareness timestamp, owner engaged."
-        },
-        "materialAiUse": {
-          "x-assured-prompt": "Material AI use",
-          "$ref": "assured-vocabulary.schema.json#/$defs/materialAiUse",
-          "description": "Material AI use (assistant and version, and which sections began as AI drafts; \"none\" if unassisted)"
-        }
-      },
-      "required": [
-        "title",
-        "caseId",
-        "relatedIncidentId",
-        "analyst",
-        "depthLevel",
-        "materialAiUse"
-      ]
-    },
-    "detectionTimestampAndSource": {
-      "x-assured-section": "Detection timestamp and source",
-      "type": "object",
-      "properties": {
         "detected": {
           "x-assured-prompt": "Detected",
           "$ref": "assured-vocabulary.schema.json#/$defs/utc",
           "description": "Detected (UTC)"
         },
-        "localTime": {
-          "x-assured-prompt": "Local time",
-          "type": "string",
-          "description": "Local time (optional)"
-        },
-        "detectionSource": {
-          "x-assured-prompt": "Detection source",
-          "type": "string",
-          "description": "Detection source (tool or control, e.g. EDR / SIEM / CSPM)"
-        },
-        "detectionRule": {
-          "x-assured-prompt": "Detection rule",
-          "$ref": "assured-vocabulary.schema.json#/$defs/ruleRef",
-          "description": "Detection rule (name, ID, and version)"
+        "detectionSourceAndRule": {
+          "x-assured-prompt": "Detection source and rule",
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string"
+            },
+            "rule": {
+              "$ref": "assured-vocabulary.schema.json#/$defs/ruleRef"
+            }
+          },
+          "required": [
+            "source",
+            "rule"
+          ],
+          "description": "Detection source and rule (tool or control, rule name, ID and version)"
         },
         "intakeChannel": {
           "x-assured-prompt": "Intake channel",
@@ -111,123 +71,106 @@
                 "provider escalation",
                 "internal referral"
               ]
-            },
-            "sourceGrade": {
-              "type": "string",
-              "description": "How reliable the reporter or source is (optional)."
             }
           },
-          "required": ["channel"],
-          "description": "Intake channel (detection / user report / external notification / bug-bounty report / hunt finding / provider escalation / internal referral) and source grade (optional)"
+          "required": [
+            "channel"
+          ],
+          "description": "Intake channel (detection / user report / external notification / bug-bounty report / hunt finding / provider escalation / internal referral)"
         },
-        "received": {
-          "x-assured-prompt": "Received",
-          "type": "object",
-          "properties": {
-            "organizationReceived": {
-              "$ref": "assured-vocabulary.schema.json#/$defs/utc"
-            },
-            "socReceived": {
-              "$ref": "assured-vocabulary.schema.json#/$defs/utc"
-            },
-            "receivedBy": {
-              "type": "string"
-            }
-          },
-          "required": ["socReceived", "receivedBy"],
-          "description": "Received (UTC): when the report or notice reached the organization, when it reached the SOC, and who received it"
-        }
-      },
-      "required": ["detected", "detectionSource", "detectionRule", "received"]
-    },
-    "activitySummary": {
-      "x-assured-section": "Activity summary",
-      "type": "string",
-      "minLength": 1
-    },
-    "initialTriageOutcome": {
-      "x-assured-section": "Initial triage outcome",
-      "type": "object",
-      "properties": {
-        "classificationDetectionAxis": {
-          "x-assured-prompt": "Classification, detection axis",
-          "$ref": "assured-vocabulary.schema.json#/$defs/detectionVerdict",
-          "description": "Classification, detection axis"
-        },
-        "classificationActivityAxis": {
-          "x-assured-prompt": "Classification, activity axis",
-          "$ref": "assured-vocabulary.schema.json#/$defs/activityVerdict",
-          "description": "Classification, activity axis"
-        },
-        "justification": {
-          "x-assured-prompt": "Justification",
+        "whatTheRuleLooksFor": {
+          "x-assured-prompt": "What the rule looks for, and why it fired",
           "type": "string",
-          "description": "Justification"
+          "description": "What the rule looks for, and why it fired"
         },
-        "hypothesisLedger": {
-          "x-assured-section": "Hypothesis ledger (optional)",
-          "type": "object",
-          "properties": {
-            "attAndCkTechniques": {
-              "x-assured-prompt": "ATT&CK techniques, if mapped",
-              "$ref": "assured-vocabulary.schema.json#/$defs/attackMapping",
-              "description": "ATT&CK techniques, if mapped (with the ATT&CK version, e.g. Enterprise v19)"
-            },
-            "rows": {
-              "x-assured-columns": [
-                "Hypothesis",
-                "Status (leading / rejected / open)",
-                "Deciding evidence",
-                "Confidence"
-              ],
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "hypothesis": {
-                    "x-assured-column": "Hypothesis",
-                    "type": "string"
-                  },
-                  "status": {
-                    "x-assured-column": "Status (leading / rejected / open)",
-                    "enum": ["leading", "rejected", "open"]
-                  },
-                  "decidingEvidence": {
-                    "x-assured-column": "Deciding evidence",
-                    "type": "string"
-                  },
-                  "confidence": {
-                    "x-assured-column": "Confidence",
-                    "$ref": "assured-vocabulary.schema.json#/$defs/confidence"
-                  }
-                }
-              }
-            }
-          }
+        "decodedOrLookedUp": {
+          "x-assured-prompt": "Decoded or looked up",
+          "type": "string",
+          "description": "Decoded or looked up (optional: anything decoded, deobfuscated or looked up that the alert did not state)"
+        },
+        "materialAiUse": {
+          "x-assured-prompt": "Material AI use",
+          "$ref": "assured-vocabulary.schema.json#/$defs/materialAiUse",
+          "description": "Material AI use (assistant and version, and which sections began as AI drafts; \"none\" if unassisted)"
         }
       },
       "required": [
-        "classificationDetectionAxis",
-        "classificationActivityAxis",
-        "justification"
+        "title",
+        "alertId",
+        "analyst",
+        "detected",
+        "detectionSourceAndRule",
+        "intakeChannel",
+        "whatTheRuleLooksFor",
+        "materialAiUse"
       ]
     },
-    "affectedSystems": {
-      "x-assured-section": "Affected systems",
+    "subject": {
+      "x-assured-section": "Subject",
       "type": "object",
       "properties": {
-        "items": {
-          "x-assured-list": "bulleted",
+        "whoOrWhat": {
+          "x-assured-prompt": "Who or what, and the asset's criticality",
+          "type": "string",
+          "description": "Who or what, and the asset's criticality (user or service account, role, what the account or host is, owner, criticality)"
+        }
+      },
+      "required": [
+        "whoOrWhat"
+      ]
+    },
+    "scope": {
+      "x-assured-section": "Scope",
+      "type": "object",
+      "properties": {
+        "questionsToAnswer": {
+          "x-assured-prompt": "Questions to answer",
           "type": "array",
           "items": {
             "type": "string"
-          }
+          },
+          "description": "Questions to answer"
+        },
+        "timeWindowSourcesAndTools": {
+          "x-assured-prompt": "Time window, sources and tools",
+          "type": "string",
+          "description": "Time window, sources and tools"
         }
-      },
-      "required": ["items"]
+      }
     },
-    "riskAssessment": {
-      "x-assured-section": "Risk assessment",
+    "uncover": {
+      "x-assured-section": "Uncover",
+      "type": "object",
+      "properties": {
+        "findings": {
+          "x-assured-columns": [
+            "Finding",
+            "Source and query (evidence)"
+          ],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "finding": {
+                "x-assured-column": "Finding",
+                "type": "string"
+              },
+              "sourceAndQuery": {
+                "x-assured-column": "Source and query (evidence)",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "attAndCkTechniques": {
+          "x-assured-prompt": "ATT&CK techniques, if mapped",
+          "$ref": "assured-vocabulary.schema.json#/$defs/attackMapping",
+          "description": "ATT&CK techniques, if mapped (optional, with the ATT&CK version, e.g. Enterprise v19)"
+        }
+      }
+    },
+    "risk": {
+      "x-assured-section": "Risk",
       "x-assured-phase": "risk",
       "type": "object",
       "properties": {
@@ -257,7 +200,10 @@
               "$ref": "assured-vocabulary.schema.json#/$defs/priorityBand"
             }
           },
-          "required": ["cell", "band"],
+          "required": [
+            "cell",
+            "band"
+          ],
           "description": "Matrix cell (impact / likelihood) and priority (P1-P4)"
         },
         "recommendedMove": {
@@ -272,7 +218,9 @@
               "description": "For keep-working: the named finding that would raise or lower the priority."
             }
           },
-          "required": ["move"],
+          "required": [
+            "move"
+          ],
           "description": "Recommended move (close, escalate, or keep working to a named re-score trigger)"
         }
       },
@@ -284,48 +232,7 @@
         "recommendedMove"
       ]
     },
-    "actionsTaken": {
-      "x-assured-section": "Actions taken",
-      "type": "object",
-      "properties": {
-        "rows": {
-          "x-assured-columns": [
-            "Timestamp (UTC)",
-            "Actor",
-            "Action taken",
-            "Rationale",
-            "Outcome / result"
-          ],
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "timestamp": {
-                "x-assured-column": "Timestamp (UTC)",
-                "$ref": "assured-vocabulary.schema.json#/$defs/utc"
-              },
-              "actor": {
-                "x-assured-column": "Actor",
-                "type": "string"
-              },
-              "actionTaken": {
-                "x-assured-column": "Action taken",
-                "type": "string"
-              },
-              "rationale": {
-                "x-assured-column": "Rationale",
-                "type": "string"
-              },
-              "outcomeResult": {
-                "x-assured-column": "Outcome / result",
-                "type": "string"
-              }
-            }
-          }
-        }
-      }
-    },
-    "escalationDecisionAndFinal": {
+    "escalationAndFinalDisposition": {
       "x-assured-section": "Escalation and final disposition",
       "x-assured-phase": "escalation",
       "x-assured-e-rule": true,
@@ -345,7 +252,10 @@
               "type": "string"
             }
           },
-          "required": ["escalated", "why"],
+          "required": [
+            "escalated",
+            "why"
+          ],
           "description": "E's close-or-escalate decision, to whom, and why (or why not)."
         },
         "decidedByAt": {
@@ -354,27 +264,45 @@
           "properties": {
             "decidedBy": {
               "type": "string",
-              "description": "The person (or, for a Level 0 machine close, the automation and its named owner) who made the close-or-escalate decision."
+              "description": "The person who made the close-or-escalate decision."
             },
             "decidedAt": {
               "$ref": "assured-vocabulary.schema.json#/$defs/utc"
             }
           },
-          "required": ["decidedBy", "decidedAt"],
+          "required": [
+            "decidedBy",
+            "decidedAt"
+          ],
           "description": "Decided by, at (UTC)"
+        },
+        "phaseClosedOrEscalatedAt": {
+          "x-assured-prompt": "Phase it closed or escalated at",
+          "enum": [
+            "Alert",
+            "Subject",
+            "Scope",
+            "Risk"
+          ],
+          "description": "Phase it closed or escalated at (Alert / Subject / Scope / Risk)"
         },
         "escalationBasisIfEscalated": {
           "x-assured-prompt": "Escalation basis, if escalated",
           "$ref": "assured-vocabulary.schema.json#/$defs/escalationBasis",
           "description": "Escalation basis, if escalated (confirmed criterion under the escalation tripwire / matrix cell at P1 or P2 / operational route such as capacity)"
         },
+        "handoffPacket": {
+          "x-assured-prompt": "Handoff packet, if escalated",
+          "type": "string",
+          "description": "Handoff packet, if escalated (link)"
+        },
         "closureJustificationIfClosed": {
           "x-assured-prompt": "Closure justification, if closed",
           "type": "string",
-          "description": "The closure check: no criterion confirmed or suspected; the cell allows it; no persistence or credential access seen; the case's own alternatives checked clean; gaps bounded."
+          "description": "The closure check: no criterion confirmed or suspected; the cell allows it, when Risk ran; no persistence or credential access seen; the alert's own alternatives checked clean; gaps bounded."
         },
         "gapsAndTheCondition": {
-          "x-assured-prompt": "Gaps, and the condition that would reopen the case",
+          "x-assured-prompt": "Gaps, and the condition that would reopen the alert",
           "type": "object",
           "properties": {
             "gaps": {
@@ -390,8 +318,10 @@
               }
             }
           },
-          "required": ["reopenConditions"],
-          "description": "Gaps, and the condition that would reopen the case"
+          "required": [
+            "reopenConditions"
+          ],
+          "description": "Gaps, and the condition that would reopen the alert"
         },
         "finalDispositionBothAxes": {
           "x-assured-prompt": "Final disposition, both axes, and status",
@@ -404,11 +334,15 @@
               "$ref": "assured-vocabulary.schema.json#/$defs/activityVerdict"
             },
             "status": {
-              "$ref": "assured-vocabulary.schema.json#/$defs/caseStatus"
+              "$ref": "assured-vocabulary.schema.json#/$defs/alertStatus"
             }
           },
-          "required": ["detection", "activity", "status"],
-          "description": "Final disposition, both axes, and status (closed / escalated / merged into case)"
+          "required": [
+            "detection",
+            "activity",
+            "status"
+          ],
+          "description": "Final disposition, both axes, and status (closed / escalated / attached to an open alert)"
         },
         "keyTimes": {
           "x-assured-prompt": "Key times",
@@ -441,12 +375,13 @@
         "nextAction": {
           "x-assured-prompt": "Next action",
           "type": "string",
-          "description": "Next action (tuning request, pattern-entry proposal, handoff, or \"nothing further\", with the reason)"
+          "description": "Next action (tuning request, handoff, or \"nothing further\", with the reason)"
         }
       },
       "required": [
         "escalated",
         "decidedByAt",
+        "phaseClosedOrEscalatedAt",
         "gapsAndTheCondition",
         "finalDispositionBothAxes",
         "keyTimes",
@@ -455,13 +390,9 @@
     }
   },
   "required": [
-    "eventTitleAndIdentifier",
-    "detectionTimestampAndSource",
-    "activitySummary",
-    "initialTriageOutcome",
-    "affectedSystems",
-    "riskAssessment",
-    "actionsTaken",
-    "escalationDecisionAndFinal"
+    "alert",
+    "subject",
+    "uncover",
+    "escalationAndFinalDisposition"
   ]
 }

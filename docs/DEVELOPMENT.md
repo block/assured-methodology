@@ -42,7 +42,7 @@ After `astro build`, `stamp-templates.mjs` writes the template version into `dis
 - **Prose punctuation.** No em dash (U+2014), and no bold label followed by a comma at the start of a list item or paragraph (`- **Label**, text`, `<li><strong>Label</strong>, text`), in `src/content/docs/**/*.mdx`, `public/templates/**/*.md`, `src/pages/*.astro` and `README.md`. Code fences, inline code and comments are skipped. Use a colon.
 - **Verification age.** Every page whose frontmatter carries `techVerified` warns when the stamp is more than 180 days old and fails at 365. Re-verify the page's technology claims and move the stamp (see the currency review in [GOVERNANCE.md](../GOVERNANCE.md)).
 - **README term count.** The README's glossary figure ("about 1,000 terms") must match the number of entries in `src/data/glossary.ts`: "about N" within 5%, "nearly N" up to 10% below N, "over N" up to 20% above it.
-- **Retired vocabulary**, the verdict enums, the case facts and the vendor register, as described in the script's header.
+- **Retired vocabulary**, the verdict enums, the example facts and the vendor register, as described in the script's header.
 
 `check-engineering-contracts.mjs` adds two style scans:
 
@@ -61,7 +61,7 @@ Quizzes under 8 items are listed in the output but not position-gated: at five i
 
 ### Reserved names
 
-`scripts/check-reserved-names.mjs` scans the case material: every `example.mdx`, `transition.mdx` and `quiz.mdx`, `exercises.mdx`, `fast-path.mdx` and everything under `public/templates/`. It refangs defanged indicators (`[.]`, `hxxp`) and then fails on:
+`scripts/check-reserved-names.mjs` scans the example material: every `example.mdx`, `transition.mdx` and `quiz.mdx`, `exercises.mdx`, `fast-path.mdx` and everything under `public/templates/`. It refangs defanged indicators (`[.]`, `hxxp`) and then fails on:
 
 - a domain on a real TLD, unless it is `example.com`, `example.net` or `example.org` (RFC 2606), a subdomain of one, or on the script's `DOMAIN_ALLOWLIST`;
 - an IPv4 address outside the documentation ranges (RFC 5737: `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) and the private and special-use ranges;
@@ -69,7 +69,7 @@ Quizzes under 8 items are listed in the output but not position-gated: at five i
 
 Names under `.example`, `.test`, `.invalid`, `.localhost`, `.local` and `.internal` always pass. Link targets (`href="..."`, Markdown `](...)`) are treated as references and skipped.
 
-Invented infrastructure takes a reserved name. Add a real domain to `DOMAIN_ALLOWLIST` only when the real destination is the point of the case (Case B's vendor endpoints, for example), with a comment saying so. `--all` runs the same scan over every page as an advisory survey.
+Invented infrastructure takes a reserved name. Add a real domain to `DOMAIN_ALLOWLIST` only when the real destination is the point of the example (Example B's vendor endpoints, for example), with a comment saying so. `--all` runs the same scan over every page as an advisory survey.
 
 ### ATT&CK IDs
 

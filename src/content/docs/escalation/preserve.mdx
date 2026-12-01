@@ -1,7 +1,7 @@
 ---
 title: "Preserve before you contain"
 description: "Pre-authorized containment runs before IR arrives, and every action destroys something. The order of volatility in 2026 terms, the tip-off check, the minimum custody record, and a decision table for each action on the list."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -19,9 +19,9 @@ import "@/styles/pages/escalation.css";
 
 ## Why this sits in triage
 
-IR owns <DefineTerm term="Containment" display="containment" /> strategy, with one deliberate exception: the short, written list of [pre-authorized immediate actions](/docs/escalation/triage-vs-ir/#pre-authorized) that triage may run without waiting, such as isolating a host, disabling an account, revoking sessions, or disabling a consented app's sign-in. Those actions run in the minutes after the [escalation tripwire](/docs/escalation/criteria/#tripwire) fires, often before IR has acknowledged the page. Whatever evidence they destroy is gone before the first responder joins the bridge.
+IR owns <DefineTerm term="Containment" display="containment" /> strategy, with one deliberate exception: the short, written list of [pre-authorized immediate actions](/docs/escalation/triage-vs-ir/#pre-authorized) that triage may run without waiting, such as isolating a host, disabling an account, revoking sessions, or disabling a consented app's sign-in. Those actions run in the minutes after the decision to escalate (immediately, when the [escalation tripwire](/docs/escalation/criteria/#tripwire) applies), often before IR has acknowledged the page. Whatever evidence they destroy is gone before the first responder joins the bridge.
 
-So the rule that governs the list starts here: **preserve, then contain.** A preservation step comes before every pre-authorized action. It captures the volatile evidence and the specific artifacts that action destroys, and it is measured in minutes, not in an investigation. In the worked cases it took two minutes for an identity case and nine minutes for two endpoints with memory capture.
+So the rule that governs the list starts here: **preserve, then contain.** A preservation step comes before every pre-authorized action. It captures the volatile evidence and the specific artifacts that action destroys, and it is measured in minutes, not in an investigation. In the worked examples it took two minutes for an identity alert and nine minutes for two endpoints with memory capture.
 
 Three more rules travel with it:
 
@@ -35,7 +35,7 @@ The doctrine is old. RFC 3227 (February 2002) says do not shut down until eviden
 
 ## The order of volatility in 2026 terms
 
-The <DefineTerm term="Order of Volatility" display="order of volatility" /> is RFC 3227's principle: collect from the most short-lived evidence to the least. Its original list runs from registers and cache, through routing tables, process tables and memory, temporary file systems and disk, to remote logs, physical configuration and archival media. That list was written for a single server. A 2026 case spans an endpoint, an identity provider, a SaaS tenant and a cloud account, so the ladder below orders evidence by how soon the response itself, or the clock, destroys it.
+The <DefineTerm term="Order of Volatility" display="order of volatility" /> is RFC 3227's principle: collect from the most short-lived evidence to the least. Its original list runs from registers and cache, through routing tables, process tables and memory, temporary file systems and disk, to remote logs, physical configuration and archival media. That list was written for a single server. A 2026 incident spans an endpoint, an identity provider, a SaaS tenant and a cloud account, so the ladder below orders evidence by how soon the response itself, or the clock, destroys it.
 
 <ol class="volatility-ladder">
   <li><strong>Live state:</strong> the attacker's active session, open network connections, the live C2 channel. Ended by isolation, session revocation, or a blocked address, and it can never be re-collected.</li>
@@ -88,9 +88,9 @@ Before any visible action, run the <DefineTerm term="Tip-Off Check" display="tip
   </div>
 </div>
 
-Three habits avoid accidental tip-offs whatever the call. Do not touch adversary infrastructure from the corporate network (no pinging, resolving or browsing to it; use passive sources). Do not block infrastructure or reset credentials preemptively, before IR has the picture: CISA's advisory names both as common mistakes, because the adversary switches infrastructure or uses other credentials and you lose visibility. And keep response communications out of band when the compromised system is the one you would use to coordinate, such as the mail tenant in Case C.
+Three habits avoid accidental tip-offs whatever the call. Do not touch adversary infrastructure from the corporate network (no pinging, resolving or browsing to it; use passive sources). Do not block infrastructure or reset credentials preemptively, before IR has the picture: CISA's advisory names both as common mistakes, because the adversary switches infrastructure or uses other credentials and you lose visibility. And keep response communications out of band when the compromised system is the one you would use to coordinate, such as the mail tenant in Example C.
 
-The analyst raises the tip-off question; when harm is not in progress, IR answers it. The protocol can suspend the pre-authorized list for a case where IR is running covert observation.
+The analyst raises the tip-off question; when harm is not in progress, IR answers it. The protocol can suspend the pre-authorized list for an incident where IR is running covert observation.
 
 ---
 
@@ -113,14 +113,14 @@ Every preservation step produces artifacts, and an artifact without a <DefineTer
 </table>
 </div>
 
-One record, as the Case C analyst wrote it for the inbox rule:
+One record, as the Example C analyst wrote it for the inbox rule:
 
 <pre><code>{`Artifact:   inbox rule "." on rvega's mailbox, full definition (JSON export)
 Source:     mail tenant admin export, Get-InboxRule for rvega
 Acquired:   2026-03-12 09:23 UTC by the Tier 1 analyst on shift
-Tool:       tenant admin PowerShell module, version recorded in the case
-SHA-256:    recorded in the case at acquisition
-Stored:     case evidence store, CASE-20260312-022/preservation/
+Tool:       tenant admin PowerShell module, version recorded in the alert's record
+SHA-256:    recorded in the alert's record at acquisition
+Stored:     evidence store, <alert ID>/preservation/
 Transfers:  none yet; IR receives a link with the 09:28 packet`}</code></pre>
 
 Flag a legal hold early. When litigation or a regulatory response is plausible, tell counsel which systems hold relevant data and which jobs will destroy it (log rotation, ephemeral teardown, cleanup). Counsel issues the hold and sets its scope; [Scope's regulatory page](/docs/scope/regulatory/) covers the analyst's part.
@@ -157,9 +157,9 @@ Every action and every preservation step goes into the [handoff packet](/docs/es
 
 ---
 
-<h2 id="case-c">Case C applied: two minutes of export, then containment</h2>
+<h2 id="example-c">Example C applied: two minutes of export, then containment</h2>
 
-In [Case C](/docs/escalation/example/#case-c), the analyst confirms at 09:22, at the end of Alert, that an attacker is operating rvega's mailbox through a replayed <DefineTerm term="Session Hijack" display="hijacked session" />, with a hiding inbox rule and an unverified app consented from that session. The escalation tripwire fires and the IR lead is paged by pager and phone bridge, not tenant email or chat. The tip-off check is quick: payment searches and an app reading mail mean harm is in progress, and every foothold the tenant audit shows (the session, the rule, the app) is about to be contained at once. Act now.
+In [Example C](/docs/escalation/example/#example-c), the analyst confirms at 09:22, in Uncover, that an attacker is operating rvega's mailbox through a replayed <DefineTerm term="Session Hijack" display="hijacked session" />, with a hiding inbox rule and an unverified app consented from that session. The escalation tripwire applies: the alert is P1 whatever the cell, Risk records it, and the IR lead is paged by pager and phone bridge, not tenant email or chat. The tip-off check is quick: payment searches and an app reading mail mean harm is in progress, and every foothold the tenant audit shows (the session, the rule, the app) is about to be contained at once. Act now.
 
 <div class="table-scroll">
 <table class="pbc-table">
@@ -182,9 +182,9 @@ In [Case C](/docs/escalation/example/#case-c), the analyst confirms at 09:22, at
 
 Two failure modes sit on either side of this timeline. Contain without preserving, and the grant's scopes, the rule's definition, and the state of rvega's MFA methods at 09:24 survive only as audit-log inferences, not as hashed exports. Wait to contain until Uncover has finished at 10:16, and the session stays live for most of another hour after the payment searches have already run. The two-minute export avoids both: most of what it captured would have survived containment in the audit log, but the export makes it certain and verifiable, and the object snapshots capture state the log only implies.
 
-<Reveal summary="The same rule on endpoints: Case A" variant="example">
+<Reveal summary="The same rule on endpoints: Example A" variant="example">
 
-In [Case A](/docs/escalation/example/#case-a), the finance-team intrusion, the escalation arrives hours late, and the preservation step still runs before containment: memory capture and EDR triage collection on both laptops, exports of the identity provider's sign-in and session records for both users, and the proxy logs held, from 14:10 to 14:19. Both hosts are isolated at 14:20, and sign-in is blocked with all sessions revoked at 14:21. Nine minutes bought memory images of both hosts, open connections included, before isolation cut those connections. The password resets, the message purge and the infrastructure blocks wait for IR, because none of them can be undone.
+In [Example A](/docs/escalation/example/#example-a), the finance-team intrusion, the escalation arrives hours late, and the preservation step still runs before containment: memory capture and EDR triage collection on both laptops, exports of the identity provider's sign-in and session records for both users, and the proxy logs held, from 14:10 to 14:19. Both hosts are isolated at 14:20, and sign-in is blocked with all sessions revoked at 14:21. Nine minutes bought memory images of both hosts, open connections included, before isolation cut those connections. The password resets, the message purge and the infrastructure blocks wait for IR, because none of them can be undone.
 
 </Reveal>
 

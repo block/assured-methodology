@@ -5,14 +5,16 @@
      with attribution; note any changes you make.
      ASSURED detection feedback
      (https://assured-methodology.vercel.app/docs/detection-feedback).
-     One request per rule (or per missing detection). File it after the
-     case has a verdict on both axes; a request never holds up a close or
-     an escalation. Use the routing table on the detection-feedback page to
-     pick the request type and the owner. Reference cases and alerts by ID
-     and copy only the fields the change needs: no personal data beyond what
-     the rule itself matches, and insider-risk cases by case ID only.
-     Sections 1 to 6 are the analyst's; section 7 is detection
-     engineering's. -->
+     One request per rule (or per missing detection). A close at Alert is a
+     false positive and always files one: expected activity is handled by
+     tuning, a scoped and expiring exception, or enrichment, each with an
+     owner and a review date. Otherwise file it once the alert has a verdict
+     on both axes; a request never holds up a close or an escalation. Use the
+     routing table on the detection-feedback page to pick the request type
+     and the owner. Reference alerts by ID and copy only the fields the change
+     needs: no personal data beyond what the rule itself matches, and
+     insider-risk alerts by alert ID only. Sections 1 to 6 are the analyst's;
+     section 7 is detection engineering's. -->
 
 ## 1. Request
 
@@ -20,8 +22,7 @@
 - Request type (one): exception · enrichment · logic change · data or
   pipeline fix · severity change · new detection · risk-rule request ·
   documentation · vendor case or wrapper rule · retire
-- Routed to (rule owner, pipeline owner, vendor contact, or pattern-library
-  owner):
+- Routed to (rule owner, pipeline owner, or vendor contact):
 - Filed by, and date (UTC):
 - Material AI use (assistant and version, and which fields began as AI
   drafts; "none" if unassisted):
@@ -34,12 +35,11 @@
   and whether the logic is inspectable (yes · no: vendor-managed):
 - ATT&CK technique ID(s) and version (e.g. Enterprise v19), and the
   Detection Strategy (DET) and Analytic (AN) IDs where known:
-- Exceptions, suppressions, and pattern entries active on this rule when it
-  fired (IDs):
+- Exceptions and suppressions active on this rule when it fired (IDs):
 
 ## 3. Evidence
 
-- Cases (every case ID that motivated the request):
+- Alerts (every alert ID that motivated the request):
 - Sample alert IDs (benign samples for exceptions and fixes; for a gap, the
   event IDs of the activity that raised no alert):
 - Verdict on both axes, using the exact values:
@@ -77,12 +77,11 @@
 
 - Owner (named person):
 - Approver (a second person, not the requester):
-- Expiry date (by default 90 days; shorter for a tool that updates often):
+- Review or expiry date (by default 90 days; shorter for a tool that updates often):
 - Re-fire triggers (e.g. version change, new extension or plugin ID,
   destination outside the set, rule change, observed abuse):
 - Hit-count monitoring (expected hits per week, and the threshold that
   forces review):
-- Linked pattern entry (PTN-NNN and version), if one exists:
 - Re-test at expiry: the malicious sample from section 5 still fires.
 
 ## 7. Resolution (detection engineering)
@@ -90,7 +89,7 @@
 - Decision (accepted · accepted with changes · declined), with the reason:
 - Change reference (pull request or commit) and deployed rule version:
 - Tests run, and results (benign sample, malicious sample):
-- Pattern entries invalidated by this change, and their owners notified:
+- Exceptions invalidated by this change, and their owners notified:
 - Triage notified (date, channel):
 - Result after 30 days (volume, precision, any reversed closes or missed
   detections):

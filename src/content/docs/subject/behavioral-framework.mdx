@@ -128,7 +128,7 @@ Anything present before the window opened, or drifting slowly inside it, looks n
 
 - **Check the window.** When did the baseline start learning, and does that overlap the suspected compromise? If it does, the intrusion may be the baseline.
 - **Always run the peer comparison too.** When an entity matches its own history but not its peers, that disagreement is a lead, not a clearance.
-- **Corroborate a clearing "normal".** Before a baseline match closes a case, back it with one independent fact: a change ticket, an approved access request, or the owner's confirmation.
+- **Corroborate a clearing "normal".** Before a baseline match closes an alert early, back it with one independent fact: a change ticket, an approved access request, or the owner's confirmation.
 </Callout>
 
 ### Choosing peer groups
@@ -145,7 +145,7 @@ For non-human identities, peers are the other instances of the same thing: jobs 
 
 New hires, new hosts, newly created service accounts, a newly onboarded tenant, and a UEBA deployment still in its learning period all start with no usable history. Most SOCs also cannot query a per-entity baseline at triage speed, and the framework has to work anyway. Two rules apply.
 
-First, the absence is itself a finding. "No historical data for this account" is worth writing down, and no history means unknown, not normal. A new or never-observed identity doing something sensitive is a different case from a known identity drifting. Cold start is an attacker's window too: an account or service principal created during the intrusion has no history that could flag it, so a creation date inside the alert window is a lead (see [creation and provisioning](/docs/subject/entity-types/#user-accounts)).
+First, the absence is itself a finding. "No historical data for this account" is worth writing down, and no history means unknown, not normal. A new or never-observed identity doing something sensitive is a different situation from a known identity drifting. Cold start is an attacker's window too: an account or service principal created during the intrusion has no history that could flag it, so a creation date inside the alert window is a lead (see [creation and provisioning](/docs/subject/entity-types/#user-accounts)).
 
 Second, fall back one scale. No individual baseline means compare against the peer group ("do other engineers on this team touch this system?"), and no peer group means compare against role expectations ("would this job ever plausibly need this?"). A rough answer from the right comparison beats a precise answer from no comparison at all. Record which scale the verdict rests on, because the Subject handoff asks for it.
 
@@ -180,7 +180,7 @@ With baselines in place, anomaly detection is the systematic surfacing of deviat
 
 ### Weight the anomaly
 
-Two principles. First, weight anomalies by the actor's risk profile: an unusual action from an admin account or service principal carries more weight than the same action from a standard user. Second, weight by the data at risk: anomalies that touch regulated or high-value data (<DefineTerm term="PCI">Payment Card Industry data. Cardholder data subject to PCI DSS handling, retention, and audit requirements.</DefineTerm>, <DefineTerm term="PII">Personally Identifiable Information. Data that identifies an individual person. US laws such as CCPA say "personal information"; GDPR regulates the broader category of "personal data"; health information held by HIPAA-covered entities is PHI.</DefineTerm>, health data, source code, secrets) raise the impact side of the rating, and regulated data plausibly accessed by the activity sends the case to Level 2 depth. A clean methodology carries both weights into the Risk phase's impact rating instead of leaving them to ad-hoc judgment.
+Two principles. First, weight anomalies by the actor's risk profile: an unusual action from an admin account or service principal carries more weight than the same action from a standard user. Second, weight by the data at risk: anomalies that touch regulated or high-value data (<DefineTerm term="PCI">Payment Card Industry data. Cardholder data subject to PCI DSS handling, retention, and audit requirements.</DefineTerm>, <DefineTerm term="PII">Personally Identifiable Information. Data that identifies an individual person. US laws such as CCPA say "personal information"; GDPR regulates the broader category of "personal data"; health information held by HIPAA-covered entities is PHI.</DefineTerm>, health data, source code, secrets) raise the impact side of the rating, and regulated data plausibly accessed by the activity also sets Scope's regulatory flags. A clean methodology carries both weights into the Risk phase's impact rating instead of leaving them to ad-hoc judgment.
 
 ---
 
@@ -195,15 +195,15 @@ The framework's payoff. Subject-centric triage is the discipline of always evalu
   </div>
   <div class="triage-card">
     <h3>Insider threat detection</h3>
-    <p>Subtle deviations around context the insider-risk program has shared (a role change, a resignation notice) or staging behavior often surface here. Pattern-based alerts often miss this; entity-based comparison surfaces it. Analysts compare observable technical activity; HR-held context reaches the case only through the insider-risk route, never as analyst-collected notes.</p>
+    <p>Subtle deviations around context the insider-risk program has shared (a role change, a resignation notice) or staging behavior often surface here. Pattern-based alerts often miss this; entity-based comparison surfaces it. Analysts compare observable technical activity; HR-held context reaches the record only through the insider-risk route, never as analyst-collected notes.</p>
   </div>
   <div class="triage-card">
     <h3>Escalation support</h3>
-    <p>The entity's role and access shape the priority Risk assigns and the route the escalation decision takes. Privileged identities always fail the Level 0 eligibility gate and get Level 2 depth, and high-value identities escalate to different on-call roles. Subject-centric triage encodes that into the workflow rather than relying on individual judgment.</p>
+    <p>The entity's role and access shape the priority Risk assigns and the route the escalation decision takes. A privileged identity raises the stakes of any early close, and high-value identities escalate to different on-call roles once Uncover and Risk say to escalate. Subject-centric triage encodes that into the workflow rather than relying on individual judgment.</p>
   </div>
   <div class="triage-card">
     <h3>Response tailoring</h3>
-    <p>The depth of follow-up is bounded by the entity's behavioral risk profile. A clean baseline + a low-risk action gets less time. A clean baseline + a high-risk action gets more. The methodology spends investigator effort where it has the most return.</p>
+    <p>How much follow-up an alert gets is bounded by the entity's behavioral risk profile. A clean baseline + a low-risk action gets less time. A clean baseline + a high-risk action gets more. The methodology spends investigator effort where it has the most return.</p>
   </div>
   <div class="triage-card">
     <h3>Event reconstruction</h3>
@@ -251,7 +251,7 @@ This section changes altitude. Pattern recognition, reading anomalies against a 
 </div>
 
 <Callout variant="warn" title="Privacy and legal guardrails for per-employee modeling">
-Analysts record observable technical activity. HR-held context reaches the case only through the insider-risk route, and never as analyst-collected notes. Before the program models individual employees:
+Analysts record observable technical activity. HR-held context reaches the record only through the insider-risk route, and never as analyst-collected notes. Before the program models individual employees:
 
 - **Run a data protection impact assessment.** In the EU, systematic monitoring of employees generally needs a DPIA under GDPR Art. 35, and many jurisdictions require notice that monitoring takes place.
 - **Have legal classify the tooling before it is deployed.** In the EU, AI that monitors or evaluates employee behavior can be a high-risk system under the AI Act (Annex III, point 4(b); profiling keeps it high-risk; obligations apply from December 2027 on the current timeline), and AI that infers employees' emotions has been prohibited since February 2025 except for medical or safety reasons.

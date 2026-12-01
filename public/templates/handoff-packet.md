@@ -5,32 +5,33 @@
      with attribution; note any changes you make.
      ASSURED escalation: the nine-section handoff packet
      (https://assured-methodology.vercel.app/docs/escalation/handoff).
-     Target: the case summary plus the Risk verdict give the receiver the
-     picture in five minutes; the remaining sections are navigated by heading.
+     An alert escalates only after Uncover and Risk, so this packet is where
+     most of the documentation lives. Target: the alert summary plus the Risk
+     verdict give the receiver the picture in five minutes; the remaining
+     sections are navigated by heading.
      Fields marked (optional) can be left out when they do not apply. -->
 
-## Case metadata
+## Alert metadata
 
-<!-- The packet identifies itself before it explains itself: which case, who
+<!-- The packet identifies itself before it explains itself: which alert, who
      wrote it, when, who owns the next action, and why it escalated. The
      escalation basis is one of three routes: a canonical criterion confirmed
      (confirmed malicious activity not fully contained by a control / high
      impact / lateral movement or exfiltration / ongoing campaign) under the
-     escalation tripwire, which makes the case P1; the triage-matrix cell
+     escalation tripwire, which makes the alert P1; the triage-matrix cell
      (e.g. High/Medium: P2, escalate within 4 hours); or an operational route
      such as capacity. Confirmed means High on the shared confidence rubric. -->
 
-- Case ID:
+- Alert ID (every related alert ID, when several are worked together):
 - Prepared by (triage analyst):
 - Prepared at (UTC):
 - Handed to (receiving team, and the named owner of the next action):
 - Why escalated (Escalation criterion met under the escalation tripwire, the
   matrix cell at P1 or P2, or an operational route), with a one-line
   rationale citing the confirming evidence:
-- Depth level at handoff (0 / 1 / 2), and any upward moves with their reason:
 - Distribution restrictions (TLP, the Traffic Light Protocol, and any
   need-to-know limits):
-- Insider route (yes / no; if yes, case visibility restricted, routed through
+- Insider route (yes / no; if yes, alert visibility restricted, routed through
   the insider-risk process, the subject's manager and team not notified):
 - Regulatory flags (yes / no; if yes, fill the block below):
 - Material AI use (assistant and version, and which sections began as AI
@@ -65,7 +66,7 @@
 - Escalation warranted? (yes / no / partially, one line why):
 - Rework requested (packet sections missing or re-investigated; "none"):
 
-## 1. Case summary
+## 1. Alert summary
 
 <!-- One paragraph. What happened, what is known, what the triage analyst
      recommends. Label each claim's confidence (high / medium / low). -->
@@ -83,20 +84,22 @@
 
 ## 3. Entities
 
-<!-- Primary and secondary entities with their assessment results: the
-     Subject and Scope output. Type each entity as the Subject handoff does:
-     user / service account / host or device / application or OAuth grant /
-     session or token / resource / artifact / network identifier / threat.
+<!-- Primary and secondary entities with their assessment results, from
+     Subject, Scope and Uncover. Type each entity: user / service account /
+     host or device / application or OAuth grant / session or token /
+     resource / artifact / network identifier / threat.
      Analysts record observable technical activity. HR-held context reaches
-     the case only through the insider-risk route, and never as
+     the alert only through the insider-risk route, and never as
      analyst-collected notes. -->
 
 - Entities (each with type, role, criticality, privilege, and assessment):
 - Scope boundary (entities in, time window and lookback):
 - Deliberately out of scope, and the observation that would pull each in:
-- Reachable but not shown to be touched (Scope flags, e.g. regulated stores
-  the subject can reach):
+- Reachable but not shown to be touched (e.g. regulated stores the subject
+  can reach):
 - Visibility gaps (sources missing, retention limits, pending vendor data):
+- Insider posture (optional: activity mapped to the Insider Threat Matrix, or
+  "none observed"):
 
 ## 4. Evidence chain
 

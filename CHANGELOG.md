@@ -34,6 +34,50 @@ stamped in the site footer.
   Uncover; escalation is decided after Uncover and Risk. On the Alert pages
   Case C now moves on to Subject instead of escalating; the other chapters
   and the escalation tripwire follow in a separate change.
+- **There is no case; triage is on the alert.** "Case" as the unit of work
+  is removed site-wide: an alert (one alert, or related alerts worked
+  together) is what triage works, and IR's unit after escalation stays the
+  incident. The worked examples are renamed Case A to D -> Example A to D;
+  the hub moves from /docs/cases/ to /docs/examples/ and Case D to
+  /docs/examples/example-d/ (anchors #case-a..#case-d become
+  #example-a..#example-d; old URLs redirect). The status "merged into case"
+  becomes "attached to an open alert" in priority-matrix.ts, the vocabulary
+  schema (`alertStatus`, was `caseStatus`) and every template. The
+  case-record.md template and its schema are removed; the alert report is
+  the close record and the handoff packet the escalation record.
+- **Escalation only after Uncover and Risk.** Alert, Subject and Scope never
+  escalate. The tripwire is re-anchored: a criterion confirmed in Uncover
+  makes the alert P1 whatever the cell, so the analyst goes straight to Risk
+  and escalates immediately. It no longer fires "from any phase". Example A
+  and Example C timelines are rebuilt on this rule, and deconfliction moves
+  after Uncover on every page.
+- **Closing early replaces the depth ladder.** /docs/fast-path/ is rebuilt
+  as "Closing early": every alert runs ASSURED in order and stops where the
+  answer is clear. A close at Alert is a false positive with a tuning
+  request; a close at Subject or Scope is always benign; anything else goes
+  on to Uncover, and malicious needs Uncover. Level 0/1/2, "standard
+  triage", the five-field record, the eligibility gate, the ratchet and the
+  "Full-arc time (Level 2)" chip are removed. Automated closes are governed
+  under "Automated closes" on Governing automated triage (#level-0-parity
+  still resolves). The early-close drill and alert set replace the Level 0
+  drill and depth-ladder alert set (old template URLs redirect).
+- **The pattern library is removed.** Recurring expected activity is a
+  tuning request to detection engineering (tuning, a scoped and expiring
+  exception, or enrichment, with an owner and a review date). The
+  pattern-entry.md and pattern-close-record.md templates and their schemas
+  are removed, and PTN-### IDs are gone from the examples; old template URLs
+  redirect to the templates page.
+- **Thin handoffs between the early phases.** Alert, Subject, Scope and
+  Uncover are worked in the analyst's head, not handed off: the Subject and
+  Scope handoff contracts are removed, confidence is recorded only at Risk
+  and closure, and most documentation happens at Escalation. The alert
+  report and its phishing and identity variants are thinned to match (the
+  schemas follow).
+- **Asset criticality belongs to Subject.** The criticality page moves from
+  /docs/scope/criticality/ to /docs/subject/criticality/ (old URLs
+  redirect); Scope uses criticality to set boundaries but no longer owns it.
+- **No "five moves".** The Risk framework's five moves are removed; triage
+  is ASSURED, with no rival step lists.
 
 ### Changed
 
@@ -56,7 +100,7 @@ stamped in the site footer.
   still "the escalation decision" in lowercase. The /docs/escalation/ URL
   and the #escalation-decision glossary anchor are unchanged; headings that
   named the phase now have shorter anchors (for example
-  /docs/cases/case-d/#escalation-a-documented-close-undetermined).
+  /docs/examples/example-d/#escalation-a-documented-close-undetermined).
 
 ## [2.0.0] - 2026-10-14
 

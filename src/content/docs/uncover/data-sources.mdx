@@ -1,7 +1,7 @@
 ---
 title: "Data sources for evidence gathering"
 description: "The evidence sources an Uncover investigation pulls from. Which question each one answers, when to reach for it, and where its visibility ends."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import KeyTakeaway from "@/components/assured/KeyTakeaway.astro";
@@ -20,7 +20,7 @@ import "@/styles/pages/uncover.css";
 
 ## Four principles before any source
 
-Four properties decide whether the evidence a source yields will be usable later. They are program-level properties, set by the SOC's engineering and leadership when the telemetry estate is built, long before any alert fires. The on-shift analyst does not fix coverage or retention mid-case. The working skill is knowing where each property holds in your environment, because that map decides which questions your investigation can answer.
+Four properties decide whether the evidence a source yields will be usable later. They are program-level properties, set by the SOC's engineering and leadership when the telemetry estate is built, long before any alert fires. The on-shift analyst does not fix coverage or retention mid-investigation. The working skill is knowing where each property holds in your environment, because that map decides which questions your investigation can answer.
 
 <div class="principles-grid">
   <div class="principle-card">
@@ -36,7 +36,7 @@ Four properties decide whether the evidence a source yields will be usable later
   <div class="principle-card">
     <span class="principle-card__num">03</span>
     <h3>Historical depth</h3>
-    <p>Sophisticated attacks unfold over weeks or months: <a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/" target="_blank" rel="noopener noreferrer">Mandiant's M-Trends 2026</a> puts the global median dwell time at 14 days, but 122 days for cyber-espionage and North Korean IT-worker cases, and BRICKSTORM edge-device intrusions ran nearly 400 days. Sources that retain only days of data cannot answer "did this start before the alert?" Retention shapes what is even possible.</p>
+    <p>Sophisticated attacks unfold over weeks or months: <a href="https://cloud.google.com/blog/topics/threat-intelligence/m-trends-2026/" target="_blank" rel="noopener noreferrer">Mandiant's M-Trends 2026</a> puts the global median dwell time at 14 days, but 122 days for cyber-espionage and North Korean IT-worker intrusions, and BRICKSTORM edge-device intrusions ran nearly 400 days. Sources that retain only days of data cannot answer "did this start before the alert?" Retention shapes what is even possible.</p>
   </div>
   <div class="principle-card">
     <span class="principle-card__num">04</span>
@@ -80,8 +80,8 @@ Retention decides which of those questions can still be answered. Defaults are s
 | AWS CloudTrail Event history | 90 days of management events, per Region and account | Data events and longer history need a trail or a CloudTrail Lake event data store. |
 | Azure Activity Log | 90 days | Longer retention needs a diagnostic-setting export. |
 | GCP Admin Activity audit logs | 400 days, always on | Most Data Access logs are off until enabled. |
-| EDR console telemetry | Days to weeks, depending on license | Export what the case needs early. |
-| Endpoint, appliance and DHCP server logs held locally | Often days, in rolling buffers | Forward them before the case needs them. |
+| EDR console telemetry | Days to weeks, depending on license | Export what the investigation needs early. |
+| Endpoint, appliance and DHCP server logs held locally | Often days, in rolling buffers | Forward them before an investigation needs them. |
 
 ---
 
@@ -100,7 +100,7 @@ Every source has a ceiling. An empty result means something only when the source
 | <a id="waf"></a>WAF, CDN and web server | Probing and exploitation of public applications (T1190), and the one request that succeeded. | Many WAFs log only blocked requests; request bodies are rarely kept; behind a CDN the client IP is in a forwarded header. |
 | <a id="iam"></a>Identity and access | Sign-ins and failures, MFA enrollment and bypass, token issuance and role grants in Active Directory, <DefineTerm term="Okta" />, <DefineTerm term="Microsoft Entra ID (formerly Azure AD)" display="Microsoft Entra ID" /> and SSO. | Non-interactive and service-principal sign-ins sit in separate Entra logs that are often not forwarded. The log shows authentication, not what the session did afterward. |
 | <a id="cloud"></a>Cloud control plane | <DefineTerm term="AWS CloudTrail" />, Azure Activity and GCP audit logs: IAM changes, key use, provisioning, policy changes. | Data-plane logs (S3 data events, most GCP Data Access logs, Azure resource logs) stay off until enabled. The resource may be gone before the alert is read. |
-| <a id="saas"></a>SaaS audit logs | What a session did inside the tenant: inbox rules, sharing, mass downloads, OAuth consents, admin changes. For business email compromise and token theft, this source is the investigation. | Depth is license-gated, ingestion lags by minutes to hours, and shadow SaaS leaves no trail. Events join to the case through the identity chain (user, session ID, source IP and user agent), not a host or PID. |
+| <a id="saas"></a>SaaS audit logs | What a session did inside the tenant: inbox rules, sharing, mass downloads, OAuth consents, admin changes. For business email compromise and token theft, this source is the investigation. | Depth is license-gated, ingestion lags by minutes to hours, and shadow SaaS leaves no trail. Events join to the activity through the identity chain (user, session ID, source IP and user agent), not a host or PID. |
 | <a id="k8s"></a><DefineTerm term="Kubernetes" /> audit | API-server events: <code>kubectl exec</code>, secret reads, RBAC changes, new workloads and their images. | Often off or minimal (EKS until enabled per cluster; AKS needs a diagnostic setting; GKE writes Admin Activity by default). Pods recycle in minutes, so join on the pod UID. In-container activity needs a runtime sensor. |
 | <a id="cicd"></a>Developer platform and CI/CD | Workflow changes, deploy keys and tokens, package publish events, secret-scanning hits, which builds pulled a dependency. | Runner logs expire with the job. IDE extensions, MCP servers and package-manager scripts show only in endpoint telemetry, and a trusted signer and install path do not clear code running inside a signed host. |
 | <a id="ti"></a>Threat-intelligence feeds | Matches against known indicators, with campaign and actor context. | Stale and overused indicators, and benign reuse of shared hosting and reassigned cloud IPs. A match is a hypothesis; the <a href="/docs/uncover/threat-intelligence/">threat-intelligence pillar</a> covers validating it. |
@@ -117,9 +117,9 @@ Every source has a ceiling. An empty result means something only when the source
 <a id="ai-agents"></a>
 ### AI assistant and agent logs
 
-When an AI assistant or agent is a subject of the case, its actions and its data diet are recorded in four places: interaction audit events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and MCP gateway logs, and the agent's connector inventory with the scopes each connector holds. Use them to reconstruct what the assistant retrieved, generated or did through its tools for a given user and session, and to check whether a prompt-injection payload in a document or email preceded unexpected tool calls or outbound links.
+When an AI assistant or agent is a subject of the alert, its actions and its data diet are recorded in four places: interaction audit events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and MCP gateway logs, and the agent's connector inventory with the scopes each connector holds. Use them to reconstruct what the assistant retrieved, generated or did through its tools for a given user and session, and to check whether a prompt-injection payload in a document or email preceded unexpected tool calls or outbound links.
 
-Logging is uneven and often license-gated: some tools record only that an interaction happened, not the prompt or the response. Tool calls made by local agents or MCP servers may appear only in EDR process and network telemetry. Prompt and response content can hold sensitive data, so handle it with the care you give mailbox content. See [AI agents as subjects](/docs/ai-triage/#ai-agents-as-subjects), the [governed automation tier](/docs/ai-triage/#governed-automation) and the program view in [AI governance](/docs/ai-governance/) (including [Level 0 parity](/docs/ai-governance/#level-0-parity), the conditions under which a machine may close a case), and [entity types](/docs/subject/entity-types/).
+Logging is uneven and often license-gated: some tools record only that an interaction happened, not the prompt or the response. Tool calls made by local agents or MCP servers may appear only in EDR process and network telemetry. Prompt and response content can hold sensitive data, so handle it with the care you give mailbox content. See [AI agents as subjects](/docs/ai-triage/#ai-agents-as-subjects), the [governed automation tier](/docs/ai-triage/#governed-automation) and the program view in [AI governance](/docs/ai-governance/), and [entity types](/docs/subject/entity-types/).
 
 <KeyTakeaway>
 The skill is choosing sources by question, not by habit. Before your next query, name the question, the source that can answer it, and whether that source's coverage and retention reach your window. If they don't, record the gap.

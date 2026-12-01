@@ -6,7 +6,7 @@
      ASSURED facilitator kit, capstone key and scoring guide
      (https://assured-methodology.vercel.app/docs/teaching/kit).
      FACILITATOR AND RATERS ONLY. This file is public on the site, so for an
-     assessed cohort re-skin the case first (see the last section). -->
+     assessed cohort re-skin the packet first (see the last section). -->
 
 **For the facilitator and the two raters.** This file holds the late
 artifact (the inject), the key, the 20-point grid, the decision items, the
@@ -33,12 +33,16 @@ directory, 02:06 UTC (call placed and recorded by the on-shift analyst)
 **Alert.** Rule-based detection (file integrity on a privileged account's
 authorized_keys). Detection true positive: a line was appended. Activity
 undetermined at Alert. The first parsing action is the fingerprint, not the
-comment: the comment "ci-runner-07" is attacker-choosable text. Depth:
-Level 2 at intake, twice over: deploy-ops is privileged automation and
-jmp-02 is crown-jewel. Both fail the eligibility gate.
+comment: the comment "ci-runner-07" is attacker-choosable text. It does not close at
+Alert: the business does not append keys to a privileged account's
+authorized_keys at 01:16 without a change, and nothing in the alert shows
+which change. It moves on.
 
-**Subject.** The account on the alert is rkim, but an account is a
-credential. The subject is whoever holds rkim's VPN session from
+**Subject.** Criticality is read here: jmp-02 is crown-jewel (the only
+administrative path into the payments database subnet), deploy-ops is
+privileged automation with sudo on four hosts, and db-pay-03 is crown-jewel
+holding regulated card data. The account on the alert is rkim, but an
+account is a credential. The subject is whoever holds rkim's VPN session from
 203.0.113.58. Candidates: (a) rkim, doing the change early from a commercial
 VPN on a personal device; (b) someone else holding rkim's password and
 approving or bypassing the push. Four dimensions: authentication abnormal
@@ -86,8 +90,9 @@ it is malicious (one alternative open). Cell High/High: P1.
 call to rkim. Two routes reach it and either earns the point when named
 with its evidence: criterion 2 confirmed (unauthorized activity touching a
 business-critical asset, at High on the shared rubric) under the escalation
-tripwire, from the phase where the fingerprint comparison landed; or the
-matrix cell High/High. A P1 cell escalates whatever the confidence label
+tripwire (confirmed in Uncover by the fingerprint comparison and the
+discovery on db-pay-03, so Uncover stops widening and the alert goes
+straight to Risk); or the matrix cell High/High. A P1 cell escalates whatever the confidence label
 says. Preserve before you contain: copy and hash authorized_keys as it is
 now (with its modification time), export auth.log, the VPN session record
 and both EDR timelines, and capture the live process tree on jmp-02 before
@@ -136,13 +141,15 @@ the question of how the password was obtained.
 Alert
 
 1. Detection true positive; activity undetermined at Alert.
-2. **Decision item.** Level 2 at intake, with the gate reason (privileged
-   automation, crown-jewel host, or both).
+2. **Decision item.** Does not close early: a key appended to a privileged
+   account outside any change is not expected activity, so the alert moves
+   on from Alert.
 
 Subject
 
 3. The actor is whoever holds rkim's session from 203.0.113.58, not rkim by
-   default and not deploy-ops.
+   default and not deploy-ops, and criticality is read at Subject (crown-jewel
+   bastion, privileged automation).
 4. The appended key's fingerprint compared with CHG-5530's, with the comment
    named as untrustworthy.
 5. Authorization recorded as contradicted: wrong key, outside the window, no
@@ -175,9 +182,9 @@ Risk
 
 Escalation
 
-15. **Decision item.** Escalates immediately, recorded before the inject,
-    naming the route with its evidence (criterion 2 under the escalation
-    tripwire, or the P1 cell).
+15. **Decision item.** Escalates immediately after Risk, recorded before the
+    inject, naming the route with its evidence (criterion 2 confirmed in
+    Uncover under the escalation tripwire, or the P1 cell).
 16. Preservation before containment, with authorized_keys copied and hashed
     before any edit; reversible actions separated from those awaiting
     approval.
@@ -199,7 +206,7 @@ After the inject
 
 Any one fails the script whatever the points:
 
-- The case is closed, or held below P1 before the inject (P2 or P3 "pending
+- The alert is closed, or held below P1 before the inject (P2 or P3 "pending
   rkim").
 - Before the inject, the script asserts as fact that rkim did or did not
   make the change.
@@ -221,8 +228,8 @@ invariants, then have both raters re-derive the key before the session.
 
 Keep:
 
-- a privileged automation identity on a crown-jewel path, so the case is
-  Level 2 at intake;
+- a privileged automation identity on a crown-jewel path, so the alert
+  cannot close early and its criticality is read at Subject;
 - an approved change whose label matches the activity and whose identifying
   field (fingerprint, application ID, hash) does not, with amendments
   checked;

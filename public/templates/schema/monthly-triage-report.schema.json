@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://assured-methodology.vercel.app/templates/schema/monthly-triage-report.schema.json",
   "title": "Monthly triage report",
-  "description": "The monthly triage report: volume and capacity, flow by band and level, paired quality metrics, detection and fast-path health, the AI split, and every missed incident and reopen.",
+  "description": "The monthly triage report: volume and capacity, flow by band and close point, paired quality metrics, detection and early-close health, the AI split, and every missed incident and reopen.",
   "x-assured-template": "monthly-triage-report.md",
   "type": "object",
   "properties": {
@@ -53,30 +53,30 @@
           "type": "string",
           "description": "Alerts received"
         },
-        "casesOpened": {
-          "x-assured-prompt": "Cases opened",
+        "alertsWorked": {
+          "x-assured-prompt": "Alerts worked",
           "type": "string",
-          "description": "Cases opened (after grouping), and alerts per case"
+          "description": "Alerts worked (related alerts worked together count once), and alerts per group"
         },
-        "machineCloses": {
-          "x-assured-prompt": "Machine closes",
+        "automatedCloses": {
+          "x-assured-prompt": "Automated closes",
           "type": "string",
-          "description": "Machine closes (on machine-close entries)"
+          "description": "Automated closes (closed by SOAR or platform automation with no analyst)"
         },
-        "casesReachingAPerson": {
-          "x-assured-prompt": "Cases reaching a person",
+        "alertsReachingAPerson": {
+          "x-assured-prompt": "Alerts reaching a person",
           "type": "string",
-          "description": "Cases reaching a person"
+          "description": "Alerts reaching a person"
         },
-        "levelMixOfCases": {
-          "x-assured-prompt": "Level mix of cases closed",
+        "closePointMix": {
+          "x-assured-prompt": "Close-point mix of alerts closed",
           "type": "string",
-          "description": "Level mix of cases closed (Level 0 / Level 1 / Level 2, and machine as its own line)"
+          "description": "Close-point mix of alerts closed (Alert / Subject / Scope / after Risk, and automated as its own line)"
         },
         "analystHoursDemandedAnd": {
-          "x-assured-prompt": "Analyst-hours demanded, and the minutes per level used",
+          "x-assured-prompt": "Analyst-hours demanded, and the median minutes per close point used",
           "type": "string",
-          "description": "Analyst-hours demanded, and the minutes per level used"
+          "description": "Analyst-hours demanded, and the median minutes per close point used"
         },
         "analystHoursAvailableAnd": {
           "x-assured-prompt": "Analyst-hours available, and the productive hours per shift assumed",
@@ -91,10 +91,10 @@
       },
       "required": [
         "alertsReceived",
-        "casesOpened",
-        "machineCloses",
-        "casesReachingAPerson",
-        "levelMixOfCases",
+        "alertsWorked",
+        "automatedCloses",
+        "alertsReachingAPerson",
+        "closePointMix",
         "analystHoursDemandedAnd",
         "analystHoursAvailableAnd",
         "uninvestigatedShare"
@@ -112,10 +112,16 @@
         "everyP1ThisMonth": {
           "x-assured-prompt": "Every P1 this month",
           "type": "string",
-          "description": "Every P1 this month: case ID, first criterion confirmed (UTC), paged (UTC), interval, and one line on any delay"
+          "description": "Every P1 this month: alert ID, first criterion confirmed (UTC), paged (UTC), interval, and one line on any delay"
         },
         "p1P2P3Table": {
-          "x-assured-columns": ["Measure", "P1", "P2", "P3", "P4"],
+          "x-assured-columns": [
+            "Measure",
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ],
           "type": "array",
           "items": {
             "type": "object",
@@ -143,8 +149,13 @@
             }
           }
         },
-        "level0LevelTable": {
-          "x-assured-columns": ["Measure", "Level 0", "Level 1", "Level 2"],
+        "timeToVerdictTable": {
+          "x-assured-columns": [
+            "Measure",
+            "Closed at Alert",
+            "Closed at Subject or Scope",
+            "Closed after Risk"
+          ],
           "type": "array",
           "items": {
             "type": "object",
@@ -153,23 +164,26 @@
                 "x-assured-column": "Measure",
                 "type": "string"
               },
-              "level0": {
-                "x-assured-column": "Level 0",
+              "closedAtAlert": {
+                "x-assured-column": "Closed at Alert",
                 "type": "string"
               },
-              "level1": {
-                "x-assured-column": "Level 1",
+              "closedAtSubjectOrScope": {
+                "x-assured-column": "Closed at Subject or Scope",
                 "type": "string"
               },
-              "level2": {
-                "x-assured-column": "Level 2",
+              "closedAfterRisk": {
+                "x-assured-column": "Closed after Risk",
                 "type": "string"
               }
             }
           }
         }
       },
-      "required": ["timeToEscalate", "everyP1ThisMonth"]
+      "required": [
+        "timeToEscalate",
+        "everyP1ThisMonth"
+      ]
     },
     "qualityEachBesideIts": {
       "x-assured-section": "3. Quality, each beside its pair",
@@ -282,49 +296,40 @@
           }
         }
       },
-      "required": ["tuningCycleTimeP50", "exceptionsPastExpiry"]
+      "required": [
+        "tuningCycleTimeP50",
+        "exceptionsPastExpiry"
+      ]
     },
-    "fastPathHealth": {
-      "x-assured-section": "5. Fast-path health",
+    "earlyCloseHealth": {
+      "x-assured-section": "5. Early-close health",
       "type": "object",
       "properties": {
-        "level0ReversalRate": {
-          "x-assured-prompt": "Level 0 reversal rate on the re-verification sample",
+        "earlyClosesReVerified": {
+          "x-assured-prompt": "Early closes",
           "type": "string",
-          "description": "Level 0 reversal rate on the re-verification sample (reversed / sampled), and every entry suspended this month"
+          "description": "Early closes (Alert, Subject, Scope) re-verified by a second analyst (reversed / sampled), and the cause of each reversal"
         },
         "reVerificationCoverage": {
           "x-assured-prompt": "Re-verification coverage",
           "type": "string",
-          "description": "Re-verification coverage (entries with a close re-verified / entries with closes; should be 100 percent)"
+          "description": "Re-verification coverage (rules with early closes that had a sample re-verified / rules with early closes)"
         },
-        "patternEntriesPastReview": {
-          "x-assured-prompt": "Pattern entries past review date",
+        "rulesClosedAtAlert": {
+          "x-assured-prompt": "Rules closed at Alert more than once with no tuning request filed",
           "type": "string",
-          "description": "Pattern entries past review date (should be zero)"
-        },
-        "closeRateAnomalies": {
-          "x-assured-prompt": "Close-rate anomalies",
-          "type": "string",
-          "description": "Close-rate anomalies (entries outside their normal close volume or host spread), and what the Level 2 review found"
-        },
-        "machineCloseEntriesActive": {
-          "x-assured-prompt": "Machine-close entries active, their closes, their reversal and miss rates, and kill-switch tests",
-          "type": "string",
-          "description": "Machine-close entries active, their closes, their reversal and miss rates, and kill-switch tests"
+          "description": "Rules closed at Alert more than once with no tuning request filed (rule, count)"
         },
         "tuningRequestsFiledFrom": {
-          "x-assured-prompt": "Tuning requests filed from benign-close findings, and closed",
+          "x-assured-prompt": "Tuning requests filed from early closes, and closed",
           "type": "string",
-          "description": "Tuning requests filed from benign-close findings, and closed"
+          "description": "Tuning requests filed from early closes, and closed"
         }
       },
       "required": [
-        "level0ReversalRate",
+        "earlyClosesReVerified",
         "reVerificationCoverage",
-        "patternEntriesPastReview",
-        "closeRateAnomalies",
-        "machineCloseEntriesActive",
+        "rulesClosedAtAlert",
         "tuningRequestsFiledFrom"
       ]
     },
@@ -351,8 +356,7 @@
           "x-assured-columns": [
             "Metric",
             "Unassisted",
-            "AI-assisted",
-            "Machine-executed"
+            "AI-assisted"
           ],
           "type": "array",
           "items": {
@@ -368,10 +372,6 @@
               },
               "aiAssisted": {
                 "x-assured-column": "AI-assisted",
-                "type": "string"
-              },
-              "machineExecuted": {
-                "x-assured-column": "Machine-executed",
                 "type": "string"
               }
             }
@@ -390,25 +390,25 @@
       "properties": {
         "rows": {
           "x-assured-columns": [
-            "Case ID",
+            "Alert ID",
             "What surfaced it (reopen, IR review, hunt, red team)",
-            "Which phase's deliverable would have caught it",
+            "Which phase would have caught it",
             "Action taken"
           ],
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "caseId": {
-                "x-assured-column": "Case ID",
-                "$ref": "assured-vocabulary.schema.json#/$defs/caseId"
+              "alertId": {
+                "x-assured-column": "Alert ID",
+                "$ref": "assured-vocabulary.schema.json#/$defs/alertId"
               },
               "whatSurfacedIt": {
                 "x-assured-column": "What surfaced it (reopen, IR review, hunt, red team)",
                 "type": "string"
               },
-              "whichPhaseSDeliverable": {
-                "x-assured-column": "Which phase's deliverable would have caught it",
+              "whichPhase": {
+                "x-assured-column": "Which phase would have caught it",
                 "type": "string"
               },
               "actionTaken": {
@@ -468,7 +468,7 @@
     "flow",
     "qualityEachBesideIts",
     "detectionHealth",
-    "fastPathHealth",
+    "earlyCloseHealth",
     "aiSplit",
     "everyMissedIncidentAnd",
     "workItems"

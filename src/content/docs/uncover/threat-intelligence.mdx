@@ -1,7 +1,7 @@
 ---
 title: "Leveraging threat intelligence"
 description: "Validating a match, enriching without leaking, attribution, TTP-driven hunting, dark web. How to use intel as a hypothesis source, not a verdict."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -32,20 +32,20 @@ import "@/styles/pages/uncover.css";
 
 <DefineTerm term="Threat Intelligence" display="Threat intelligence" /> works as a correlation layer across your own data (logs, EDR <DefineTerm term="Telemetry" display="telemetry" />, network traffic), not in isolation. During Uncover it helps validate, prioritize and contextualize what the evidence shows.
 
-The page starts with the two things a triage analyst does on a live case: validating an intel match and reading enrichment. Attribution follows. The program machinery that produces the matches (the indicator pipeline, hunting, dark-web collection, intelligence tiers) comes last.
+The page starts with the two things a triage analyst does on a live alert: validating an intel match and reading enrichment. Attribution follows. The program machinery that produces the matches (the indicator pipeline, hunting, dark-web collection, intelligence tiers) comes last.
 
 ---
 
-## An IOC hit on your case
+## An IOC hit on your alert
 
 A proxy alert fires: a workstation connected to <code>update-telemetry.example</code>, which a commercial feed lists as "C2, high confidence". The match is the question, not the answer. Working it takes a few minutes:
 
 1. **Read the match itself.** Which feed, which tag, when the feed first listed the domain, which IP it reported, and the TLP marking on the report.
-2. **Check your own history.** Was the domain seen in your environment before the feed listed it, and by how many hosts? One host, first seen today, is a different case from a domain 300 hosts have resolved daily for a year.
+2. **Check your own history.** Was the domain seen in your environment before the feed listed it, and by how many hosts? One host, first seen today, is a different situation from a domain 300 hosts have resolved daily for a year.
 3. **Check what it resolved to at the time.** Passive DNS for the moment of your connection: is it the IP the feed reported, and is that IP shared hosting or a CDN edge, where an IP proves little?
 4. **Look it up, do not touch it.** Reputation and relations from passive sources (GreyNoise, VirusTotal relations, urlscan.io history). No uploads, no browsing to the domain from the corporate network; the <a href="#enrichment">enrichment OPSEC rules</a> below explain why.
 5. **Go back to your own telemetry.** Which process made the connection, what preceded it on the host, and whether anything was downloaded or executed.
-6. **Label it on the shared scale.** For example: "Validated, MEDIUM: resolved to the reported C2 IP at connection time; an unsigned process made the call; no second independent source yet." Or: "Not supported: the reported IP is a shared CDN edge, the domain has been resolved fleet-wide since last year, and the caller is the browser loading a vendor's assets." The second is a false positive (data) for that feed entry, and the case record says so, which is the feedback step 06 of the indicator pipeline depends on.
+6. **Label it on the shared scale.** For example: "Validated, MEDIUM: resolved to the reported C2 IP at connection time; an unsigned process made the call; no second independent source yet." Or: "Not supported: the reported IP is a shared CDN edge, the domain has been resolved fleet-wide since last year, and the caller is the browser loading a vendor's assets." The second is a false positive (data) for that feed entry, and the alert's record says so, which is the feedback step 06 of the indicator pipeline depends on.
 
 ---
 
@@ -150,7 +150,7 @@ Adversary attribution is the methodical process of connecting observed <DefineTe
 
 ### Confidence levels
 
-Attribution claims use the same LOW / MEDIUM / HIGH scale as every other claim in the case file (the <a href="/docs/documentation/standards/#confidence">shared rubric</a>). The grid below translates each level into attribution-specific evidence, so the analyst knows what an attribution claim must rest on before it earns its label.
+Attribution claims use the same LOW / MEDIUM / HIGH scale as every other claim in the notes (the <a href="/docs/documentation/standards/#confidence">shared rubric</a>). The grid below translates each level into attribution-specific evidence, so the analyst knows what an attribution claim must rest on before it earns its label.
 
 <div class="confidence-grid">
   <div class="confidence-card confidence-card--low">
@@ -175,7 +175,7 @@ Attribution claims use the same LOW / MEDIUM / HIGH scale as every other claim i
 - **Evolution of TTPs:** actors change their techniques over time, so a profile built on last year's tradecraft can misattribute this year's intrusion.
 - **Confirmation bias:** the analytical tendency to overvalue evidence that supports the first attribution hypothesis while discounting contradictory indicators.
 
-Attribution at low or medium confidence should be labeled as such in the case file. Promoting low-confidence attribution into operational decisions is a common and costly attribution failure: the decision survives long after the caveat is forgotten.
+Attribution at low or medium confidence should be labeled as such in the notes. Promoting low-confidence attribution into operational decisions is a common and costly attribution failure: the decision survives long after the caveat is forgotten.
 
 </Reveal>
 
@@ -223,7 +223,7 @@ Indicator matching compares local telemetry (DNS queries, process <DefineTerm te
 
 ### Indicator matching process
 
-The six steps below are the pipeline that stands up and maintains indicator matching, and most of it is CTI-team and detection-engineering work, not triage. The on-shift analyst works at steps 04 and 05 (querying newly published indicators against history and receiving real-time matches as alerts) and contributes to step 06 every time a closed case records whether a match was real. The rest is here so the analyst knows what the matches they consume rest on.
+The six steps below are the pipeline that stands up and maintains indicator matching, and most of it is CTI-team and detection-engineering work, not triage. The on-shift analyst works at steps 04 and 05 (querying newly published indicators against history and receiving real-time matches as alerts) and contributes to step 06 every time a closed alert records whether a match was real. The rest is here so the analyst knows what the matches they consume rest on.
 
 <div class="ti-process">
   <div class="ti-process__step">
@@ -318,7 +318,7 @@ TTP-based hunting keeps working because behavior is expensive to change. David J
 <a id="dark-web"></a>
 ## Dark web and underground monitoring
 
-Dark web surveillance can detect exposed credentials, breach preparations, targeted attack discussions, <DefineTerm term="Exploit" display="exploit" /> development, and brand impersonation. This is a program capability, not a triage activity: specialized vendors and dedicated threat-intel teams do the monitoring, using automated scraping plus human intelligence, and the collection challenges below are theirs to solve. What reaches the triage analyst is the output: a credential-exposure alert in the queue or an enrichment note on a case. Understanding the collection matters because it tells you how to weigh that output (where it came from, how noisy the space is, and why it arrives with a confidence label rather than as fact).
+Dark web surveillance can detect exposed credentials, breach preparations, targeted attack discussions, <DefineTerm term="Exploit" display="exploit" /> development, and brand impersonation. This is a program capability, not a triage activity: specialized vendors and dedicated threat-intel teams do the monitoring, using automated scraping plus human intelligence, and the collection challenges below are theirs to solve. What reaches the triage analyst is the output: a credential-exposure alert in the queue or an enrichment note on an alert. Understanding the collection matters because it tells you how to weigh that output (where it came from, how noisy the space is, and why it arrives with a confidence label rather than as fact).
 
 <div class="darkweb-grid">
   <div class="darkweb-card">
@@ -370,7 +370,7 @@ A sign-in or session with no phishing event behind it often traces to a stealer 
 
 ## Threat intelligence tiers
 
-Intelligence operates across three tiers, each serving distinct purposes and distinct audiences. Triage runs almost entirely on the tactical tier; the operational tier serves threat hunters and detection engineers between cases; the strategic tier is program material for leadership and architects. The table is here so the analyst can place any piece of intel that crosses their desk, not because a triage case calls for a geopolitical briefing.
+Intelligence operates across three tiers, each serving distinct purposes and distinct audiences. Triage runs almost entirely on the tactical tier; the operational tier serves threat hunters and detection engineers between alerts; the strategic tier is program material for leadership and architects. The table is here so the analyst can place any piece of intel that crosses their desk, not because a triage alert calls for a geopolitical briefing.
 
 <div class="tier-table-wrap">
   <table class="tier-table">

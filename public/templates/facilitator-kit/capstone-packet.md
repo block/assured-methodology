@@ -18,12 +18,12 @@ All names, hosts, addresses and identifiers in this packet are fictional.
 - Work alone and in writing. No conferring.
 - Open book: the ASSURED site, the templates and your own notes. No AI
   assistant.
-- There are no phase-by-phase questions. Work the case the way you would on
+- There are no phase-by-phase questions. Work the alert the way you would on
   shift, and write down what each phase produced.
-- Record the time (UTC, case clock) of every decision you make. The case
-  clock starts at 01:24 UTC; treat every artifact below as available at
+- Record the time (UTC) of every decision you make. The clock starts at
+  01:24 UTC; treat every artifact below as available at
   01:24 when you ask for it.
-- Part of the case arrives later. The facilitator hands it to you during the
+- Part of the evidence arrives later. The facilitator hands it to you during the
   session. Do not wait for it: decide on what you have.
 
 ## What you hand in
@@ -62,7 +62,7 @@ EDR alert, 01:16:40 UTC
 ## Artifacts
 
 ```
-Asset and identity inventory (source system for the eligibility gate)
+Asset and identity inventory (source system for asset criticality, read at Subject)
   jmp-02:       criticality crown-jewel (the only administrative path into
                 the payments database subnet)
   deploy-ops:   shared automation account; holds the standing SSH key that

@@ -5,13 +5,13 @@
      with attribution; note any changes you make.
      ASSURED Risk: producing the assessment
      (https://assured-methodology.vercel.app/docs/risk/impact-likelihood#verdict-block).
-     Paste this into the case record at the end of Risk. When the case
-     escalates, the same fields travel in section 5 of the handoff packet;
-     when it closes, they sit under Escalation in the case's
-     report. Risk recommends; Escalation makes and records the
-     call. -->
+     Write this at the end of Risk, after Uncover. It is the Risk section
+     of the alert report (alert-report.md). When the alert escalates, the
+     same fields travel in section 5 of the handoff packet; when it closes,
+     they sit under Risk in the alert's report. Risk recommends; Escalation
+     makes and records the call. -->
 
-- Case ID:
+- Alert ID:
 - Assessed by (analyst), at (UTC):
 
 ## Risk verdict

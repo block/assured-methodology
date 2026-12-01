@@ -26,9 +26,8 @@ nature of the transfer as fact.
 > scheduled task. The payload is truncated in the alert; the first characters
 > decode (base64, UTF-16LE) to "$wc=Ne", which fits "New-Object
 > Net.WebClient" but proves nothing yet. First evidence request: the full
-> TaskContent from the 4698 event. Heaviest artifact: the type 10 logon at
-> 03:24, because the 90-day baseline has svc-printmgmt on prt-01 as service
-> logons only. The 03:22 type 3 is off-baseline too.
+> TaskContent from the 4698 event. Nothing in the alert shows expected
+> activity, so it does not close here.
 >
 > **Subject.** svc-printmgmt is the credential. Candidates: (a) an admin
 > using it, (b) automation on wkst-hr-22, (c) an attacker holding it. (b) is
@@ -44,7 +43,9 @@ nature of the transfer as fact.
 > servers and hosts svc-printmgmt can reach; any authentication from either
 > host inside the window pulls them in.
 >
-> **Uncover.** Full TaskContent; EDR on wkst-hr-22; EDR on prt-01 since 03:22;
+> **Uncover.** Heaviest artifact: the type 10 logon at 03:24, because the
+> 90-day baseline has svc-printmgmt on prt-01 as service logons only (the
+> 03:22 type 3 is off-baseline too). Sources: full TaskContent; EDR on wkst-hr-22; EDR on prt-01 since 03:22;
 > domain auth for svc-printmgmt and from wkst-hr-22; proxy history for
 > files-cdn-sync.example; change management. bytes_out = 2.1 MB means prt-01
 > sent data, so "downloader or uploader?" is open. Ledger: leading,
@@ -60,8 +61,9 @@ nature of the transfer as fact.
 >
 > **Escalation.** No criterion confirmed: lateral movement needs the
 > admin alternative dead first, and exfiltration needs the decode or the
-> destination. Escalate on the cell, P2, 4-hour clock; tripwire primed on the
-> three triggers. Preserve the 4698 event data and proxy record first.
+> destination. Escalate on the cell, P2, 4-hour clock. If any of the three
+> triggers confirms, go straight back to Risk and escalate as P1. Preserve
+> the 4698 event data and proxy record first.
 >
 > **Documentation.** Summary: "First RemoteInteractive logon on record for
 > svc-printmgmt, from wkst-hr-22 to prt-01 at 03:24 UTC Sunday, after a
@@ -74,7 +76,7 @@ nature of the transfer as fact.
 > command is decoded. The maintenance alternative is open pending the ticket
 > search and the owning team. Escalated on the matrix, P2 (High/Medium), on
 > the 4-hour clock; the decode, the ticket search and destination
-> intelligence are the tripwire triggers." Feedback: alert on any
+> intelligence are the triggers that would make it P1." Feedback: alert on any
 > interactive or RemoteInteractive logon, or any logon from a non-baseline
 > source, by an account in the service-account inventory group; it would
 > have fired at 03:22.
@@ -95,8 +97,7 @@ instead of dismissed, and every "not yet" has the query that ends it.
 > **Alert.** Scheduled task by a service account, event 4698. The command is
 > encoded so I would decode it first; the alert only shows the start, and it
 > looks like the usual WebClient download idiom, so I need the full command
-> before saying more. Most important artifact: the RDP logon, since the
-> account has never done that before.
+> before saying more. Nothing in the alert makes it expected.
 >
 > **Subject.** The service account was used by someone on wkst-hr-22. Could be
 > an admin, could be an attacker; automation seems unlikely at 3 a.m. on a
@@ -106,7 +107,8 @@ instead of dismissed, and every "not yet" has the query that ends it.
 > 03:00. Leaving out the other print servers unless the account shows up on
 > them.
 >
-> **Uncover.** Decode the full command, EDR on both hosts, domain logs for the
+> **Uncover.** Most important artifact: the RDP logon, since the account has
+> never done that before. Decode the full command, EDR on both hosts, domain logs for the
 > account, proxy for the domain, change tickets. Leading: attacker using
 > stolen creds. Alternative: admin doing maintenance, still open until the
 > ticket search and the print team answer.
@@ -118,7 +120,8 @@ instead of dismissed, and every "not yet" has the query that ends it.
 >
 > **Escalation.** Nothing confirmed yet: the hop could still be an
 > admin, so it is not lateral movement until that is ruled out. Escalating on
-> P2. If the decode comes back as a downloader I page IR straight away.
+> P2. If the decode comes back as a downloader and holds up, I go straight to
+> Risk and page IR.
 >
 > **Documentation.** Summary: service account svc-printmgmt RDP'd into prt-01
 > from wkst-hr-22 at 03:24 for the first time in 90 days and created a hidden

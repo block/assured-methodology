@@ -24,19 +24,19 @@ import "@/styles/pages/alert.css";
 <PillNav chapter="alert" />
 
 <Callout variant="info" title="Three examples threaded through every chapter">
-These three examples run through every later chapter. The finance-team phishing example (Case A: real intrusion, endpoint-origin) escalates to incident response in a later phase. The Cursor IDE Empire-pattern example (Case B) is a <DefineTerm term="Benign True Positive" display="benign true positive" />: the rule fired on exactly the behavior it describes, which turned out to be the IDE's extension host doing its documented job. That verdict is reached after Alert, and the example ends in a documented close at Escalation. The SaaS token-theft example (Case C: real intrusion, identity-origin, no endpoint evidence at all) shows that Alert works the same way when there is no host. The [worked examples](/docs/cases/) summarize all three on one page, with a fourth, [Case D](/docs/cases/case-d/), on a burst that never happened.
+These three examples run through every later chapter. The finance-team phishing example (Example A: real intrusion, endpoint-origin) escalates to incident response in a later phase. The Cursor IDE Empire-pattern example (Example B) is a <DefineTerm term="Benign True Positive" display="benign true positive" />: the rule fired on exactly the behavior it describes, which turned out to be the IDE's extension host doing its documented job. That verdict is reached after Alert, and the example ends in a documented close at Escalation. The SaaS token-theft example (Example C: real intrusion, identity-origin, no endpoint evidence at all) shows that Alert works the same way when there is no host. The [worked examples](/docs/examples/) summarize all three on one page, with a fourth, [Example D](/docs/examples/example-d/), on a burst that never happened.
 </Callout>
 
 <Callout variant="warn" title="The examples are illustrative, not photorealistic">
 Real telemetry is messier: missing parent processes, offset timestamps across log sources, partial coverage on the host you most need, retention that ends before the staging activity, and one user who never enabled MFA. In production, expect to reconcile sources, file tooling-gap tickets, and write "unable to determine" where the evidence runs out. The methodology gives you a place to stand when the data isn't clean; it doesn't pretend the data is.
 </Callout>
 
-<h2 id="case-a">Case A · The finance-team phishing alert</h2>
+<h2 id="example-a">Example A · The finance-team phishing alert</h2>
 
 The spine of the whole walkthrough: a phishing-delivered process chain on a finance laptop. Every later chapter's example picks this one up where the previous phase left it.
 
 <ChapterExample
-  title="Case A · The paste-and-run chain on a finance laptop"
+  title="Example A · The paste-and-run chain on a finance laptop"
   scenario="A SIEM rule fires at 09:11 UTC on Tuesday 3 March 2026. On the host laptop-finance-09, PowerShell started straight from the Windows shell (explorer.exe) with -NoProfile -WindowStyle Hidden -EncodedCommand. The destination of the resulting network call is a domain registered four days ago. The named user is dlin."
 >
 
@@ -95,12 +95,12 @@ Web proxy, 09:11:43 UTC
 
 ---
 
-<h2 id="case-b">Case B · The developer-workstation Empire-pattern alert</h2>
+<h2 id="example-b">Example B · The developer-workstation Empire-pattern alert</h2>
 
-A second alert fires eight days after Case A, on Wednesday 11 March, on a different team's laptop. The parent-child chain looks superficially similar, but the binary and the rule's history tell a different story.
+A second alert fires eight days after Example A, on Wednesday 11 March, on a different team's laptop. The parent-child chain looks superficially similar, but the binary and the rule's history tell a different story.
 
 <ChapterExample
-  title="Case B · The Cursor IDE Empire-pattern alert"
+  title="Example B · The Cursor IDE Empire-pattern alert"
   scenario="A behavioral-EDR alert fires at 14:03:11 UTC on 11 March 2026 on a managed macOS developer workstation. Cursor Helper (Plugin), the extension host of the Cursor AI-assisted IDE, runs without its sandbox by design; it launched a child process that opened encrypted outbound connections. The rule maps the pattern to Empire-style macOS post-exploitation behavior."
 >
 
@@ -152,12 +152,12 @@ EDR network events, 14:03:11 UTC
 
 ---
 
-<h2 id="case-c">Case C · The SaaS-tenant token-theft alert</h2>
+<h2 id="example-c">Example C · The SaaS-tenant token-theft alert</h2>
 
 The third example never touches an endpoint. Everything the analyst will see lives in the identity provider's sign-in log and the SaaS tenant's audit log, and the methodology has to work anyway.
 
 <ChapterExample
-  title="Case C · The replayed session on the mail tenant"
+  title="Example C · The replayed session on the mail tenant"
   scenario="A SIEM correlation rule fires at 09:15 UTC on Thursday 12 March 2026. The identity provider's risk event flagged a session at 09:03, sixteen minutes after her normal corporate sign-in: a session token for rvega was replayed from a hosting-provider IP in another country with a different browser fingerprint and no sign-in behind it. Three minutes later, the tenant audit log recorded a new inbox rule on her mailbox. No endpoint alert fired anywhere."
 >
 
@@ -198,7 +198,7 @@ Tenant audit log
 
   <div data-step class="example-step">
     <h3>Step 3. Move on to Subject</h3>
-    <p>Alert never escalates, even when the signals are strong. Case C moves on to Subject with those signals noted: a session reused with no authentication behind it, and an inbox rule that hides payment-themed mail, from that same session. The note worth writing down:</p>
+    <p>Alert never escalates, even when the signals are strong. Example C moves on to Subject with those signals noted: a session reused with no authentication behind it, and an inbox rule that hides payment-themed mail, from that same session. The note worth writing down:</p>
     <ul class="example-step__list">
       <li><strong>Named entities from the alert:</strong> rvega (user), session S2, the IP 198.51.100.77, and the inbox rule named <code>.</code>.</li>
       <li><strong>What fired and why:</strong> the correlation of an IdP risk event and a new inbox rule on one account and session, within 30 minutes.</li>
@@ -212,9 +212,9 @@ Tenant audit log
 
 <h2 id="side-by-side">Three examples side by side</h2>
 
-The same reading produced all three notes, and none became a verdict at Alert. In Case A and Case C the alert moves on with strong signals noted. In Case B the data points favor benign activity, but the benign true positive call is made in a later phase.
+The same reading produced all three notes, and none became a verdict at Alert. In Example A and Example C the alert moves on with strong signals noted. In Example B the data points favor benign activity, but the benign true positive call is made in a later phase.
 
-| | Case A | Case B | Case C |
+| | Example A | Example B | Example C |
 |---|---|---|---|
 | Rule logic read | SIEM correlation of three behavioral signals; the network leg reads the proxy | Cross-platform behavioral EDR rule, six times the benign-fire rate on developer hosts | SIEM correlation of an IdP risk event and a new inbox rule, joined on account and session |
 | Data points read | Parent process, encoded command line, destination and bytes in | Child script path inside the bundle, signing status, destination names | S2 in the risk event and the audit record, the new fingerprint, the inbox rule |
@@ -223,7 +223,7 @@ The same reading produced all three notes, and none became a verdict at Alert. I
 | Where Alert ended | On to Subject | On to Subject; the benign call comes later | On to Subject, strong signals noted |
 
 <KeyTakeaway>
-Alert reads the rule and the data points the alert carries, and writes down what fired and why. It does not declare incidents, run queries, or hand anything off. Case C makes the parsing chapter's point: with no process tree, the identity chain is the spine of the alert. All three examples continue on every later example page.
+Alert reads the rule and the data points the alert carries, and writes down what fired and why. It does not declare incidents, run queries, or hand anything off. Example C makes the parsing chapter's point: with no process tree, the identity chain is the spine of the alert. All three examples continue on every later example page.
 </KeyTakeaway>
 
 <ContinueCard

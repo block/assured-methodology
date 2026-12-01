@@ -1,7 +1,7 @@
 ---
 title: "Uncover working example"
-description: "Four investigations under one standard of evidence: the finance-team intrusion, a benign true positive on a developer workstation, an identity-only SaaS compromise, and a cloud control-plane alert."
-techVerified: "2026-10-13"
+description: "Four investigations under one standard of evidence: the finance-team intrusion, a benign true positive on a developer workstation, an identity-only SaaS compromise, and a cloud control-plane alert. A criterion confirmed in Uncover goes straight to Risk and escalation."
+techVerified: "2026-11-30"
 ---
 
 import SubPageHero from "@/components/assured/SubPageHero.astro";
@@ -17,20 +17,20 @@ import "@/styles/pages/uncover.css";
 <SubPageHero
   phase="uncover"
   pillarIndex="Example"
-  lede="Four walkthroughs, one standard of evidence: an endpoint intrusion, a benign true positive, an identity-only SaaS compromise, and a cloud control-plane alert. Each pulls evidence from the right sources, correlates it, and produces the narrative the next phases need."
+  lede="Four walkthroughs, one standard of evidence: an endpoint intrusion, a benign true positive, an identity-only SaaS compromise, and a cloud control-plane alert. Each pulls evidence from the right sources and correlates it, and one shows what happens when a confirmed criterion does not stop the pull."
 />
 
 <PillNav chapter="uncover" />
 
-The four cases differ in where the evidence lives and what joins it. Each walkthrough shows only Uncover's steps; the <a href="/docs/cases/">case files</a> carry each case's whole thread and set the four side by side.
+The four examples differ in where the evidence lives and what joins it. Each walkthrough shows only Uncover's steps; the <a href="/docs/examples/">worked examples</a> carry each alert's whole thread and set the four side by side. Uncover is where an alert can first be confirmed malicious, so it is also where the escalation tripwire is first met: a criterion confirmed here makes the alert P1, and the next stops are Risk and Escalation, not more Uncover.
 
-<h2 id="case-a">Case A · The finance-team evidence pull</h2>
+<h2 id="example-a">Example A · The finance-team evidence pull</h2>
 
-Previously, in [Scope's Case A](/docs/scope/example/#case-a): a phishing-driven intrusion with a live beacon, a 72-hour primary window with a 4-week extended look at the three primary entities, fleet and tenant sweeps, and possible PCI and candidate GDPR exposure flagged for compliance. The whole case is in the [case files](/docs/cases/#case-a). The spine here is host, process and client source port, then the account and its session.
+Previously, in [Scope's Example A](/docs/scope/example/#example-a): a phishing-driven intrusion with a live beacon, a 72-hour primary window with a 4-week extended look at the three primary entities, fleet and tenant sweeps, and regulated data in reach flagged (candidate GDPR; PCI only if card data is touched). The whole alert is in the [worked examples](/docs/examples/#example-a). The spine here is host, process and client source port, then the account and its session.
 
 <ChapterExample
   title="Pulling the evidence on the finance-team intrusion"
-  scenario="The escalation tripwire was met at 09:24 UTC and the page has not gone out, so read this as the work that should be running as scoping support under IR's clock. Uncover begins at 09:50."
+  scenario="Scope finished at 09:22 UTC and Uncover starts. At 09:24, in step 1, EDR confirms the chain ran and the beacon is live: criterion 1 is met and the alert is P1. The analyst does not go to Risk. Uncover keeps widening until 13:05 and the page goes out at 14:00, so read steps 2 to 5 as the work that should have run under IR's clock."
 >
 
 <ExampleStepper steps={["Endpoint telemetry", "Network correlation", "Identity logs", "Mail and SaaS", "Map to ATT&CK"]}>
@@ -38,6 +38,7 @@ Previously, in [Scope's Case A](/docs/scope/example/#case-a): a phishing-driven 
   <div data-step class="example-step">
     <h3>Step 1. Endpoint telemetry</h3>
     <p>EDR for laptop-finance-09 over the 72-hour window. The chain is short: explorer.exe → powershell.exe, with the RunMRU value Explorer wrote one second before the launch and Chrome's visit to the same domain 95 seconds before that. The encoded command decodes to a download cradle that pulls a script from invoice-records[.]example/upd and runs it in memory; the stage also writes a copy of itself to %TEMP%\upd.ps1, SHA-256 captured. Script Block Logging holds the stage's full text, preserved for IR. This account has never run PowerShell before. The hash matches one commodity-loader campaign entry in the threat-intelligence platform: one indicator in one category, so attribution is LOW.</p>
+    <p class="example-step__what-not"><strong>Escalation tripwire check, 09:24 UTC:</strong> the EDR shows the decoded cradle ran and a beacon is live, so malicious activity is confirmed and no control has contained it. That is criterion 1, and the alert is P1 whatever the cell. The next stops are Risk and Escalation. Uncover has no more required steps for this alert; the rest of this walkthrough is what happened when the analyst widened instead.</p>
     <pre><code>{`EDR process event, laptop-finance-09, 2026-03-03 09:11:41 UTC
   chain:   explorer.exe (4416) -> powershell.exe (8128)
   runmru:  value written by explorer.exe (4416) at 09:11:40: same command line, then a decoy comment
@@ -47,13 +48,13 @@ Previously, in [Scope's Case A](/docs/scope/example/#case-a): a phishing-driven 
 File write, 09:11:44 UTC
   process: powershell.exe (8128)
   path:    C:\\Users\\dlin\\AppData\\Local\\Temp\\upd.ps1   (the stage's copy of itself)
-  sha256:  captured and recorded in the case file`}</code></pre>
+  sha256:  captured and recorded in the event record`}</code></pre>
     <p><strong>Mapped to ATT&CK:</strong> T1566.002 (Spearphishing Link) → T1204.004 (User Execution: Malicious Copy and Paste) → T1059.001 (PowerShell, with T1027.010 Command Obfuscation and T1564.003 Hidden Window) → T1105 (Ingress Tool Transfer).</p>
   </div>
 
   <div data-step class="example-step">
     <h3>Step 2. Network correlation</h3>
-    <p>With an explicit proxy, EDR sees powershell.exe connect to the proxy, not to the destination, so the join to the proxy's lines runs on host, client source port and time: the source port EDR records for PID 8128 ties each proxy line to the process. Registration data (RDAP, formerly WHOIS) shows the domain created 2026-02-27, with a domain-validated certificate issued the same day; free certificates are normal for C2 now. Passive DNS shows low global prevalence, and the environment has no prior requests to it. The destination, 203.0.113.77, sits at a hosting provider common in commodity-phishing reporting. Connections repeat roughly every 30 seconds, and the one at 09:19:40 sends far more than it receives; step 3 explains it. Scope's sweep at 10:30 finds a second host: laptop-finance-14, Finance user 3's laptop, shows one browser visit at 09:57:06 and no other process talking to the domain. Whether anything ran there is queued for step 4.</p>
+    <p>With an explicit proxy, EDR sees powershell.exe connect to the proxy, not to the destination, so the join to the proxy's lines runs on host, client source port and time: the source port EDR records for PID 8128 ties each proxy line to the process. Registration data (RDAP, formerly WHOIS) shows the domain created 2026-02-27, with a domain-validated certificate issued the same day; free certificates are normal for C2 now. Passive DNS shows low global prevalence, and the environment has no prior requests to it. The destination, 203.0.113.77, sits at a hosting provider common in commodity-phishing reporting. Connections repeat roughly every 30 seconds, and the one at 09:19:40 sends far more than it receives; step 3 explains it. The host sweep at 10:30 finds a second host: laptop-finance-14, Finance user 3's laptop, shows one browser visit at 09:57:06 and no other process talking to the domain. Whether anything ran there is queued for step 4.</p>
     <pre><code>{`time      client                    user  request                                   bytes_out  bytes_in
 09:11:43  laptop-finance-09:52114   dlin  CONNECT invoice-records[.]example:443         612      18432
 09:11:57  laptop-finance-09:52119   dlin  CONNECT invoice-records[.]example:443         540       1102
@@ -71,7 +72,7 @@ sweep 10:30:   laptop-finance-09; laptop-finance-14 (browser only, 09:57:06); re
 
   <div data-step class="example-step">
     <h3>Step 3. Identity logs</h3>
-    <p>dlin's sign-ins over the window are normal: corporate network, no anomalous geography, no MFA bypass, no authentication methods added. The endpoint says otherwise. At 09:19:10 the stage opens chrome.exe with memory read and write access, and at 09:19:12 it reads the browser's cookie store: that is the 09:19:40 upload. Chrome's app-bound encryption ties the cookie key to the browser, which is why the stage went into the browser process first. At 10:41:07 the identity provider records a sign-in to the cloud finance reporting platform as dlin from 198.51.100.23, a hosting-provider address new to this tenant, riding dlin's existing SSO session with no MFA prompt and a user agent that does not match dlin's browser. laptop-finance-09 made no connection to the IdP or the platform at that moment, and the platform's own log shows the same session. That discrimination turns "a login happened" into evidence: the session was replayed from somewhere else. The analyst finds it at 11:05, twenty-four minutes after it happened. The 4-week extended look at the three primary entities closes here, checked and clean: no earlier anomalous sign-ins, unfamiliar consent grants or staging.</p>
+    <p>dlin's sign-ins over the window are normal: corporate network, no anomalous geography, no MFA bypass, no authentication methods added. The endpoint says otherwise. At 09:19:10 the stage opens chrome.exe with memory read and write access, and at 09:19:12 it reads the browser's cookie store: that is the 09:19:40 upload. Chrome's app-bound encryption ties the cookie key to the browser, which is why the stage went into the browser process first. At 10:41:07 the identity provider records a sign-in to the cloud finance reporting platform as dlin from 198.51.100.23, a hosting-provider address new to this tenant, riding dlin's existing SSO session with no MFA prompt and a user agent that does not match dlin's browser. laptop-finance-09 made no connection to the IdP or the platform at that moment, and the platform's own log shows the same session. That discrimination turns "a login happened" into evidence: the session was replayed from somewhere else. The analyst finds it at 11:05, twenty-four minutes after it happened. The 4-week extended look at the three primary entities closes here, checked and clean: no earlier anomalous sign-ins, unfamiliar consent grants or staging. Compliance and the DPO are engaged now, because Uncover has shown the platform was reached by an attacker-held session.</p>
     <pre><code>{`EDR process access, laptop-finance-09, 09:19:10 UTC
   source:  powershell.exe (8128)
   target:  chrome.exe   access: memory read/write
@@ -87,12 +88,12 @@ IdP sign-in, cloud finance reporting platform, 10:41:07 UTC
   laptop-finance-09 at 10:41: no connection to the IdP or the platform`}</code></pre>
     <p><strong>Mapped to ATT&CK:</strong> T1539 (Steal Web Session Cookie) → T1550.004 (Use Alternate Authentication Material: Web Session Cookie).</p>
     <p>Record whether the target binds sessions to a device (Device Bound Session Credentials in Chrome, token protection in the identity provider): where it does, a lifted cookie fails from another machine, so the control decides whether a replay was even possible.</p>
-    <p class="example-step__what-not"><strong>Escalation tripwire check:</strong> criterion 1 (confirmed malicious activity not fully contained by a control) was met at 09:24 UTC, at the end of Alert, and the page still has not gone out. The 11:05 finding adds criteria 2 and 3: an attacker-held session on a platform that stores EU vendor-contact personal data and feeds vendor payments, and session material sent over the C2 channel and replayed. Under the <a href="/docs/uncover/correlation/">stopping rules</a>, IR should already own this case. The walkthrough keeps going so you can see each step; the <a href="/docs/escalation/example/">Escalation example</a> shows what the delay cost.</p>
+    <p class="example-step__what-not"><strong>Escalation tripwire check:</strong> criterion 1 (confirmed malicious activity not fully contained by a control) was met at 09:24 UTC, in step 1, and the page still has not gone out. The 11:05 finding adds criteria 2 and 3: an attacker-held session on a platform that stores EU vendor-contact personal data and feeds vendor payments, and session material sent over the C2 channel and replayed. Under the <a href="/docs/uncover/correlation/">stopping rules</a>, IR should already own this alert. The walkthrough keeps going so you can see each step; the <a href="/docs/escalation/example/">Escalation example</a> shows what the delay cost.</p>
   </div>
 
   <div data-step class="example-step">
     <h3>Step 4. Mail and SaaS</h3>
-    <p>Message trace shows the originating email: vendor-themed, no attachment, one link to a page on invoice-records[.]example that the gateway had no reputation for at delivery. With no file, the Mark of the Web and macro blocks had nothing to act on; the page persuades, and the user's paste into the Run dialog is the execution step. It reached dlin and three other finance-team mailboxes at 09:02:11. Whether anyone acted is an endpoint question, so EDR on the recipients' hosts is queried at 11:30 and the sweep re-run at 12:00. On laptop-finance-14, Finance user 3 pasted the command at 09:57 and the EDR's script-control prevention policy, piloted on that laptop, blocked powershell.exe at launch: nothing ran, and the prevented event did not page the queue. On laptop-finance-12, Finance user 2 followed the link at 10:52 and the full chain ran, ending with a cookie-store read at 10:58. No alert fired: the laptop was off the corporate network without the VPN, so its C2 traffic never crossed the proxy the rule reads. Finance user 4 never opened the message. Finance user 2 and laptop-finance-12 move to primary. The cloud finance platform's in-app logs, requested from the vendor during Scope, have not arrived: the platform shows the 10:41 sign-in and a session still active, and nothing about what that session did. That is a gap, not a clean result.</p>
+    <p>Message trace shows the originating email: vendor-themed, no attachment, one link to a page on invoice-records[.]example that the gateway had no reputation for at delivery. With no file, the Mark of the Web and macro blocks had nothing to act on; the page persuades, and the user's paste into the Run dialog is the execution step. It reached dlin and three other finance-team mailboxes at 09:02:11. Whether anyone acted is an endpoint question, so EDR on the recipients' hosts is queried at 11:30 and the sweep re-run at 12:00. On laptop-finance-14, Finance user 3 pasted the command at 09:57 and the EDR's script-control prevention policy, piloted on that laptop, blocked powershell.exe at launch: nothing ran, and the prevented event did not page the queue. On laptop-finance-12, Finance user 2 followed the link at 10:52 and the full chain ran, ending with a cookie-store read at 10:58. No alert fired: the laptop was off the corporate network without the VPN, so its C2 traffic never crossed the proxy the rule reads. Finance user 4 never opened the message. Finance user 2 and laptop-finance-12 move to primary. The cloud finance platform's in-app logs, requested from the vendor at 11:10 once the replay was found, have not arrived: the platform shows the 10:41 sign-in and a session still active, and nothing about what that session did. That is a gap, not a clean result.</p>
     <pre><code>{`Message trace (email gateway)
   delivered:   2026-03-03 09:02:11 UTC, dlin + 3 finance-team mailboxes
   subject:     Overdue invoice: remittance required
@@ -111,7 +112,7 @@ EDR per recipient host (queried 11:30, sweep re-run 12:00)
   </div>
 
   <div data-step class="example-step">
-    <h3>Step 5. Map to ATT&CK and finalize the narrative</h3>
+    <h3>Step 5. Map to ATT&CK and finish the narrative</h3>
     <p>The complete chain:</p>
     <pre><code>{`T1566.002  Spearphishing link delivered to 4 finance-team mailboxes (09:02)
 T1204.004  User execution: 3 users pasted the lure's command into the Run dialog; it ran on 2 hosts, blocked on 1
@@ -121,8 +122,8 @@ T1071.001  HTTPS beacon to attacker-controlled domain
 T1539      Browser session cookies stolen on both executing hosts
 T1041      Session material sent over the C2 channel (09:19:40)
 T1550.004  dlin's stolen session cookie replayed against the cloud finance platform (10:41)`}</code></pre>
-    <p>Two confirmed compromises (laptop-finance-09 and laptop-finance-12) and one execution stopped by a control (laptop-finance-14), all members of one case. The riskiest member sets its level, and the blocked host is recorded as contained, not dropped. Host-to-host lateral movement is refuted (no SMB, WMI, RDP, WinRM, or SSH to peers in the window); the identity pivot into the platform is confirmed.</p>
-    <p>Uncover packages its artifacts for Risk: the <strong>evidence chain</strong> above, the <strong>confirmed entities</strong> (two compromised hosts and their users, dlin's federated identity, the contained third host), the <strong>intelligence context</strong> (attribution LOW; the C2 domain matches no prior intel), the <strong>coverage gaps</strong> (in-app activity pending from the vendor, off-proxy hosts visible only in EDR, BYOD phones invisible), the <strong>detection gaps</strong> (the rule's network leg reads only the proxy; nothing alerted on the cookie theft or the replay), and the hypothesis ledger. The <a href="/docs/uncover/transition/">transition page</a> shows the full handoff.</p>
+    <p>Two confirmed compromises (laptop-finance-09 and laptop-finance-12) and one execution stopped by a control (laptop-finance-14), all one intrusion under this alert. The riskiest member sets the band, and the blocked host is recorded as contained, not dropped. Host-to-host lateral movement is refuted (no SMB, WMI, RDP, WinRM, or SSH to peers in the window); the identity pivot into the platform is confirmed.</p>
+    <p>At 13:05 the analyst stops and moves to Risk with what Uncover produced: the <strong>evidence chain</strong> above, the <strong>confirmed entities</strong> (two compromised hosts and their users, dlin's federated identity, the contained third host), the <strong>intelligence context</strong> (attribution LOW; the C2 domain matches no prior intel), the <strong>coverage gaps</strong> (in-app activity pending from the vendor, off-proxy hosts visible only in EDR, BYOD phones invisible), the <strong>detection gaps</strong> (the rule's network leg reads only the proxy; nothing alerted on the cookie theft or the replay), and the hypothesis ledger. The <a href="/docs/uncover/transition/">transition page</a> says what Risk needs from Uncover. For this alert it needed far less than it got: the first step already carried it to P1.</p>
   </div>
 
 </ExampleStepper>
@@ -130,21 +131,21 @@ T1550.004  dlin's stolen session cookie replayed against the cloud finance platf
 </ChapterExample>
 
 <KeyTakeaway>
-Uncover combined <DefineTerm term="Endpoint" display="endpoint" />, network, identity, and mail evidence into one chain. Each source answered a different question, and the source that never answered (the vendor's in-app logs) is named as a gap rather than read as quiet.
+Uncover combined <DefineTerm term="Endpoint" display="endpoint" />, network, identity, and mail evidence into one chain. Each source answered a different question, and the source that never answered (the vendor's in-app logs) is named as a gap rather than read as quiet. The lesson of this example is the clock: criterion 1 was confirmed at 09:24, and the analyst kept widening for another three and a half hours. A criterion confirmed in Uncover goes straight to Risk and escalation.
 </KeyTakeaway>
 
 ---
 
-<h2 id="case-b">Case B · Confirming a benign true positive on the developer workstation</h2>
+<h2 id="example-b">Example B · Confirming a benign true positive on the developer workstation</h2>
 
-Previously, in [Scope's Case B](/docs/scope/example/#case-b): a narrow boundary on one managed macOS developer workstation and its frontend engineer, EDR primary, one bounded extension-layer check and one count-only fleet query. The whole case is in the [case files](/docs/cases/#case-b). Case A's chain confirmed compromise; here the hypothesis is still "compromise", and the evidence has to rule it out with explicit confidence, held to the same standard.
+Previously, in [Scope's Example B](/docs/scope/example/#example-b): a narrow boundary on one managed macOS developer workstation and its frontend engineer, EDR primary, one bounded extension-layer check and one count-only fleet query. The whole alert is in the [worked examples](/docs/examples/#example-b). Example A's chain confirmed compromise; here the hypothesis is still "compromise", and the evidence has to rule it out with explicit confidence, held to the same standard.
 
 <ChapterExample
   title="Pulling the evidence on the Cursor IDE alert"
   scenario="Window 13:03 to 14:48 UTC with a forward watch to 18:03. The alert: Cursor Helper (Plugin), the Cursor IDE's extension host, launched a child that opened encrypted connections, a pattern that looked like Empire but came from a signed vendor binary, on a host where the user also drives a coding agent. Uncover begins."
 >
 
-<ExampleStepper steps={["Endpoint telemetry", "Network and extensions", "Tooling coverage gaps", "Behavioral correlation", "Verdict and handoff"]}>
+<ExampleStepper steps={["Endpoint telemetry", "Network and extensions", "Tooling coverage gaps", "Behavioral correlation", "Verdict for Risk"]}>
 
   <div data-step class="example-step">
     <h3>Step 1. Endpoint telemetry</h3>
@@ -158,7 +159,7 @@ Previously, in [Scope's Case B](/docs/scope/example/#case-b): a narrow boundary 
       <li><strong>Human or agent.</strong> Both: the agent ran the commands, at the user's request. The IDE's local agent-activity record for the window (collected read-only) holds the prompt and every command the agent ran, and each matches an EDR process event under the agent's shell. Every command serves the prompt, the files read are inside the workspace, and no MCP tool was called. No command departs from the prompt after the agent read the repository, the pull request or a command's output, which is where an indirect prompt injection would show. The test run executed the branch's own code, so its child processes got the same destination and credential-path checks as the rest of the window.</li>
     </ul>
     <p>Process tree, command lines, file access and the agent record all align with the user's documented role.</p>
-    <p><strong>Mapped to ATT&CK:</strong> nothing in this sequence maps to an attack technique. Record that explicitly, so the handoff says "behavior is consistent with role" rather than leaving the question open.</p>
+    <p><strong>Mapped to ATT&CK:</strong> nothing in this sequence maps to an attack technique. Record that explicitly, so the record says "behavior is consistent with role" rather than leaving the question open.</p>
   </div>
 
   <div data-step class="example-step">
@@ -199,12 +200,12 @@ Previously, in [Scope's Case B](/docs/scope/example/#case-b): a narrow boundary 
   </div>
 
   <div data-step class="example-step">
-    <h3>Step 5. Verdict and handoff</h3>
+    <h3>Step 5. Verdict for Risk</h3>
     <ul class="example-step__list">
       <li><strong>Verdict:</strong> benign true positive. Detection axis: true positive; the logic flagged a process-behavior pattern that genuinely occurred and overlaps with Empire tradecraft. Activity axis: authorized (benign true positive); a bundled Cursor extension, running in the signed extension host in its documented configuration, indexed the workspace while the user, and the coding agent at the user's request, worked on the authentication tests.</li>
       <li><strong>Confidence:</strong> High. Direct evidence from EDR, corroborated by the proxy and the MDM inventory, with the alternatives (a malicious or newly updated extension, an MCP server or workspace task, an agent command the user did not ask for, credential theft) each tested and ruled out. The two named gaps sit beside the verdict question, so they do not lower it.</li>
       <li><strong>ATT&CK chain:</strong> none. The alternatives ruled out would have mapped to T1176.002 (Software Extensions: IDE Extensions) and T1195.001 (Compromise Software Dependencies and Development Tools).</li>
-      <li><strong>Detection feedback:</strong> no change to the rule logic; it fired on exactly what it describes. Two requests: enrich the alert with the extension ID, the child's command line and the destination set; and, if the close holds, a pattern-entry proposal keyed to that tuple (Cursor build, bundled extension ID, destination set), never to signer and install path alone, with the expiry, owner and re-fire triggers the <a href="/docs/risk/false-positive/#when-benign-close-volume-becomes-its-own-signal">exception rules</a> require.</li>
+      <li><strong>Detection feedback:</strong> no change to the rule logic; it fired on exactly what it describes. Two requests, filed to detection engineering as a tuning request: enrich the alert with the extension ID, the child's command line and the destination set; and, if the close holds, a scoped, expiring exception keyed to that tuple (Cursor build, bundled extension ID, destination set), never to signer and install path alone, with the owner and re-fire triggers the <a href="/docs/risk/false-positive/#when-benign-close-volume-becomes-its-own-signal">exception rules</a> require.</li>
       <li><strong>Open questions for Risk:</strong> the cell. Impact if real turns on the host's SSH reach into the build environment; Risk scores it and recommends the move. Carried forward to the program: is TLS-metadata-only visibility to AI-tool vendor endpoints, with no USB device control, acceptable for the developer-workstation population?</li>
     </ul>
     <p>A <DefineTerm term="Benign True Positive" display="benign true positive" /> handled this way is documented, evidenced and bounded, not dismissed, and it can be reopened with full context. Without the write-up, the same alert fires next week and the analyst starts from zero.</p>
@@ -215,26 +216,26 @@ Previously, in [Scope's Case B](/docs/scope/example/#case-b): a narrow boundary 
 </ChapterExample>
 
 <Callout variant="warn" title="The inverse case: when the trusted component IS the threat">
-Case B cleared a signed binary only after inventorying the code running inside it. Do not take away the wrong prior (trusted vendor, valid signature, role-consistent, therefore benign): in a supply-chain compromise every one of those signals is inverted, as SolarWinds, the XZ Utils backdoor (CVE-2024-3094), the tj-actions/changed-files compromise (CVE-2025-30066) and the Shai-Hulud npm worm showed. What still discriminates is behavior: new destinations, new resources touched, a shift right after an update. The <a href="/docs/subject/entity-types/">entity-types page</a> states the rule: a trusted-component alert is cleared by baseline-deviation analysis, never by the trust itself.
+Example B cleared a signed binary only after inventorying the code running inside it. Do not take away the wrong prior (trusted vendor, valid signature, role-consistent, therefore benign): in a supply-chain compromise every one of those signals is inverted, as SolarWinds, the XZ Utils backdoor (CVE-2024-3094), the tj-actions/changed-files compromise (CVE-2025-30066) and the Shai-Hulud npm worm showed. What still discriminates is behavior: new destinations, new resources touched, a shift right after an update. The <a href="/docs/subject/entity-types/">entity-types page</a> states the rule: a trusted-component alert is cleared by baseline-deviation analysis, never by the trust itself.
 </Callout>
 
 ---
 
 <a id="the-third-case-pulling-the-evidence-on-the-hijacked-session"></a>
-<h2 id="case-c">Case C · Pulling the evidence on the hijacked session</h2>
+<h2 id="example-c">Example C · Pulling the evidence on the hijacked session</h2>
 
-Previously, in [Scope's Case C](/docs/scope/example/#case-c): the escalation tripwire fired at the end of Alert (09:22), IR has owned the case since 09:28, and the boundary puts rvega's account, the replayed session, the consented OAuth app and the second user's credential-exposed account at full depth, with a tenant-wide sweep. The whole case is in the [case files](/docs/cases/#case-c). Uncover runs as IR-assigned scoping support, with the session ID and the account as its join keys, and findings go to the IR lead as they land.
+Previously, in [Scope's Example C](/docs/scope/example/#example-c): a short plan in identity terms (how session S2 was issued and what it did, from 08:00 today, in the IdP sign-in log and the tenant audit log). The whole alert is in the [worked examples](/docs/examples/#example-c). Uncover begins at 09:20. The first sign-in query confirms criterion 1 and Uncover stops widening: Risk records P1 at 09:21 and the alert escalates at 09:22. IR has owned it since 09:28, and the rest of this page is the evidence pull that continues as IR-assigned scoping support, with the session ID and the account as join keys and findings going to the IR lead as they land.
 
 <ChapterExample
   title="Pulling the evidence on the SaaS token theft"
-  scenario="AiTM session theft with BEC staging, window from 08:00 today through containment plus one token lifetime, 14-day tenant lookback, GDPR flagged with a candidate awareness timestamp. Reversible containment has held since 09:27. Every query runs against identity and tenant logs. Uncover begins at 10:00."
+  scenario="AiTM session theft with BEC staging, window from 08:00 today through containment plus one token lifetime, 14-day tenant lookback. Uncover begins at 09:20 and step 1 confirms criterion 1 from the sign-in log by itself, so the page goes out at 09:22 and reversible containment has held since 09:27. Steps 2 to 5 run under IR. Every query runs against identity and tenant logs."
 >
 
 <ExampleStepper steps={["IdP sign-in chain", "Tenant audit reconstruction", "Tenant-wide sweep", "App activity and intel", "Map to ATT&CK"]}>
 
   <div data-step class="example-step">
     <h3>Step 1. The IdP sign-in chain</h3>
-    <p>The identity provider's logs anchor the case. Two sessions appear, and the one that matters was born through the proxy and then moved.</p>
+    <p>The identity provider's logs anchor the alert. Two sessions appear, and the one that matters was born through the proxy and then moved.</p>
     <pre><code>{`IdP sign-in log, rvega (UTC)
   08:47:19  interactive sign-in   corporate laptop     home ASN                 MFA: satisfied        session S1
   08:52:41  (email gateway: click on "shared document" link, docs-share-portal[.]example, verdict pending)
@@ -244,12 +245,13 @@ Previously, in [Scope's Case C](/docs/scope/example/#case-c): the escalation tri
   09:31:04  session S2 presented  unknown device       198.51.100.77            refused (revoked 09:25)`}</code></pre>
     <p>S1 is rvega's own and never leaves her laptop. S2 was born at 08:53:37, under a minute after the click, in a sign-in from a hosting IP that relayed her browser's user agent: the proxy passing her password and MFA approval through as she typed them. The 09:03 presentation of S2 from a second network is the replay; with no authentication ceremony behind it, the attacker did not log in, they resumed. Confidence is high on the replay (the tenant audit in Step 2 carries the same session ID from the same VPS IP, an independent source) and high on the proxy capture (the gateway click, the 08:53 hosting-IP sign-in, rvega's account of the push she approved, and the kit fingerprint in Step 4).</p>
     <p>Nothing bound S2 to rvega's device: Conditional Access required no compliant device and no token protection, so the cookie worked from anywhere. That control gap is recorded beside the replay.</p>
+    <p class="example-step__what-not"><strong>Escalation tripwire check, 09:20 UTC:</strong> a session replayed from a VPS with no authentication ceremony behind it is confirmed malicious activity that no control has contained. That is criterion 1, and it needed one query. Uncover stops widening here. Risk records High/High, P1 at 09:21, and the alert escalates at 09:22. Everything after this step is evidence that IR needs and that Risk completes the record with, not a precondition for the page.</p>
     <p><strong>Mapped to ATT&CK:</strong> T1566.002 (Spearphishing Link) → T1557 (Adversary-in-the-Middle) → T1539 (Steal Web Session Cookie) → T1550.004 (Web Session Cookie).</p>
   </div>
 
   <div data-step class="example-step">
     <h3>Step 2. Tenant audit reconstruction</h3>
-    <p>The unified audit log reconstructs what the attacker did with the session, in order:</p>
+    <p>Under IR from 09:28, the unified audit log reconstructs what the attacker did with the session, in order:</p>
     <pre><code>{`Tenant audit log, rvega's mailbox (UTC)
   09:06:55  New-InboxRule  name: "."   move to RSS Subscriptions + mark as read
             conditions: subject/body contains "invoice", "payment", "bank"
@@ -272,9 +274,9 @@ Previously, in [Scope's Case C](/docs/scope/example/#case-c): the escalation tri
       <li><strong>Sessions from the attacker ASN, and session IDs seen from more than one network:</strong> one result each, both S2.</li>
       <li><strong>Consent grants to the same app ID, and inbox or forwarding rules of the same shape:</strong> one result each, both on rvega's mailbox.</li>
       <li><strong>MFA methods or devices registered from either attacker IP, and CRM sign-ins from attacker infrastructure:</strong> none.</li>
-      <li><strong>The second click-through user:</strong> credential-exposed, not clean. She reached the kit's credential step, so the proxy has her password: session theft is ruled out, credential theft is not. Subject reported her to IR; her sessions were revoked at 09:41, and her password was reset and her MFA methods reviewed at 09:44 with IR's approval. No further sign-in attempt against her account from either attacker network.</li>
+      <li><strong>The second click-through user:</strong> credential-exposed, not clean. She reached the kit's credential step, so the proxy has her password: session theft is ruled out, credential theft is not. Uncover reported her to IR; her sessions were revoked at 09:41, and her password was reset and her MFA methods reviewed at 09:44 with IR's approval. No further sign-in attempt against her account from either attacker network.</li>
     </ul>
-    <p>The blast-radius statement goes to IR at 10:14: one account under attacker control, one session, one app grant, one more exposed password already reset, zero lateral spread observed, with the queries behind each "zero" named in the case file.</p>
+    <p>The blast-radius statement goes to IR at 10:14: one account under attacker control, one session, one app grant, one more exposed password already reset, zero lateral spread observed, with the queries behind each "zero" named in the record.</p>
   </div>
 
   <div data-step class="example-step">
@@ -288,7 +290,7 @@ Previously, in [Scope's Case C](/docs/scope/example/#case-c): the escalation tri
   </div>
 
   <div data-step class="example-step">
-    <h3>Step 5. Map to ATT&CK and complete the handoff packet</h3>
+    <h3>Step 5. Map to ATT&CK and finish the evidence pull</h3>
     <pre><code>{`T1566.002  Spearphishing link delivered to 4 customer-success users at 08:41
 T1557      AiTM proxy relayed rvega's 08:53 sign-in, password and MFA approval included
 T1539      Session cookie for S2 captured at the proxy
@@ -296,7 +298,7 @@ T1550.004  S2 replayed from attacker infrastructure at 09:03
 T1564.008  Inbox rule "." hiding payment-themed mail from 09:06
 T1671      OAuth app consented from the hijacked session for standing mailbox access at 09:09
 T1114.002  Remote mail collection through the app's token, 09:14-09:26`}</code></pre>
-    <p>The chain confirms the active compromise the escalation tripwire fired on at 09:22 and adds two more confirmed criteria, high impact and exfiltration, already sent to IR at 10:08. Per the <a href="/docs/uncover/correlation/">stopping rules</a>, Uncover as scoping support stops when IR's scoping questions are answered, not when the evidence runs out: the open items (the final GDPR determination, reuse of the relayed passwords elsewhere) go to the handoff packet as pending. Risk scores the case for the record.</p>
+    <p>The chain confirms the active compromise the escalation tripwire met at 09:20 and adds two more confirmed criteria, high impact and exfiltration, already sent to IR at 10:08. Per the <a href="/docs/uncover/correlation/">stopping rules</a>, Uncover as scoping support stops when IR's scoping questions are answered, not when the evidence runs out: the open items (the final GDPR determination, reuse of the relayed passwords elsewhere) go into IR's packet as pending, and Risk completes its record at 10:20.</p>
   </div>
 
 </ExampleStepper>
@@ -304,7 +306,7 @@ T1114.002  Remote mail collection through the app's token, 09:14-09:26`}</code><
 </ChapterExample>
 
 <KeyTakeaway>
-The token-theft case ran the same Uncover discipline as the endpoint cases with a different spine: the session ID and the account were the join keys, the IdP and tenant audit logs were the primary sources, every finding went to IR as it landed, and the tenant sweep's recorded negative results are what make "one account taken, one more exposed and reset, nothing else" a defensible claim instead of a hope.
+The token-theft alert ran the same Uncover discipline as the endpoint examples with a different spine, and with the opposite clock to Example A: one query confirmed a criterion at 09:20, Uncover stopped, and Risk and escalation followed within two minutes. The session ID and the account were the join keys, the IdP and tenant audit logs were the primary sources, every later finding went to IR as it landed, and the tenant sweep's recorded negative results are what make "one account taken, one more exposed and reset, nothing else" a defensible claim instead of a hope.
 </KeyTakeaway>
 
 ---
@@ -312,7 +314,7 @@ The token-theft case ran the same Uncover discipline as the endpoint cases with 
 <a id="a-cloud-native-mini-example-the-iam-role-assumption"></a>
 <h2 id="iam-mini-example">IAM mini-example · The unexpected role assumption</h2>
 
-The same method works on the cloud control plane, where the join keys are the principal, the role session, and the API call. This shorter walkthrough is a standalone case, not one of the threaded ones.
+The same method works on the cloud control plane, where the join keys are the principal, the role session, and the API call. This shorter walkthrough is a standalone alert, not one of the threaded examples.
 
 <ChapterExample
   title="An unexpected AssumeRole in AWS at 02:14 UTC"
@@ -361,12 +363,12 @@ The same method works on the cloud control plane, where the join keys are the pr
     <p>The hypothesis going in was "unexpected role use on regulated data." The evidence has confirmed the unexpected role use; it has not authorized it:</p>
     <ul class="example-step__list">
       <li><strong>Verdict:</strong> confirmed policy/control violation, intent and authorization unresolved. Detection axis: true positive. Activity axis: policy violation. A human interactively assumed a role designated for a CI pipeline (<a href="/docs/subject/non-human-identities/#baselines-for-automation">automation-only</a>, so any human use departs from its baseline) and read regulated data with it. The two live hypotheses are "engineer doing quarterly-export work by hand" and "someone or something operating through the engineer's session," and nothing gathered so far separates them.</li>
-      <li><strong>What the subject's answer is worth:</strong> asked over Slack, the engineer replied: manual export, CI was backed up. That answer is a lead to verify, never the verification (<a href="/docs/escalation/communication/#verifying">verifying with the user</a> sets out why). If the session is attacker-operated, the message asks the attacker to vouch for themselves; if the engineer is a malicious insider, it asks the suspect. Step 2 did not make that contact safe: clean authentication cannot rule out an operator on the laptop, and while compromise or an insider branch is plausibly live the analyst does not message the subject. The quick check was a deliberate, recorded risk decision, not a triage default, which is one more reason the reply is worth so little; verification runs through the ticket owner and the data owner, not the subject.</li>
-      <li><strong>What closes the case instead:</strong> independent evidence on four points: an approved work item for a manual export, verified with its owner; the data owner's confirmation that this export, by this person, was authorized; where the 120 MB went after the laptop; and device-level confirmation that the session came from the engineer's own interactive use. Until those land, the case stays open at its original priority.</li>
+      <li><strong>What the subject's answer is worth:</strong> asked over Slack, the engineer replied: manual export, CI was backed up. That answer is a lead to verify, never the verification (<a href="/docs/escalation/communication/#verifying">verifying with the user</a> sets out why). If the session is attacker-operated, the message asks the attacker to vouch for themselves; if the engineer is a malicious insider, it asks the suspect. Step 2 did not make that contact safe: clean authentication cannot rule out an operator on the laptop, and while compromise or an insider branch is plausibly live the analyst does not message the subject. The quick check was a deliberate, recorded risk decision, not a triage default, which is one more reason the reply is worth so little; verification runs through the work-item owner and the data owner, not the subject.</li>
+      <li><strong>What closes the alert instead:</strong> independent evidence on four points: an approved work item for a manual export, verified with its owner; the data owner's confirmation that this export, by this person, was authorized; where the 120 MB went after the laptop; and device-level confirmation that the session came from the engineer's own interactive use. Until those land, the alert stays open at its original priority.</li>
       <li><strong>Loose end chased:</strong> the role session was named <code>local-investigation-2026-05-12</code>, which does not describe export work. The engineer's answer: a reused shell helper stamps that name by default. Plausible, and checked against the helper's repo, because a misleading session name is also a cheap attacker disguise.</li>
       <li><strong>Confidence:</strong> High that the access occurred as reconstructed (CloudTrail management and data events agree). Authorization is undetermined: the benign explanation rests on the subject's word, so confidence in it stays Low until the independent evidence arrives.</li>
-      <li><strong>Coverage gaps:</strong> S3 data events are on for <code>regulated-pii-bucket</code> but off by default elsewhere: a detection-engineering note, not a blocker for this case.</li>
-      <li><strong>Detection feedback:</strong> the alert caught a real control violation, even in the benign branch. Enforce the automation-only designation instead: restrict the trust policy of <code>ci-data-export</code> to the CI pipeline's OIDC principal, and alert on any human AssumeRole into roles tagged automation-only with a custom rule (EventBridge or SIEM), since GuardDuty cannot be tuned on role tags. Downgrading this signal because one case ended benign would tune away the only high-signal detection on that boundary.</li>
+      <li><strong>Coverage gaps:</strong> S3 data events are on for <code>regulated-pii-bucket</code> but off by default elsewhere: a detection-engineering note, not a blocker for this alert.</li>
+      <li><strong>Detection feedback:</strong> the alert caught a real control violation, even in the benign branch. Enforce the automation-only designation instead: restrict the trust policy of <code>ci-data-export</code> to the CI pipeline's OIDC principal, and alert on any human AssumeRole into roles tagged automation-only with a custom rule (EventBridge or SIEM), since GuardDuty cannot be tuned on role tags. Downgrading this signal because one alert ended benign would tune away the only high-signal detection on that boundary.</li>
     </ul>
     <p>A confirmed control violation with a friendly explanation is still a confirmed control violation until someone other than the subject authorizes it.</p>
   </div>
@@ -376,13 +378,13 @@ The same method works on the cloud control plane, where the join keys are the pr
 </ChapterExample>
 
 <KeyTakeaway>
-Every case on this page joined several sources into one chain: malicious endpoint techniques in Case A, role-consistent activity that ruled out malice with explicit confidence in Case B, identity and tenant logs alone in Case C, the cloud control plane in the IAM mini-example. Same evidence standard, same documentation, same handoff in all four.
+Every example on this page joined several sources into one chain: malicious endpoint techniques in Example A, role-consistent activity that ruled out malice with explicit confidence in Example B, identity and tenant logs alone in Example C, the cloud control plane in the IAM mini-example. Same evidence standard and same record in all four; the clocks differ, and Examples A and C show both ways a confirmed criterion can play out.
 </KeyTakeaway>
 
 <ContinueCard
   current="uncover"
   nextHref="/docs/uncover/transition/"
   nextLabel="Transition to Risk"
-  nextDescription="The handoff contract: what Uncover passes to Risk, and how to know the case is ready."
-  ctaLabel="Read the handoff"
+  nextDescription="What Risk needs from Uncover, and how to know the evidence is ready to score."
+  ctaLabel="Read the transition"
 />

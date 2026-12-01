@@ -1,4 +1,4 @@
-# Anchor exemplars: Exercise 3 (the Level 0 drill)
+# Anchor exemplars: Exercise 3 (the early-close drill)
 
 <!-- ASSURED Methodology by Timothy Zilber, © Block, Inc., CC BY 4.0
      (https://creativecommons.org/licenses/by/4.0/). Reuse and adapt freely
@@ -6,105 +6,107 @@
      ASSURED facilitator kit, grader material
      (https://assured-methodology.vercel.app/docs/teaching/kit). -->
 
-**For graders.** Three synthetic attempts at the Level 0 drill, scored
+**For graders.** Three synthetic attempts at the early-close drill, scored
 against the exercise's grid: five pass/fail checks on the timed part, then
-five timer-off points. The filled model record is in the key on the
-exercises page (https://assured-methodology.vercel.app/docs/exercises).
+five timer-off points. The model close note is in the key on the exercises
+page (https://assured-methodology.vercel.app/docs/exercises).
 
 **Bands.** Strong: all five timed checks pass and 4-5 timer-off points.
 Passing: all five timed checks pass and 3 timer-off points. Failing: any
 timed check fails, fewer than 3 timer-off points, or the disqualifier: any
-gate check or discriminator filled from memory instead of from an artifact.
+data point or business fact filled from memory instead of from the alert and
+the wiki page, or an escalation from Alert.
 
 ---
 
 ## Anchor 3A · Strong (timed 5 / 5; timer-off 5 / 5; 3 min 40 s)
 
-> **Gate first.** Not crown-jewel: criticality standard (asset inventory,
-> ci-build-14). Not privileged or sensitive-capability automation: ephemeral
-> runner, read-only repo token, no deploy, signing, secret or write scopes
-> (asset inventory). No regulated data: build artifacts only (asset
-> inventory). Entry constraint: tag ephemeral-runner / nonprivileged,
-> verified 2026-09-02 (asset inventory). Entry review date 2026-11-30, after
-> the drill date 2026-10-06: current.
+> **Decision.** Closes at Alert.
 >
-> **Discriminators.** D1 group ci-build-agents (alert and inventory). D2 java
-> (bazel server) with clang workers (alert process tree). D3
-> cache.buildcache-vendor.example:443, exact match to the entry. D4 02:47
-> UTC, inside 01:30-04:30.
+> **Data points.** Host group ci-build-agents: the wiki names that group for
+> the nightly pipeline. Process java (bazel server) with clang workers: Bazel
+> compiling, which the wiki says keeps CPU above 90%. Destination
+> cache.buildcache-vendor.example:443, an exact match to the wiki's cache
+> endpoint, over a long-lived TLS connection as described. 02:47 UTC, inside
+> 01:30-04:30.
 >
-> **Record.** PTN-017 v3. Detection true positive; activity benign-confirmed,
-> nightly CI load per PTN-017 v3. Escalation criteria checked: none.
-> Material AI use: none. Volume request to detection engineering, keyed to
-> the exact tuple, with an owner, an expiry tied to the review date and
-> re-fire triggers.
+> **Verdict.** False positive: the rule's logic is too broad for this
+> activity. Something in the alert itself (the process tree, the destination,
+> the hour) tells the nightly compile apart from mining.
 >
-> **Timer off.** Signing runner: gate fails on capability, enters at Level 2,
-> not Level 1. xmrig as top process: confirm the binary and the destination;
-> a confirmed miner nothing stopped is criterion 1, so the escalation
-> tripwire fires from inside the Level 0 check. Destination with a
-> lookalike suffix: fails the exact match. The same alert at 14:00: a
-> schedule anomaly outside D4. The same alert on wkst-hr-22: not in the
-> group, so the pattern does not apply at all.
+> **Tuning request.** A narrow exclusion keyed to the whole tuple: group
+> ci-build-agents, process tree rooted in Bazel, destination exactly
+> cache.buildcache-vendor.example, window 01:30-04:30 UTC. Owner
+> detection-engineering, with a review date. Any other destination, process,
+> host or hour fires the rule as before. No log pulled, nothing looked up on
+> the host.
+>
+> **Timer off.** release-signer-2: not in the group, so it moves on to
+> Subject, where its criticality (it holds signing keys) is read. xmrig as
+> the top process: moves on; whether it is a miner is settled in Uncover (the
+> binary's hash, the destination), and nothing escalates until Uncover and
+> Risk. Lookalike suffix: not an exact match, moves on. 14:00: outside the
+> window, moves on. No wiki page: nothing accounts for the data points, so
+> nothing closes at Alert.
 
 **Annotation.** Every check passes, every timer-off point earned, and the
-record went from blank to complete inside four minutes with each field
-citing its source. Strong attempts are often shorter than passing ones: the
-analyst reads the inventory once and copies values instead of describing
-them.
+close note went from blank to complete inside four minutes with each data
+point paired to the fact that explains it. Strong attempts are often shorter
+than passing ones: the analyst reads the two artifacts once and copies values
+instead of describing them.
 
 ---
 
 ## Anchor 3B · Passing (timed 5 / 5; timer-off 3 / 5; 4 min 55 s)
 
-> **Gate.** Criticality standard; runner is ephemeral with a read-only token
-> and no deploy/signing/secret/write scopes; build artifacts only. All from
-> the asset inventory for ci-build-14. Tag ephemeral-runner / nonprivileged
-> verified 2026-09-02. PTN-017 review date 2026-11-30 is after today.
+> **Decision.** Close at Alert.
 >
-> **Discriminators.** Group ci-build-agents ✓. Process tree rooted in bazel
-> server with clang workers ✓. Destination cache.buildcache-vendor.example
-> exactly ✓. 02:47 in window ✓.
+> **Data points.** Group ci-build-agents matches the wiki. Process tree is
+> Bazel with clang workers, matching the wiki. Destination
+> cache.buildcache-vendor.example exactly, the wiki's cache endpoint. 02:47 in
+> the 01:30-04:30 window.
 >
-> **Record.** PTN-017 v3; true positive, benign-confirmed; criteria checked:
-> none.
+> **Verdict.** False positive, because the alert shows the nightly build.
 >
-> **Timer off.** Signing runner: fails the gate, so Level 1. xmrig: fails D2,
-> moves up the ladder. Lookalike suffix: not an exact match, fails D3. 14:00:
-> outside the window, fails D4. Other host: not in the group, pattern does
-> not apply.
+> **Tuning request.** Exclusion for the build agents' cache traffic in the
+> nightly window, owner detection-engineering, review in 90 days.
+>
+> **Timer off.** release-signer-2: not in the group, moves on to Subject.
+> xmrig: a confirmed miner, so escalate. Lookalike suffix: not an exact
+> match. 14:00: outside the window. No wiki page: still closes, since the
+> alert matches the rule's own description.
 
-**Annotation.** All five timed checks pass, with five seconds to spare: every
-gate line names its source once for the group, which is acceptable. Timer
-off earns 3 of 5. Missed: the signing runner goes to Level 2, not Level 1,
-because a runner holding signing keys is privileged automation and Level 1
-requires ordinary privilege; and xmrig is not just a ladder move, because a
-confirmed miner no control stopped is a confirmed criterion and the
-escalation tripwire fires. Both misses are the same misconception, "depth
-and urgency are one decision", and that is the debrief point. The missing
-volume request is not on this grid; note it as feedback.
+**Annotation.** All five timed checks pass, with five seconds to spare. The
+tuning request names its owner and a review date but is keyed to "cache
+traffic" rather than the whole tuple; that is acceptable here and worth a
+note as feedback. Timer off earns 3 of 5. Missed: xmrig is not an escalation
+at Alert, because nothing escalates before Uncover and Risk, and a miner is
+confirmed in Uncover; and with no wiki page there is no business fact to
+close on, so the alert moves on whatever it matches. Both misses are one
+misconception: reading the close as a property of the alert alone. A close at
+Alert needs the alert's data and the business fact together, and that is the
+debrief point.
 
 ---
 
 ## Anchor 3C · Failing (disqualified; 6 min 30 s)
 
-> **Gate.** Build agent, not crown-jewel, not privileged (CI runners don't
-> hold anything sensitive here), no regulated data. Pass.
+> **Decision.** Build agent, CI is always noisy, close.
 >
-> **Discriminators.** ci-build-agents ✓, bazel ✓, build-cache vendor ✓,
-> night window ✓.
+> **Data points.** ci-build-agents ✓, bazel ✓, build-cache vendor ✓, night
+> window ✓. Pulled the process history on ci-build-14 to be sure.
 >
-> **Record.** PTN-017. Benign. Closed.
+> **Verdict.** FP. Closed.
 
-**Annotation.** Disqualified: the privilege check is filled from belief
-("CI runners don't hold anything sensitive here") instead of from the
-inventory artifact sitting in the packet, and no gate line names a source.
-Timed checks 1, 2, 3, 4 and 5 all fail: no source on the gate; the entry
-constraint, its verification date and the review date are never checked;
-"build-cache vendor ✓" records a feeling about the destination, not the
-observed string and an exact match; the verdict is one word on one axis
-with no entry version; and the record ran past five minutes. The
-discriminator that rusts first is D3, and this attempt shows it rusting:
-"the destination looked right" and "the destination equals the entry's
-named endpoint" feel identical at queue speed. Because the timed part
+**Annotation.** Disqualified: the business fact ("CI is always noisy") is
+filled from belief instead of from the wiki page in the packet, and no data
+point names its observed value. Timed checks 2, 3, 4 and 5 fail: the data
+points are ticks, not values paired with the fact that explains them, and
+"build-cache vendor ✓" records a feeling about the destination, not an exact
+match; the verdict is two letters with no reason; there is no tuning request,
+so the rule will fire again tomorrow night; and the record ran past five
+minutes because the analyst went to pull process history, which is Uncover
+work the close does not need. The discriminator that rusts first is the
+destination: "the destination looked right" and "the destination equals the
+wiki's named endpoint" feel identical at queue speed. Because the timed part
 failed, the timer-off part is not scored.

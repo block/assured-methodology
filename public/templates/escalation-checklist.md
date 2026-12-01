@@ -5,17 +5,17 @@
      with attribution; note any changes you make.
      ASSURED escalation criteria
      (https://assured-methodology.vercel.app/docs/escalation/criteria).
-     Run this list at every phase, not only at Escalation. Any
-     CONFIRMED box escalates the case immediately under the escalation
-     tripwire: the case is P1 whatever the matrix cell; page the incident
-     response (IR) lead, preserve what containment would destroy, start the
-     warm handoff, and let the remaining phases complete under IR's clock.
-     Suspicion (unconfirmed) refines Scope and re-runs the loop instead.
-     Where this list and the criteria page differ in wording, the criteria
-     page is the reference. -->
+     Run this list in Uncover, as findings come in, and again at Risk and
+     Escalation. Alert, Subject and Scope never escalate. Any CONFIRMED box
+     is the escalation tripwire: the alert is P1 whatever the matrix cell, so
+     stop widening Uncover, go straight to Risk, and escalate immediately:
+     page the incident response (IR) lead, preserve what containment would
+     destroy, and start the warm handoff. Suspicion (unconfirmed) refines
+     Scope and Uncover instead. Where this list and the criteria page differ
+     in wording, the criteria page is the reference. -->
 
-- Case ID:
-- Checked by, in which phase, at (UTC):
+- Alert ID:
+- Checked by, in which phase (Uncover / Risk / Escalation), at (UTC):
 
 Mark each box [S] suspected or [C] confirmed. Confirmed means the claim
 behind the box reaches High on the shared confidence rubric: direct evidence
@@ -34,8 +34,8 @@ confirms.
 Contained by a control: malicious activity a control verifiably blocked or
 quarantined, with no execution and no follow-on evidence (no persistence,
 credential exposure, or spread), is not criterion 1. Verify the control
-held, record the case at P3 or P4 on its matrix cell, and propose it as a
-pattern-entry candidate. It does not page IR. Any execution or follow-on
+held, record the alert at P3 or P4 on its matrix cell, and file a tuning
+request if it recurs. It does not page IR. Any execution or follow-on
 activity means it was not fully contained, and the tripwire applies.
 
 ## 2. High impact / business-critical systems affected
@@ -51,9 +51,9 @@ of these asset classes; the asset profile alone does not confirm the criterion.
 - [ ] Systems whose disruption causes substantial operational, financial, or reputational harm
 
 Once confirmed, escalate before the evidence picture is complete; nobody waits
-to quantify blast radius on a crown jewel. An unconfirmed case on these assets
+to quantify blast radius on a crown jewel. An unconfirmed alert on these assets
 instead runs the Risk framework's override rules: when evidence is missing,
-likelihood reads Medium (unknown is not Low) and the case is P2, escalate
+likelihood reads Medium (unknown is not Low) and the alert is P2, escalate
 within 4 hours; when the evidence was examined and leans benign, it continues
 at P3 on the tightened high-impact clock (re-score within hours, not 24).
 
@@ -77,15 +77,15 @@ Blast radius is growing; containment timing is now urgent.
 
 ## Decision
 
-Escalate if a criterion is confirmed or the matrix places the case at P1 or
+Escalate if a criterion is confirmed or the matrix places the alert at P1 or
 P2. At P3, keep working to the named re-score trigger, then close or
 escalate. Close at P4. Record the cell either way.
 
-- Any box CONFIRMED, in any phase: the case is P1 whatever the cell; escalate now under the escalation tripwire.
-- Boxes suspected but not confirmed: record the suspicion, refine Scope, and continue the loop with the criterion named as an open question.
+- Any box CONFIRMED in Uncover: the alert is P1 whatever the cell; go straight to Risk and escalate immediately under the escalation tripwire.
+- Boxes suspected but not confirmed: record the suspicion, refine Scope, and continue Uncover with the criterion named as an open question.
 - No box confirmed: the matrix cell decides. P1 or P2 → escalate (P2 within 4 hours, with a complete handoff packet). P3 → keep working to the named re-score trigger, then close or escalate. P4 → documented close, a first-class verdict.
-- Operational routes (no criterion required): capacity (a single analyst who cannot both watch the queue and work the case). Name the route in the handoff.
-- Insider route: if the subject is an employee or contractor and the activity suggests intentional harm, restrict case visibility, do not notify the subject's manager or team, and route the case through the insider-risk process (legal, then HR). Analysts record observable technical activity only; HR-held context reaches the case only through the insider-risk route, never as analyst-collected notes.
+- Operational routes (no criterion required): capacity (a single analyst who cannot both watch the queue and work the alert). Name the route in the handoff.
+- Insider route: if the subject is an employee or contractor and the activity suggests intentional harm, restrict the alert's visibility, do not notify the subject's manager or team, and route it through the insider-risk process (legal, then HR). Analysts record observable technical activity only; HR-held context reaches the alert only through the insider-risk route, never as analyst-collected notes.
 - [ ] Regulatory flags and candidate awareness timestamps recorded; owners engaged.
 - Cell recorded (impact / likelihood, with confidence beside it: high / medium / low), and the reasoning:
 
@@ -99,7 +99,7 @@ need IR or owner approval unless the protocol lists them for the scenario.
 - [ ] No escalation criterion confirmed, or open as a suspicion
 - [ ] The cell allows it: P4, or a P3 whose named re-score trigger came back clean
 - [ ] No persistence or credential access observed in the evidence examined
-- [ ] The case's own alternatives checked clean
+- [ ] The alert's own alternatives checked clean
 - [ ] Gaps bounded: each named, with the reopen triggers written down
 
 ### Priority clocks

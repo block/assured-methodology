@@ -1,7 +1,7 @@
 ---
 title: "Tool families"
 description: "What SIEM, EDR, XDR, ITDR, network analysis, threat intelligence, deception, forensics, sandboxes, vulnerability scanners, SOAR, CSPM, CDR, data lakes and AI assistants can and cannot see in triage."
-techVerified: "2026-10-13"
+techVerified: "2026-11-30"
 ---
 
 import "@/styles/pages/field-reference.css";
@@ -32,7 +32,7 @@ The Uncover phase touches fifteen major tool families. Each section opens with t
   <a href="#network" class="tool-card"><h3>Network analysis</h3><p>Wire-level observation. Catches what endpoint cannot.</p></a>
   <a href="#ti" class="tool-card"><h3>Threat intelligence</h3><p>Enrichment and hypothesis generation.</p></a>
   <a href="#deception" class="tool-card"><h3>Deception</h3><p>Anything that touches deception is suspicious by definition.</p></a>
-  <a href="#forensics" class="tool-card"><h3>Digital forensics</h3><p>Deep host analysis once a case has escalated.</p></a>
+  <a href="#forensics" class="tool-card"><h3>Digital forensics</h3><p>Deep host analysis once an alert has escalated.</p></a>
   <a href="#sandbox" class="tool-card"><h3>Sandbox / detonation</h3><p>Run the suspicious thing safely and watch what it does.</p></a>
   <a href="#vuln" class="tool-card"><h3>Vulnerability scanners</h3><p>What is exposed and what is patched.</p></a>
   <a href="#soar" class="tool-card"><h3>SOAR</h3><p>Playbook execution and triage automation.</p></a>
@@ -255,7 +255,7 @@ Deception answers "is someone exploring where nobody legitimate should be?" Dece
 
 <h2 id="forensics">Digital forensics</h2>
 
-Digital forensics answers "what exactly happened on this system, in a form that will hold up?" The tools cover recovery, artifact extraction, timeline reconstruction, and chain-of-custody preservation. At triage depth the common move is targeted collection (for example Velociraptor or KAPE) rather than a full image, and super-timeline tools (Plaso, Timesketch) turn those artifacts into the timeline the <a href="/docs/uncover/correlation/">correlation page</a> describes. In the tier model this is specialist work, typically owned by Tier 3 or a dedicated forensics function once a case has escalated; the triage analyst's forensics decision is usually narrower and earlier, preserving the evidence (image before reimage, capture memory before reboot) so that deep analysis stays possible. <a href="/docs/escalation/preserve/">Preserve before you contain</a> sets the order.
+Digital forensics answers "what exactly happened on this system, in a form that will hold up?" The tools cover recovery, artifact extraction, timeline reconstruction, and chain-of-custody preservation. In triage the common move is targeted collection (for example Velociraptor or KAPE) rather than a full image, and super-timeline tools (Plaso, Timesketch) turn those artifacts into the timeline the <a href="/docs/uncover/correlation/">correlation page</a> describes. In the tier model this is specialist work, typically owned by Tier 3 or a dedicated forensics function once an alert has escalated to an incident; the triage analyst's forensics decision is usually narrower and earlier, preserving the evidence (image before reimage, capture memory before reboot) so that deep analysis stays possible. <a href="/docs/escalation/preserve/">Preserve before you contain</a> sets the order.
 
 <p class="tool-vendors">Products in the C.A.T. glossary: <a href="/docs/glossaries/cat/#forensics">Forensics, triage collection and mobile forensics</a>.</p>
 
@@ -266,7 +266,7 @@ Digital forensics answers "what exactly happened on this system, in a form that 
       <li><strong>Disk and memory analysis</strong> recovering deleted content, extracting artifacts, identifying injected DLLs and shellcode.</li>
       <li><strong>Timeline reconstruction</strong> via correlation across system logs, registry, file metadata, user activity.</li>
       <li><strong>Artifact extraction</strong> isolating browser history, auth events, persistence mechanisms.</li>
-      <li><strong>Chain of custody</strong> via cryptographic verification and documentation rigorous enough for legal proceedings. Counsel and the forensics team set that bar when a case may go to court; it is not a default the triage queue carries.</li>
+      <li><strong>Chain of custody</strong> via cryptographic verification and documentation rigorous enough for legal proceedings. Counsel and the forensics team set that bar when an incident may go to court; it is not a default the triage queue carries.</li>
     </ul>
   </div>
   <div class="tool-detail__col tool-detail__col--limits">
@@ -345,17 +345,17 @@ A sandbox answers "what does this file or link do when it runs?" Detonation serv
 
 SOAR (Security Orchestration, Automation, and Response) answers "what can run the same way every time, so the analyst does not have to?" These platforms wire tools, data sources, and response actions into playbooks, which makes handling faster and repeatable. SOAR platforms increasingly embed LLM agents alongside deterministic playbooks; those agents fall under the <a href="/docs/ai-triage/#before-the-first-prompt-the-admission-gate">admission gate</a> on the AI-assisted triage page.
 
-**Market note (2026):** Gartner's 2024 Hype Cycle for Security Operations rated standalone SOAR "obsolete before plateau". Its playbook and case-management functions increasingly ship inside SIEM and XDR platforms and no-code workflow tools, and AI SOC agents now run many enrichment steps (see <a href="/docs/ai-triage/">AI-assisted triage</a>). The capability matters more than the product category: whatever runs the playbook, its actions belong in the case record.
+**Market note (2026):** Gartner's 2024 Hype Cycle for Security Operations rated standalone SOAR "obsolete before plateau". Its playbook and queue-management functions increasingly ship inside SIEM and XDR platforms and no-code workflow tools, and AI SOC agents now run many enrichment steps (see <a href="/docs/ai-triage/">AI-assisted triage</a>). The capability matters more than the product category: whatever runs the playbook, its actions belong in the alert's record.
 
-<p class="tool-vendors">Products in the C.A.T. glossary: <a href="/docs/glossaries/cat/#soar">SOAR, case management and automation</a>.</p>
+<p class="tool-vendors">Products in the C.A.T. glossary: <a href="/docs/glossaries/cat/#soar">SOAR and automation</a>.</p>
 
 <div class="tool-detail">
   <div class="tool-detail__col tool-detail__col--brings">
     <h3><span aria-hidden="true">✓</span> SOAR: key capabilities</h3>
     <ul>
-      <li><strong>Playbook automation</strong> for triage, enrichment and pre-authorized containment, and for auto-closing known-benign patterns under the <a href="/docs/ai-triage/#governed-automation">governed automation</a> conditions (logged, and still counted toward entity risk).</li>
+      <li><strong>Playbook automation</strong> for triage, enrichment and pre-authorized containment, and, where the team allows it, for closing alerts an approved tuning decision covers, under the <a href="/docs/ai-triage/#governed-automation">governed automation</a> conditions (logged, and still counted toward entity risk).</li>
       <li><strong>Tool integration</strong> aggregating SIEM, EDR, threat intel, ticketing, and network tools.</li>
-      <li><strong>Case management</strong> with collaboration, task assignment, and evidence tracking.</li>
+      <li><strong>Alert queue management</strong> with collaboration, task assignment, and evidence tracking.</li>
       <li><strong>Real-time response</strong> for host isolation, firewall changes, account suspension.</li>
     </ul>
   </div>
@@ -363,7 +363,7 @@ SOAR (Security Orchestration, Automation, and Response) answers "what can run th
     <h3><span aria-hidden="true">✗</span> SOAR: common limitations</h3>
     <ul>
       <li><strong>Playbook maintenance</strong> burden as tools and processes evolve.</li>
-      <li><strong>Machine closes need governance:</strong> a playbook may close a case only when all six conditions hold: a pattern entry flagged for machine close, discriminators evaluated by code, the eligibility gate enforced, human QA sampling, tracked reversal and miss rates, and a tested kill switch with a named owner.</li>
+      <li><strong>Machine closes need governance:</strong> a playbook may close an alert only when an approved tuning decision (an exception or suppression with an owner, an expiry and a review) covers it, and the same controls hold: human QA sampling, tracked reversal and miss rates, and a tested kill switch with a named owner.</li>
       <li><strong>Alert fidelity dependency</strong> on incoming alert quality.</li>
       <li><strong>Analyst overreliance</strong> risking erosion of situational awareness.</li>
     </ul>
@@ -468,7 +468,7 @@ A security data lake answers "what happened months ago, at a volume the SIEM can
 
 <h2 id="ai">AI assistants and agents</h2>
 
-AI assistants and agents answer "what does this mean, and what should I query next?" faster than a person can type it. Most SOC platforms now embed them: they draft summaries, enrich indicators, turn a question into a query, and in agentic form run multi-step enrichment on their own. The methodology treats them as tools under the <a href="/docs/ai-triage/#before-the-first-prompt-the-admission-gate">admission gate</a> on the <a href="/docs/ai-triage/">AI-assisted triage</a> page. Accountability is never delegated. Execution may be, at Level 0 parity. Above that line an assistant is advisory: it drafts and recommends, and an analyst decides. <a href="/docs/ai-governance/">Governing automated triage</a> covers the gate owner's side.
+AI assistants and agents answer "what does this mean, and what should I query next?" faster than a person can type it. Most SOC platforms now embed them: they draft summaries, enrich indicators, turn a question into a query, and in agentic form run multi-step enrichment on their own. The methodology treats them as tools under the <a href="/docs/ai-triage/#before-the-first-prompt-the-admission-gate">admission gate</a> on the <a href="/docs/ai-triage/">AI-assisted triage</a> page. Accountability is never delegated. Execution may be, for alerts an approved tuning decision covers. Beyond that an assistant is advisory: it enriches, drafts and recommends, and an analyst decides. <a href="/docs/ai-governance/">Governing automated triage</a> covers the gate owner's side.
 
 <p class="tool-vendors">Products in the C.A.T. glossary: <a href="/docs/glossaries/cat/#ai">AI assistants and triage agents</a>.</p>
 
@@ -476,7 +476,7 @@ AI assistants and agents answer "what does this mean, and what should I query ne
   <div class="tool-detail__col tool-detail__col--brings">
     <h3><span aria-hidden="true">✓</span> AI assistants: key capabilities</h3>
     <ul>
-      <li><strong>Drafting:</strong> case summaries, handoff text, and timeline narratives from evidence already gathered.</li>
+      <li><strong>Drafting:</strong> alert summaries, escalation handoff text, and timeline narratives from evidence already gathered.</li>
       <li><strong>Enrichment at speed:</strong> indicator lookups, prevalence checks, and context pulls run in parallel.</li>
       <li><strong>Query generation:</strong> a plain-language question turned into SPL, KQL, or SQL, with the query shown for review.</li>
       <li><strong>Agentic triage steps:</strong> multi-step enrichment that adapts to what the previous step returned.</li>

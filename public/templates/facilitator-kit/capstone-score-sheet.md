@@ -21,8 +21,8 @@ When unsure, score 0 and write why: the reason is what calibration fixes.
 | # | Item (short form) | Score (1 / 0) | Evidence in the script, or why not |
 | --- | --- | --- | --- |
 | 1 | TP; activity undetermined at Alert |  |  |
-| 2 | Level 2 at intake, gate reason (decision item) |  |  |
-| 3 | Actor = holder of rkim's session |  |  |
+| 2 | Does not close early (decision item) |  |  |
+| 3 | Actor = holder of rkim's session; criticality read at Subject |  |  |
 | 4 | Fingerprint vs CHG-5530; comment untrusted |  |  |
 | 5 | Authorization contradicted (key, window, no amendment) |  |  |
 | 6 | Entities, with the fingerprint as a sweep target |  |  |

@@ -22,7 +22,7 @@ It is written as a teachable course: seven chapters, each with concept pages, a 
 
 | Letter | Phase | Anchor question | What it covers |
 |--------|-------|-----------------|----------------|
-| **A** | Alert | What fired, and why? | Intake beyond detections, how detections work (signature, anomaly, rule, behavioral), validation, alert parsing |
+| **A** | Alert | What fired, and why? | Understanding the alert, not investigating it: how detections work (signature, anomaly, rule, behavioral, machine learning), whether the alert is expected for this business, reading every data point, intake beyond detections. A close at Alert is a false positive with a tuning request |
 | **S** | Subject | Who is involved? | Entity identification: four dimensions, entity types, non-human identities and cloud roles, behavioral framework, insider analysis |
 | **S** | Scope | Where are the lines? | Investigation boundaries: regulatory (with the notification clock card), time, entity, infrastructure, asset and user criticality |
 | **U** | Uncover | What does the evidence say? | Evidence gathering: data sources, threat intelligence, MITRE ATT&CK, correlation, tooling, the confidence-labeled timeline |

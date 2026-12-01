@@ -1,7 +1,7 @@
 ---
 title: "Reading any alert"
-description: "A nine-step checklist for turning raw detection output into structured investigative input, and the telemetry pages behind it: one normalization layer, five behavioral surfaces."
-techVerified: "2026-10-13"
+description: "A short checklist for understanding every data point in an alert, and the field-reference pages behind it."
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -14,20 +14,20 @@ import "@/styles/pages/alert.css";
 
 <SubPageHero
   phase="alert"
-  lede="Reading an alert means parsing it: extracting meaning from raw detection output. The engine produces a blob of fields (names, timestamps, paths, command lines, IPs). Parsing turns that blob into structured, actionable investigative input, and the checklist on this page works for any alert from any source."
+  lede="Reading an alert means understanding every data point in it: names, timestamps, paths, command lines, IPs. The checklist on this page works for any alert from any source. It stays inside the alert and what your company already documents. Queries and log pulls belong to Uncover."
 />
 
 <PillNav chapter="alert" />
 
 <Callout variant="info" title="Where this fits in Alert">
-<DefineTerm term="Parsing" /> is the third pillar of the Alert chapter. Detection mechanisms explained how the engine decided. Validation tested whether the signal is real. Parsing extracts the <DefineTerm term="Metadata" display="metadata" /> at the level of detail the rest of the investigation needs. Without it, the analyst is working with an abstraction.
+The detection pages explain why the alert fired. This page explains what the data in it means. <DefineTerm term="Parsing" /> here means reading each field until you can say what it is, where its value came from, and whether it is populated. Without that, you are working from the alert's title alone.
 </Callout>
 
-This matters because adversaries hide their intent inside the very fields you would parse. An EDR alert might report `powershell.exe` executing with an encoded command parameter. Without parsing, the underlying command (and the attacker's intent) stays obscured.
+This matters because adversaries hide their intent inside the very fields you read. An EDR alert might report `powershell.exe` executing with an encoded command parameter. Until you decode it, the attacker's intent stays obscured.
 
 ## What parsing has to handle
 
-Modern SOCs ingest everything from plain-text <DefineTerm term="Syslog" display="syslog" /> to cloud-native JSON. Parsing frameworks have to normalize that into queryable, structured data, and they have to do it while the adversary is actively trying to hide.
+Modern SOCs ingest everything from plain-text <DefineTerm term="Syslog" display="syslog" /> to cloud-native JSON, and the adversary is actively trying to hide in it.
 
 <div class="evasion-grid-blue">
   <div class="evasion-blue-card">
@@ -48,19 +48,19 @@ Modern SOCs ingest everything from plain-text <DefineTerm term="Syslog" display=
   </div>
 </div>
 
-Good parsing decodes what can be decoded, enriches what can be looked up, records what was never captured as a named visibility gap, and preserves the context downstream phases need.
+Good reading decodes what the alert contains, notes what the alert does not have, and takes missing context from company sources (the asset or app registry, company docs) rather than from logs.
 
 ---
 
 ## The checklist
 
-Nine steps, in order, for any alert. Not every alert needs every step: skip the ones the alert has no data for, and say so in the record. Where a telemetry page teaches a step in depth, the step links to it.
+Seven steps, in order, for any alert. Not every alert needs every step: skip the ones the alert has no data for. Where a field-reference page teaches a step in depth, the step links to it.
 
 <ol class="checklist-steps">
   <li class="checklist-step">
-    <p class="checklist-step__title">Find the raw record, and read every field.</p>
-    <p>Open the source event, not only the console's parsed view, and note which telemetry source and format produced it. Fields the parser dropped or renamed are still in the raw record.</p>
-    <p>Parsing means understanding every data point in the alert, not only the ones the rule keyed on. For each field, know what it means, where its value came from, and whether it is populated. A field you cannot explain is a question to answer before you move on.</p>
+    <p class="checklist-step__title">Read every field in the alert's own record.</p>
+    <p>Note which telemetry source and format produced it. Fields the console's parsed view dropped or renamed are still in the raw record.</p>
+    <p>For each field, know what it means, where its value came from, and whether it is populated. A field you cannot explain is a question to answer before you move on.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/multi-format/">Go deeper: Formats and normalization →</a>
   </li>
   <li class="checklist-step">
@@ -68,52 +68,48 @@ Nine steps, in order, for any alert. Not every alert needs every step: skip the 
     <p>Convert every timestamp to UTC in RFC 3339 form, and note whether it is event time or ingest time. An RFC 3164 syslog line carries no zone and no year, so the collector decided its time.</p>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Name what was not captured.</p>
-    <p>An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding; "no command line" is a guess. Record each gap, so later phases do not read absence as evidence.</p>
+    <p class="checklist-step__title">Name what the alert does not contain.</p>
+    <p>An empty field is a fact about telemetry. "Command line not captured (4688 policy off)" is a finding; "no command line" is a guess. Naming the gap keeps you from reading absence as evidence.</p>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Decode what can be decoded.</p>
-    <p>Look for the decoded script in PowerShell's 4104 events first, then decode by hand (Base64, then UTF-16LE). Normalize flag prefixes before you match on them.</p>
+    <p class="checklist-step__title">Decode the command the alert contains.</p>
+    <p>If the alert carries an obfuscated or encoded command, use a deobfuscation tool to decode it (Base64, then UTF-16LE for PowerShell). Normalize flag prefixes before you match on them. Checking whether the decoded command actually ran is Uncover.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/command-line/">Go deeper: Command line analysis →</a>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Rebuild the lineage on unique IDs.</p>
-    <p>Join parent and child on <code>ProcessGuid</code> or the EDR's process ID, never on PID alone. Check the creator against the reported parent, and read a macOS signature, Team ID, notarization and install path as evidence about provenance, not behavior.</p>
+    <p class="checklist-step__title">Read the lineage the alert gives you.</p>
+    <p>Read the parent and grandparent process as the alert lists them, and decide whether that chain is expected. On macOS, read the signature, Team ID, notarization and install path as evidence about who published the binary, not about what it did. Rebuilding the tree beyond what the alert shows is Uncover.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/process-relationships/">Go deeper: Process relationships →</a>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Tie each connection to a process.</p>
-    <p>Join the process half (Sysmon Event ID 3, EDR network events) to the wire half (proxy, firewall, Zeek, flow logs) on addresses, ports and time. Keep what you observed separate from what you infer, and name the benign twin.</p>
-    <a class="checklist-step__more" href="/docs/alert/parsing/network/">Go deeper: Network correlation →</a>
-  </li>
-  <li class="checklist-step">
-    <p class="checklist-step__title">Check what landed, and where it came from.</p>
-    <p>File creates, persistence locations on every platform, and the Mark of the Web or the macOS quarantine attribute on anything downloaded.</p>
-    <a class="checklist-step__more" href="/docs/alert/parsing/file-system/">Go deeper: File system activity →</a>
-  </li>
-  <li class="checklist-step">
     <p class="checklist-step__title">For cloud and identity alerts, read the verb and the actor.</p>
-    <p>The API call, the identity behind it, and the role chain joined on stable keys; for sign-ins, interactive or non-interactive, and the session ID.</p>
+    <p>The API call and the identity behind it, as the record names them; for sign-ins, interactive or non-interactive, and the session ID.</p>
     <a class="checklist-step__more" href="/docs/alert/parsing/cloud-identity/">Go deeper: Cloud and identity logs →</a>
   </li>
   <li class="checklist-step">
-    <p class="checklist-step__title">Redact, then record.</p>
-    <p>Strip passwords, tokens and session cookies before anything goes into a ticket, a chat or an AI assistant, and keep the raw original in the evidence store. Then fill the three buckets below and hand them to Subject with the gaps named.</p>
+    <p class="checklist-step__title">Redact before you share.</p>
+    <p>Strip passwords, tokens and session cookies before anything goes into a chat, a note or an AI assistant, and keep the raw original where it is. Then write down only what the alert looks for, why it fired, and anything you had to decode or look up that the alert did not say.</p>
   </li>
 </ol>
 
+<Callout variant="info" title="Not at Alert: this is Uncover">
+Running queries for everything a process or its parent did, tying a connection to a process across network logs, and checking what landed on disk all need log data the alert does not contain. They happen in <a href="/docs/uncover/">Uncover</a>. The <a href="/docs/alert/parsing/network/">network</a> and <a href="/docs/alert/parsing/file-system/">file</a> pages teach how to read those fields when the alert carries them, and nothing more.
+</Callout>
+
+Most of what Alert needs is already in the alert, or in company sources such as the asset or app registry and company docs. If you are gathering it by hand, ask whether enrichment should have put it in the alert.
+
 ---
 
-## Reading telemetry: one layer, five surfaces
+## Reading telemetry
 
-Field extraction is the floor. Above it, advanced parsing reconstructs adversary behavior across five <DefineTerm term="Telemetry" display="telemetry" /> surfaces: command lines, process relationships, network activity, file system activity, and the cloud control plane. Beneath all five sits a normalization layer that is not a behavioral surface at all, but the plumbing that determines whether the surfaces can be read as one dataset. Each gets its own page. The six pages are field reference: read the one an alert sends you to, when it sends you there, rather than all six in one sitting.
+Six field-reference pages sit behind the checklist. One covers formats and normalization, the layer under everything else. The other five cover the kinds of <DefineTerm term="Telemetry" display="telemetry" /> an alert can carry: command lines, process relationships, network activity, file system activity, and the cloud control plane. Read the page an alert sends you to, when it sends you there, rather than all six in one sitting.
 
 <div class="parsing-surfaces">
   <a href="/docs/alert/parsing/multi-format/" class="parsing-surface">
-    <span class="parsing-surface__num">The layer</span>
+    <span class="parsing-surface__num">Formats</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/></svg></span>
     <h3>Formats and normalization</h3>
-    <p>Windows Event Logs, syslog, CEF, JSON. The per-platform telemetry sources behind them, and the event schemas (OCSF, ECS, CIM, ASIM, UDM) that give everything one shape.</p>
+    <p>Recognize the format an alert arrives in and find its fields: Windows, Linux, macOS, cloud, network. Plus the common schemas (OCSF, ECS, CIM, ASIM, UDM) that give fields one name.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 
@@ -121,7 +117,7 @@ Field extraction is the floor. Above it, advanced parsing reconstructs adversary
     <span class="parsing-surface__num">01</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg></span>
     <h3>Command line analysis</h3>
-    <p>Decode the true intent of process execution. The encoded-command workflow, Base64 and caret obfuscation, abbreviated flags, the 4688 gap, execution context.</p>
+    <p>Read what a command in the alert does. Deobfuscation, Base64 and caret tricks, abbreviated flags, the 4688 gap.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 
@@ -129,7 +125,7 @@ Field extraction is the floor. Above it, advanced parsing reconstructs adversary
     <span class="parsing-surface__num">02</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
     <h3>Process relationships</h3>
-    <p>Parent-child chains and lineage reconstruction on Windows and macOS. Macro-execution chains, persistence, hollowing, token theft, signature chains.</p>
+    <p>Read the parent lineage the alert gives you on Windows and macOS. Expected and suspicious chains, signature checks, and the evasions that make a tree lie.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 
@@ -137,7 +133,7 @@ Field extraction is the floor. Above it, advanced parsing reconstructs adversary
     <span class="parsing-surface__num">03</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
     <h3>Network correlation</h3>
-    <p>Tie host activity to network traffic, outbound and east-west. C2 detection through timing, TLS, DNS, and exfiltration indicators.</p>
+    <p>Read the fields a network alert carries: destination, port, process, bytes, domain and TLS details.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 
@@ -145,7 +141,7 @@ Field extraction is the floor. Above it, advanced parsing reconstructs adversary
     <span class="parsing-surface__num">04</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
     <h3>File system activity</h3>
-    <p>Persistence, payload deployment, ransomware staging, exfiltration prep. Tracking the file lifecycle and metadata.</p>
+    <p>Read the fields a file alert carries: path, name, hash, size, signer, creating process and timestamps.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 
@@ -153,62 +149,21 @@ Field extraction is the floor. Above it, advanced parsing reconstructs adversary
     <span class="parsing-surface__num">05</span>
     <span class="parsing-surface__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg></span>
     <h3>Cloud and identity logs</h3>
-    <p>The control plane as a surface. CloudTrail record anatomy, role chains and STS, the IMDS pattern, IdP sign-in logs, and identity attacks at protocol depth, including Kerberos.</p>
+    <p>The control plane as a source. CloudTrail record anatomy, role chains and STS, the IMDS pattern, IdP sign-in logs, and identity attacks at protocol depth, including Kerberos.</p>
     <span class="parsing-surface__cta">Read →</span>
   </a>
 </div>
 
 ---
 
-## Three categories of information from every alert
-
-Whatever surface you are parsing, the output should populate three buckets:
-
-<div class="info-buckets">
-  <div class="info-bucket">
-    <span class="info-bucket__label">Alert metadata</span>
-    <p>Who saw it, when, how confident, what bucket it fits.</p>
-    <ul>
-      <li>Alert ID and timestamp for unique identification and temporal sequencing.</li>
-      <li>Source system and detection mechanism (which engine fired, under what logic).</li>
-      <li>Severity and confidence to guide triage priority.</li>
-      <li>Category and classification (privilege escalation, lateral movement, exfiltration).</li>
-    </ul>
-  </div>
-
-  <div class="info-bucket">
-    <span class="info-bucket__label">Technical detail</span>
-    <p>The investigative substance.</p>
-    <ul>
-      <li>Affected systems and accounts (endpoints, servers, identities involved).</li>
-      <li>Network information (IPs, ports, protocols, session IDs).</li>
-      <li>File and process information (paths, hashes, command-line parameters).</li>
-      <li>Registry and configuration changes (persistence, policy mods, drift).</li>
-    </ul>
-  </div>
-
-  <div class="info-bucket">
-    <span class="info-bucket__label">Contextual enrichment</span>
-    <p>The organizational lens.</p>
-    <ul>
-      <li>Business impact (what does this potentially disrupt).</li>
-      <li>Regulated-data flags (asset or dataset tagged PHI, cardholder data, personal data) for <a href="/docs/scope/regulatory/">Scope</a> to evaluate.</li>
-      <li>Historical correlation (does this fit a recurring pattern or campaign).</li>
-      <li>Threat intelligence (known IOCs, adversary TTPs, campaign signatures).</li>
-    </ul>
-  </div>
-</div>
-
----
-
 <KeyTakeaway>
-Parsing turns raw output into investigative input. The checklist is the same for every alert: raw record and every field in it, clock, gaps, decode, lineage, connections, files, identity, then redact and record. Each of the five surfaces gives you a different angle on adversary intent, and the normalization layer is what lets you read them as one dataset.
+Reading an alert means understanding every data point in it. The checklist is the same for every alert: the raw record, the clock, the gaps, the decode, the lineage the alert gives you, the identity, then redact. Anything that needs a query is Uncover.
 </KeyTakeaway>
 
 <ContinueCard
   current="alert"
   nextHref="/docs/alert/intake/"
   nextLabel="Other intake"
-  nextDescription="Cases that no rule raised: user reports, external notifications, hunt findings and provider escalations. The same moves, with a different first question."
+  nextDescription="Alerts that no rule raised: user reports, external notifications, hunt findings and provider escalations."
   ctaLabel="Read other intake"
 />

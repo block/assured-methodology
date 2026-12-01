@@ -1,7 +1,7 @@
 ---
 title: "Alert validation"
-description: "Confirm whether an alert is what it claims to be. Deconflict authorized activity, run four validation checks, two truth tests and a criticality weighting, each with a stopping point."
-techVerified: "2026-10-13"
+description: "Understand whether an alert is expected for this business. Four validation checks and two strategies that use only the alert, its detection and company sources, plus what Alert can and cannot conclude."
+techVerified: "2026-11-30"
 ---
 
 import Callout from "@/components/assured/Callout.astro";
@@ -12,6 +12,7 @@ import PillNav from "@/components/assured/PillNav.astro";
 import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/alert.css";
+import "@/styles/pages/alert-b.css";
 
 <SubPageHero
   phase="alert"
@@ -23,44 +24,29 @@ import "@/styles/pages/alert.css";
 In most SOCs, the majority of alerts turn out to be routine activity or false positives. Without validation, analysts either spend time on noise they should have dismissed or (worse) dismiss something real because nothing told them it was different. Validation is what converts a raw signal into a decision the analyst can defend later.
 
 <Callout variant="info" title="How far to go in Alert">
-In Alert, each strategy is a quick lookup with a stopping point: one baseline lookup, one pivot on the account's last 7 days of alerts, one criticality lookup. Anything deeper becomes a lead in the Alert handoff: Subject owns full behavioral baselining (including [cold start, peer groups, and baseline poisoning](/docs/subject/behavioral-framework/#baseline-development)), Uncover owns chain reconstruction, Scope owns criticality classification. The [fast-path depth ladder](/docs/fast-path/) sets how much of this a given alert needs, and the [Alert transition](/docs/alert/transition/) lists what to hand off.
+Alert validation uses three sources: the alert itself, the detection behind it, and company sources such as the asset and app registry and company documents. Most of it should already be in the alert when it fires. Anything that needs queries or logs, or a look at the user or host behind the alert, happens in a later phase: Subject covers who and what the entity is, Scope plans what to check, and Uncover runs the queries. The [Alert transition](/docs/alert/transition/) covers moving on.
 </Callout>
 
 ## What validation decides
 
-Validation produces a provisional call on the same two axes the record uses: the <a href="/docs/glossaries/assured/#two-axis-verdict">two-axis verdict</a>.
+Alert can answer one question with confidence: is this activity expected for this business?
 
-<div class="glance-list">
+- If it is expected, and something in the alert itself shows it (a signed tool, a known path, a vendor destination), the alert closes at Alert as a **false positive**. The rule is too broad, so the close carries a tuning request for a narrow exclusion.
+- If it is not expected, or you cannot tell, the alert moves on to Subject.
 
-<Reveal summary="Detection axis: did the logic match what it describes?" accent="alert" open>
-<dl class="glance-dl">
-  <dt>True positive</dt>
-  <dd>The logic matched exactly the activity it describes.</dd>
-  <dt>False positive (logic)</dt>
-  <dd>The logic matched something it should not have. This is a tuning ticket.</dd>
-  <dt>False positive (data)</dt>
-  <dd>Bad, missing, or misparsed input data made it fire.</dd>
-</dl>
-</Reveal>
+The test behind that close: what tells the expected activity apart from an attack? If it is something in the alert, the rule is too broad, and that is a false positive you can call at Alert. If only who acted and whether they were allowed tells it apart, the rule is right, and the close is a [benign true positive](/docs/glossaries/assured/#benign-true-positive). That needs Subject, and it does not tune the rule, because an exclusion would hide an attacker doing the same thing.
 
-<Reveal summary="Activity axis: what was the activity, whatever the rule thought?" accent="risk" open>
-<dl class="glance-dl">
-  <dt>Malicious</dt>
-  <dd>Adversary activity.</dd>
-  <dt>Policy violation</dt>
-  <dd>Not an attack, but not allowed: a real gap someone has to own.</dd>
-  <dt>Authorized (benign true positive)</dt>
-  <dd>The detection was correct and the activity was sanctioned, like the developer's 03:00 PowerShell in the <a href="#baseline-comparison">baseline check</a>.</dd>
-  <dt>Benign-confirmed</dt>
-  <dd>Nothing harmful or policy-relevant happened.</dd>
-  <dt>Undetermined</dt>
-  <dd>Evidence is missing, and unknown is not benign (see <a href="/docs/risk/">Risk</a>).</dd>
-</dl>
-</Reveal>
+Alert cannot call an alert a true positive, and it cannot call activity malicious. Both need the logs that Uncover gathers: a rule matching what it describes shows the logic worked, not what the activity was. Closes that happen at Subject or Scope can be true or false positives, but they are always benign. Anything malicious needs Uncover.
 
-</div>
+Two narrow exceptions:
 
-A <DefineTerm term="Benign True Positive" display="benign true positive" /> is never a false positive: the rule saw exactly what it looks for. Only a documented Level 0 pattern closes at this point, and that close is recorded as an early escalation-decision call; everything else carries the provisional call forward to the next phases. When the alert joins a case already open on the same entity and window, record "merged into case" as its status: that is not a disposition, and the case carries the verdict. [What a benign close teaches](/docs/risk/false-positive/) covers what each outcome feeds back.
+- **A duplicate** of an alert already being worked is attached to that alert. That is a status, not a verdict.
+- **A detection test** whose marker is in the alert itself. The rule worked, and you do not want it tuned out. Most teams route these away before they reach an analyst.
+
+The full verdict, with both of its axes, is recorded when the alert closes: see the <a href="/docs/glossaries/assured/#two-axis-verdict">two-axis verdict</a>. [What a benign close teaches](/docs/risk/false-positive/) covers what each outcome feeds back, and [closing early](/docs/fast-path/) covers when stopping at Alert is enough.
+
+<span id="deconflict-authorized-activity"></span>
+Deconfliction (red-team exercises, change windows, other teams) is not an Alert step. An alert arriving is not something to deconflict; that happens after Uncover has found activity to check.
 
 ## Why validation matters
 
@@ -93,30 +79,11 @@ The intrusion was eventually found the other way round. FireEye followed up a ro
 
 ---
 
-## Deconflict authorized activity
-
-Before reading the alert as an attack, rule out that someone was allowed to do it. Authorized activity is common and quick to check, and a mistake in either direction is expensive: investigating the quarterly penetration test wastes a shift, and waving a real intrusion through as "probably the red team" is far worse.
-
-<div class="dims-matrix">
-
-| Possible authorization | The record that clears it | What does not clear it |
-|---|---|---|
-| Red-team exercise or penetration test | The engagement record (rules of engagement, named source IPs, accounts and tools, time window), confirmed with the trusted agent the SOC lead names | The tester's word in chat; a source IP that looks like the tester's; an engagement whose window has closed |
-| Breach-and-attack simulation or detection testing (Atomic Red Team, a commercial BAS tool) | The run schedule and the list of test hosts and accounts, from the tool's owner | A test that matches the technique but not the host, the account, or the time |
-| Vulnerability scan | The scanner's source addresses and schedule, from the vulnerability-management owner | Scan-shaped traffic from an address not on the list |
-| Change window | A change ticket that names this host or account, this action, and this time, approved before the activity | An open window with no ticket for this specific action |
-
-</div>
-
-Activity that matches the plan's shape but not its specifics is not cleared. When it does match, record what cleared it (the engagement ID, run ID, or ticket number) and make the activity-axis call authorized (benign true positive): the rule saw exactly what it looks for. Covert exercises are the hard case. The SOC may not be told, so the named trusted agent is the only route, and until that person confirms, the activity is treated as real.
-
----
-
 <a id="validation-has-two-parts-dimensions-and-strategies"></a>
 
 ## Validation has two parts: checks and strategies
 
-Validation is best understood as two axes. The **checks** describe what an alert is being validated *against* (the alert itself, the environment, the threat landscape, the business). The **strategies** describe *how* an analyst gathers the validation evidence. Strong SOCs do both, and the rest of this chapter covers each in turn.
+Validation has two parts. The **checks** describe what an alert is being validated *against* (the alert itself, the business, the threat landscape, what is at stake). The **strategies** describe *how* the alert is checked. Strong SOCs do both, and the rest of this page covers each in turn.
 
 <a id="the-four-context-dimensions"></a>
 
@@ -128,28 +95,28 @@ Each alert deserves a balanced read from four perspectives, and each check answe
 
 <Reveal summary="Technical fidelity: Is the signal trustworthy on its own terms?" accent="alert">
 <div class="check-body">
-  <p>The detection engine fired for a reason. The question is whether that reason is supported by the underlying telemetry: cross-platform log correlation, IOC validation against threat intelligence, MITRE ATT&CK mapping, and a sober read of the engine's known false-positive tendencies.</p>
+  <p>The detection engine fired for a reason. The question is whether that reason is supported by the data in the alert: do the fields the rule depends on hold what the rule says they hold, does the ATT&CK mapping fit, and what are the engine's known false-positive tendencies?</p>
   <p>Check the instrument before the reading: is the sensor healthy and reporting, are timestamps in sync, did the parser populate the fields the rule depends on? And treat a sensor that went quiet, a log source that stopped, or an audit-policy change as an alert in its own right (ATT&CK v19 Defense Impairment).</p>
 </div>
 </Reveal>
 
-<Reveal summary="Environmental context: Is this normal in this environment?" accent="subject">
+<Reveal summary="Environmental context: Is this normal for this business?" accent="subject">
 <div class="check-body">
-  <p>An action that is suspicious in one organization is routine in another. Asset criticality, behavioral baselines, patch state, network topology, and operational schedules all reshape what an alert means. The environmental check is where a generic alert becomes specific.</p>
-  <p>This check starts with deconfliction: is the activity an authorized test or a ticketed change? See <a href="#deconflict-authorized-activity">Deconflict authorized activity</a> above.</p>
+  <p>An action that is suspicious in one organization is routine in another. This check asks whether the activity fits how this business works: the tools it uses, its operational schedules, its network layout. That understanding is learned over time, from company sources (the asset and app registry, company documents) and from what earlier alerts from this rule turned out to be. It is where a generic alert becomes specific.</p>
+  <p>Nothing here needs another team's sign-off. If the answer needs data the alert does not contain, the question moves to a later phase.</p>
 </div>
 </Reveal>
 
 <Reveal summary="Threat intelligence: How does this fit the broader threat landscape?" accent="uncover">
 <div class="check-body">
-  <p>Campaign attribution, emerging TTPs, sector-specific patterns, and fusion across multiple intelligence sources. The threat check situates the alert in the world outside the SOC.</p>
+  <p>What is already known about the technique or indicator the alert names: its ATT&CK mapping, how the detection's author describes it, and any intelligence enrichment attached to the alert. Campaign attribution and wider intelligence work belong to [Uncover](/docs/uncover/threat-intelligence/).</p>
 </div>
 </Reveal>
 
 <Reveal summary="Business impact: If this is real, what is the consequence?" accent="escalation">
 <div class="check-body">
   <p>Operational disruption, regulatory and contractual exposure (HIPAA, GDPR, SOX, SEC disclosure, state breach-notification laws; PCI DSS by card-brand contract; see <a href="/docs/scope/regulatory/">Scope's regulatory pillar</a>), financial cost, reputational risk.</p>
-  <p>The business check is what makes prioritization defensible. It measures what is at stake, so it raises the bar for closing; it does not vote on whether the activity is malicious.</p>
+  <p>The business check is what makes prioritization defensible. It measures what is at stake, so it raises the bar for closing; it does not vote on whether the activity is malicious. The asset's classification is gathered in Subject.</p>
 </div>
 </Reveal>
 
@@ -161,9 +128,9 @@ A technically perfect alert against a low-value asset deserves a different respo
 
 ---
 
-## The three validation strategies
+## The two validation strategies
 
-The checks tell the analyst *what* to validate against. The strategies tell them *how*. Two of them are truth tests: baseline comparison and attack-chain correlation ask whether the alert's claim holds up. The third, criticality, is a weighting rather than a test: it orders the work by what is at stake, and says nothing about whether the alert is true. In Alert, each one is a single lookup with a stopping point.
+The checks tell the analyst *what* to validate against. The strategies tell them *how*. Both are about the alert itself: baseline comparison looks at how this alert and its rule have behaved over time, and attack-chain correlation looks at related alerts. Each is a single lookup with a stopping point.
 
 <a id="baseline-comparison"></a>
 
@@ -171,23 +138,23 @@ The checks tell the analyst *what* to validate against. The strategies tell them
 
 <dl class="strategy-dl">
   <dt>Compare with</dt>
-  <dd>The entity's own history, or its peer group (same role, team, or host class) when the entity is new.</dd>
-  <dt>Pull</dt>
-  <dd>When it is usually active, who it talks to, how much it moves, and which actions it usually takes.</dd>
+  <dd>The alert's own baseline: how often this rule fires, how past alerts from it were closed, and what its tuning notes and documented false positives say.</dd>
+  <dt>Look up</dt>
+  <dd>The rule's fire count over the last 30 to 90 days, its false-positive record, and any exception already documented for it.</dd>
   <dt>Ask</dt>
-  <dd>Does this entity's normal explain the alert? Then stop.</dd>
+  <dd>Does the rule's own record, together with what you know of how this business works, explain this alert? Then stop.</dd>
 </dl>
 
 <div class="strategy-example">
-  <p class="strategy-example__label">Example: the developer's 03:00 PowerShell</p>
-  <p>VPN history shows routine overnight work, PowerShell is one of the developer's most-used tools, a scheduled release window covers the timestamp, and the script hash matches a build pipeline that has run this way for months.</p>
-  <p><strong>Result:</strong> the detection was correct and the activity was sanctioned, a benign true positive. It closes as a documented <a href="/docs/fast-path/">Level 0 pattern</a> with the <a href="/templates/pattern-entry.md" download>pattern-entry template</a>, not suppressed.</p>
+  <p class="strategy-example__label">Example: the nightly build and PowerShell</p>
+  <p>A PowerShell rule has fired 14 times in 60 days, always around 03:00 and always from the same build host, and the rule's tuning notes already name the release pipeline. PowerShell is a main tool for the engineers who work here. Tonight's alert has the same host, the same script path and the same hour.</p>
+  <p><strong>Result:</strong> the activity is expected for this business. It closes at Alert as a false positive, with a tuning request so the rule stops firing on the pipeline.</p>
 </div>
 
 <a id="when-the-baseline-lies"></a>
 
 <Callout variant="warn" title="When the baseline lies">
-A baseline describes what happened, not what was authorized. If the entity was compromised during the learning window, the intrusion is the baseline (poisoning). New hires, hosts and service accounts have no history at all (cold start): treat no history as unknown, not normal. Corroborate any "normal" reading with one independent fact, such as a change ticket, an approved access request or owner confirmation. Subject's [baseline development](/docs/subject/behavioral-framework/#baseline-development) covers both failure modes in depth.
+A baseline describes what happened, not what was authorized. If past alerts from a rule were closed too quickly, "it always fires like this" is a bad reason to close the next one. A rule that is new or just changed has no history at all: treat no history as unknown, not normal. The same is true of an entity's own baseline: if it was compromised during the learning window, the intrusion is the baseline (poisoning), and new hires, hosts and service accounts have no history (cold start). Subject's [baseline development](/docs/subject/behavioral-framework/#baseline-development) covers both failure modes in depth.
 </Callout>
 
 <a id="attack-chains"></a>
@@ -196,31 +163,23 @@ A baseline describes what happened, not what was authorized. If the entity was c
 
 <dl class="strategy-dl">
   <dt>Pivot once</dt>
-  <dd>Pull the account's and the host's alerts for the last 7 days.</dd>
+  <dd>Look at the other alerts from this rule, and the other alerts on the same account or host in the last 7 days.</dd>
   <dt>Ask</dt>
   <dd>Does this alert sit next to a likely precursor or follow-on, such as a phishing click before the execution, or credential access before the lateral movement?</dd>
   <dt>If it does</dt>
-  <dd>Link the alerts and hand the chain to Uncover as a lead.</dd>
+  <dd>Link the related alerts to this one. They are worked together from here on.</dd>
   <dt>If it does not</dt>
-  <dd>Record that the pivot was clean.</dd>
+  <dd>Nothing to link; move on.</dd>
 </dl>
 
 The common chains and the correlation rules that catch them are in the Field reference: [attack chains and correlation](/docs/alert/validation/attack-chains/).
 
-<a id="criticality"></a>
+<span id="3-weigh-by-criticality"></span>
+<span id="criticality"></span>
 
-### 3. Weigh by criticality
+### Criticality is a Subject step
 
-<dl class="strategy-dl">
-  <dt>Look up</dt>
-  <dd>The asset tier and the account type.</dd>
-  <dt>Effect</dt>
-  <dd>A crown-jewel database or a domain admin moves the alert up the queue; a lab VM moves it down.</dd>
-  <dt>Limit</dt>
-  <dd>Criticality never makes a false alert true or a true alert false.</dd>
-</dl>
-
-Scope owns the classification: [criticality and the impact lens](/docs/scope/criticality/).
+Weighing an alert by the criticality of the asset or account is not an Alert strategy. The asset's classification (its tier, the account type) is gathered in [Subject](/docs/subject/), where the entity is looked up. It orders the work by what is at stake; it never makes a false alert true or a true alert false.
 
 <a id="which-strategy-feeds-which-dimension"></a>
 
@@ -228,15 +187,14 @@ Scope owns the classification: [criticality and the impact lens](/docs/scope/cri
 
 <div class="dims-matrix">
 
-| Strategy | Technical fidelity | Environmental context | Threat intelligence | Business impact |
-|---|---|---|---|---|
-| Baseline comparison | Does the telemetry match the claim? | **Primary:** is this normal for this entity? | Enrichment on the deviation (reputation, prevalence) | None |
-| Attack chains | **Primary:** do adjacent events corroborate the claim? | Shared hosts, accounts, and windows | **Primary:** technique progression, campaign overlap | None |
-| Criticality (weighting) | None | Asset tier, account type | None | **Primary:** what is at stake if real |
+| Strategy | Technical fidelity | Environmental context | Threat intelligence |
+|---|---|---|---|
+| Baseline comparison | How often the rule has been right here | **Primary:** is this normal for this business? | Enrichment attached to the alert (reputation, prevalence) |
+| Attack chains | **Primary:** do related alerts corroborate the claim? | Shared hosts, accounts, and windows named in the alerts | **Primary:** technique progression across the alerts |
 
 </div>
 
-The threat-intelligence check has no strategy of its own: its evidence comes from enrichment that runs inside each strategy (IOC reputation lookups, campaign-overlap checks, prevalence queries). The full treatment of sourcing and weighing that intelligence lives in [Uncover's threat-intelligence page](/docs/uncover/threat-intelligence/).
+The threat-intelligence check has no strategy of its own: its evidence is the enrichment attached to the alert. The business-impact check has none either, because its evidence is the asset classification gathered in Subject. The full treatment of sourcing and weighing intelligence lives in [Uncover's threat-intelligence page](/docs/uncover/threat-intelligence/).
 
 ---
 
@@ -244,14 +202,14 @@ The threat-intelligence check has no strategy of its own: its evidence comes fro
 
 ## When you cannot read the rule: alert provenance
 
-Every strategy above assumes you know what produced the alert. Many detections in a current queue are vendor-managed models or closed content (Microsoft Defender, CrowdStrike, Microsoft Entra ID Protection risk detections) whose logic the analyst cannot read. Establish four provenance facts before validating, and write each one down, including "unknown":
+Every strategy above assumes you know what produced the alert. Many detections in a current queue are vendor-managed models or closed content (Microsoft Defender, CrowdStrike, Microsoft Entra ID Protection risk detections) whose logic the analyst cannot read. Establish four provenance facts before validating. "Unknown" is a valid answer, and the only thing worth writing down is what you had to look up that the alert did not state:
 
 <div class="dims-matrix">
 
 | Provenance fact | Where to find it | Why it matters |
 |---|---|---|
 | Who wrote it | The rule metadata or detection catalog: your detection engineering team, the vendor, a community Sigma rule, or a managed provider | Sets who can explain the logic and who receives the feedback |
-| Where it runs | The SIEM, the EDR cloud, the identity provider, or a SaaS platform | Tells you which raw events exist behind the alert, and where to pull them |
+| Where it runs | The SIEM, the EDR cloud, the identity provider, or a SaaS platform | Tells you which raw events exist behind the alert |
 | Which version fired | The rule version or content-update ID on the alert, and the detection's change history | A rule edited last week, or a vendor content update overnight, is a calibration fact |
 | What telemetry it sees | The rule's log source, or the vendor's documented inputs | What the detection cannot see is what the alert cannot tell you |
 
@@ -259,22 +217,18 @@ Every strategy above assumes you know what produced the alert. Many detections i
 
 ### Validating a black-box alert by its evidence
 
-When the logic is not inspectable, validate the evidence instead of the rule: pull the raw events behind the alert (the sign-in record, the process tree, the API calls) and run the same checks against them. The provider's risk level is a prior, not a finding. The detection-mechanisms page covers [reading an alert you cannot read the rule for](/docs/alert/detection-mechanisms/#when-you-cannot-read-the-rule). For cases no rule raised (user reports, external notices, hunt findings, provider tickets), see [Other intake](/docs/alert/intake/).
-
-### What to record for detection engineering
-
-Record the provider's detection name and version if shown, the fact that the logic was not inspectable, which raw events confirmed or contradicted it, and the outcome on both axes. Repeated ambiguity from one detection title is a request to the vendor or a wrapper rule for detection engineering, not something each analyst should rediscover. [Detection feedback](/docs/detection-feedback/) covers how to write it up and who receives it.
+When the logic is not inspectable, read the evidence the alert lists instead of the rule: the sign-in record, the process fields, the API calls it names. Pulling the raw events behind them happens in Uncover. The provider's risk level is the provider's guess, not a finding. The detection-mechanisms page covers [reading an alert you cannot read the rule for](/docs/alert/detection-mechanisms/#when-you-cannot-read-the-rule). For alerts no rule raised (user reports, external notices, hunt findings, provider tickets), see [Other intake](/docs/alert/intake/).
 
 ---
 
 <KeyTakeaway>
-Validation is not a verdict. It is a defensible decision the analyst can replay months later. Combining automated enrichment with structured human analysis is what makes that decision stand up to a <DefineTerm term="Post-Mortem" display="post-mortem" /> or an audit.
+Alert validation answers one question: is this alert expected for this business? If yes, it closes as a false positive with a tuning request. If not, or if you cannot tell, it moves on to Subject. Alert never calls an alert a true positive or the activity malicious; that needs Uncover.
 </KeyTakeaway>
 
 <ContinueCard
   current="alert"
   nextHref="/docs/alert/parsing/"
   nextLabel="Reading any alert"
-  nextDescription="The last Alert pillar: a nine-step checklist for reading an alert in whatever format the queue hands you."
+  nextDescription="The last Alert pillar: a checklist for reading an alert in whatever format the queue hands you."
   ctaLabel="Read reading any alert"
 />

@@ -7,7 +7,46 @@ stamped in the site footer.
 
 ## [Unreleased]
 
+### Breaking for adopters
+
+- **Alert is understanding the alert, not investigating it.** The
+  maintainer's phase review found that the Alert chapter asked analysts to
+  pull logs, rebuild process trees, baseline users, deconflict and fill a
+  handoff packet before Subject, which would take hours per alert and
+  re-document what the alert already says. Alert now covers what the
+  detection looks for and why it fired, every data point in the alert,
+  decoding a command the alert contains, the rule's own history and related
+  alerts, and whether the activity is expected for this business. Queries,
+  joins and lineage rebuilds move to Uncover; user and asset context
+  (including asset criticality) to Subject. "Alert in five moves", the depth
+  ladder on Alert pages and the Alert handoff contract are removed; the
+  analyst notes only what the alert looks for, why it fired, and anything
+  they had to decode or look up.
+- **What can close at Alert.** Only a false positive with a tuning request,
+  when something in the alert itself shows the activity is expected. A
+  benign true positive needs to know who acted and whether they were
+  allowed, so it is decided at Subject or later. The glossaries state the
+  test: if something in the alert sets the expected activity apart, the rule
+  is too broad (false positive); if only who acted and whether they were
+  allowed sets it apart, the rule is right (benign true positive, not
+  tuned). Alert no longer produces a provisional two-axis verdict.
+- **No deconfliction or escalation at Alert.** Deconfliction happens after
+  Uncover; escalation is decided after Uncover and Risk. On the Alert pages
+  Case C now moves on to Subject instead of escalating; the other chapters
+  and the escalation tripwire follow in a separate change.
+
 ### Changed
+
+- **Field reference pages read alert fields.** Formats and normalization is
+  rewritten by log source without the "four format families" count;
+  Network correlation and File system activity become Network alert fields
+  and File alert fields; command line, process relationships and cloud
+  identity keep only what the alert carries, with short Uncover pointers.
+  The CloudTrail record anatomy is kept.
+- **Five detection families.** Machine-learning classifiers are named in
+  both the families list and the failure-mode list; the Pyramid of Pain has
+  a visual; "prior" is replaced with plain wording.
+- **Reading any alert** has a seven-step checklist (was nine).
 
 - **The E chapter is named Escalation again.** "Escalation decision" read
   as two near-identical terms beside "escalation" the outcome, and the

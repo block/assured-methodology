@@ -111,8 +111,8 @@ staffing and paging model.
 | --- | --- | --- |
 | P1 | Page immediately; no-acknowledgment fallback at 15 minutes | Escalate immediately with a warm handoff; the packet completes in parallel |
 | P2 | Within 15 minutes | Escalate within 4 hours, with a complete packet |
-| P3 | Queue | Investigate to closure or re-score within 24 hours on a named trigger (High/Low runs the tightened high-impact clock: within hours) |
-| P4 | Queue SLA | Documented close within the queue SLA |
+| P3 | In queue order, no page | Investigate to closure or re-score within 24 hours on a named trigger (High/Low runs the tightened high-impact clock: within hours) |
+| P4 | In queue order, within the queue SLA | Documented close within the queue SLA |
 
 De-escalation is legitimate: a priority moves down with a named reason and
 the same stakeholder notification the upgrade got.

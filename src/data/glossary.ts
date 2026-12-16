@@ -3412,7 +3412,7 @@ export const glossary: Record<string, GlossaryEntry> = {
   },
   "Priority Band (P1-P4)": {
     "term": "Priority Band (P1-P4)",
-    "definition": "In ASSURED, the urgency the triage matrix assigns an alert, which sets its clocks. P1: page immediately, no-acknowledgment fallback at 15 minutes, escalate with a warm handoff. P2: acknowledge within 15 minutes, escalate within 4 hours. P3: queue, keep working and re-score within 24 hours on a named trigger (within hours for a High-impact, Low-likelihood cell), then close or escalate. P4: documented close within the queue SLA. The clocks are defaults for adopters to tune. A confirmed criterion makes any alert P1. See the priority matrix. Full entry: ASSURED terms.",
+    "definition": "In ASSURED, the urgency the triage matrix assigns an alert, which sets its clocks. P1: page immediately, no-acknowledgment fallback at 15 minutes, escalate with a warm handoff. P2: acknowledge within 15 minutes, escalate within 4 hours. P3: picked up in normal queue order with no page, keep working and re-score within 24 hours on a named trigger (within hours for a High-impact, Low-likelihood cell), then close or escalate. P4: documented close within the queue SLA. The clocks are defaults for adopters to tune. A confirmed criterion makes any alert P1. See the priority matrix. Full entry: ASSURED terms.",
     "source": "clear",
     "methodTerm": true
   },

@@ -1,0 +1,104 @@
+---
+/**
+ * ResumeLink, "Continue where you left off: <page title>".
+ *
+ * Renders hidden. The script fills it from the last docs page this browser
+ * recorded (src/lib/reading.ts) and reveals it, unless nothing is stored or
+ * the stored page is the page being read. With no localStorage the link
+ * simply never appears. Placed on the home page, the introduction and Start
+ * Here (the last two via ContentPageLayout).
+ */
+
+interface Props {
+  /** Extra class for the placement-specific spacing. */
+  class?: string;
+}
+
+const { class: extra } = Astro.props;
+---
+
+<p class:list={["resume", extra]} data-resume hidden data-pagefind-ignore>
+  <a href="/docs/start/" class="resume__link" data-resume-link>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14"></path>
+      <path d="M13 5l7 7-7 7"></path>
+    </svg>
+    <span>Continue where you left off: <strong data-resume-title></strong></span>
+  </a>
+</p>
+
+<style>
+  .resume {
+    margin: 0 0 1.5rem;
+    font-size: 0.92rem;
+  }
+
+  .resume[hidden] {
+    display: none;
+  }
+
+  .resume__link {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(94, 234, 212, 0.4);
+    border-radius: 9999px;
+    background: rgba(20, 184, 166, 0.08);
+    color: var(--assured-accent-soft);
+    text-decoration: none;
+    line-height: 1.4;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .resume__link svg {
+    align-self: center;
+    flex-shrink: 0;
+  }
+
+  .resume__link strong {
+    color: var(--assured-text);
+    font-weight: 600;
+  }
+
+  .resume__link:hover {
+    background: rgba(20, 184, 166, 0.16);
+    border-color: rgba(94, 234, 212, 0.7);
+  }
+
+  .resume__link:focus-visible {
+    outline: 2px solid var(--assured-accent-soft);
+    outline-offset: 2px;
+  }
+
+  @media (pointer: coarse) {
+    .resume__link { min-height: 2.75rem; align-items: center; }
+  }
+
+  @media print {
+    .resume { display: none !important; }
+  }
+</style>
+
+<script>
+  import { onPageReady } from "@/lib/dom";
+  import { normalizePath, readLastPage } from "@/lib/reading";
+
+  function bindResume() {
+    document.querySelectorAll<HTMLElement>("[data-resume]").forEach((box) => {
+      const last = readLastPage();
+      const here = normalizePath(location.pathname);
+      const link = box.querySelector<HTMLAnchorElement>("[data-resume-link]");
+      const title = box.querySelector<HTMLElement>("[data-resume-title]");
+      if (!last || !link || !title || normalizePath(last.path) === here) {
+        box.hidden = true;
+        return;
+      }
+      link.href = last.path;
+      title.textContent = last.title;
+      box.hidden = false;
+    });
+  }
+
+  onPageReady(bindResume);
+</script>

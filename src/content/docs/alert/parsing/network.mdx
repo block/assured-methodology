@@ -24,11 +24,11 @@ import "@/styles/pages/alert-parsing.css";
 
 <PillNav section="/docs/field-reference/#reading-telemetry" phase="alert" />
 
-Adversaries depend on the network for command-and-control and exfiltration (outbound) and for lateral movement (east-west: SMB, RDP, WinRM). A network detection fires when a connection, a DNS lookup or a transfer matches a pattern for that behavior. At Alert, the job is to read what the alert says about that one event and decide whether it matches something the business does.
+Adversaries depend on the network for command-and-control and exfiltration (outbound) and for <DefineTerm term="Lateral Movement" display="lateral movement" /> (east-west: <DefineTerm term="Server Message Block (SMB)" display="SMB" />, RDP, WinRM). A network detection fires when a connection, a <DefineTerm term="Domain Name System (DNS)" display="DNS" /> lookup or a transfer matches a pattern for that behavior. At Alert, the job is to read what the alert says about that one event and decide whether it matches something the business does.
 
 ## What a network alert carries
 
-Most network alerts hold two groups of fields. Which ones you get depends on where the alert came from, and enrichment (automatic additions such as domain age or threat-intelligence matches) fills in more.
+Most network alerts hold two groups of fields. Which ones you get depends on where the alert came from, and enrichment (automatic additions such as domain age or <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> matches) fills in more.
 
 <div class="perspective-grid">
   <div class="perspective-card perspective-card--host">
@@ -37,7 +37,7 @@ Most network alerts hold two groups of fields. Which ones you get depends on whe
     <ul>
       <li>Process name and process ID</li>
       <li>User account the process ran as</li>
-      <li>Command line and parent process, when the alert comes from an EDR</li>
+      <li>Command line and parent process, when the alert comes from an <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /></li>
       <li>Source host name or IP address</li>
     </ul>
   </div>
@@ -48,7 +48,7 @@ Most network alerts hold two groups of fields. Which ones you get depends on whe
       <li>Destination IP address and port</li>
       <li>Protocol and direction</li>
       <li>Bytes sent and received, and duration</li>
-      <li>Domain name, SNI or DNS query, and a TLS client fingerprint when the sensor records one</li>
+      <li>Domain name, SNI or <DefineTerm term="Domain Name System (DNS)" display="DNS" /> query, and a <DefineTerm term="Transport Layer Security (TLS)" display="TLS" /> client fingerprint when the sensor records one</li>
     </ul>
   </div>
 </div>
@@ -64,23 +64,23 @@ Where the alert came from decides what it can tell you:
 
 | Field | What it tells you | What is normal | What stands out |
 |---|---|---|---|
-| Destination IP | Where the traffic went, and through <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> and geolocation enrichment, who hosts it | Cloud and CDN ranges, vendor addresses the business uses | A first-seen address, a hosting provider with no business link, an address on a threat-intelligence list |
-| Destination port | The service the client expects to reach | 443 and 80 for web, 53 for DNS, 445 and 3389 between servers | A well-known service on an odd port, or SMB, RDP or WinRM aimed at a workstation |
-| Process name and ID | Which program made the connection | Browsers, the update agents and business applications the company runs | An interpreter (PowerShell, a script host), an unsigned binary in a per-user path, or a system-named binary in the wrong folder |
+| Destination IP | Where the traffic went, and through <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> and geolocation enrichment, who hosts it | Cloud and CDN ranges, vendor addresses the business uses | A first-seen address, a hosting provider with no business link, an address on a <DefineTerm term="Threat Intelligence" display="threat-intelligence" /> list |
+| Destination port | The service the client expects to reach | 443 and 80 for web, 53 for <DefineTerm term="Domain Name System (DNS)" display="DNS" />, 445 and 3389 between servers | A well-known service on an odd port, or <DefineTerm term="Server Message Block (SMB)" display="SMB" />, RDP or WinRM aimed at a workstation |
+| Process name and ID | Which program made the connection | Browsers, the update agents and business applications the company runs | An interpreter (<DefineTerm term="PowerShell" />, a script host), an unsigned binary in a per-user path, or a system-named binary in the wrong folder |
 | Bytes sent and received | How much moved each way | Small requests and larger responses for browsing and updates | Far more bytes out than in, or large outbound volume to a storage service. Byte counts show volume, not content |
-| Domain, SNI or DNS query | The name behind the address | Names the company's applications and vendors use | Randomized-looking names (<DefineTerm term="DGA">Domain Generation Algorithm. A technique where malware computes domain names at runtime so command-and-control servers can rotate quickly to avoid blocklists.</DefineTerm>, ATT&CK T1568.002), dictionary-word mashups such as <code>cityjulydish.example</code>, or a domain the enrichment marks as newly registered |
-| TLS client fingerprint (<DefineTerm term="JA4" />, or legacy <DefineTerm term="JA3" />) | Which TLS library and configuration made the handshake, not which application | A fingerprint shared with browsers, Windows SChannel, Go or Python says little | A fingerprint enrichment marks as rare. JA4 is preferred because Chrome's extension-order randomization degraded JA3 |
+| Domain, SNI or DNS query | The name behind the address | Names the company's applications and vendors use | Randomized-looking names (<DefineTerm term="DGA">Domain Generation Algorithm. A technique where malware computes domain names at runtime so command-and-control servers can rotate quickly to avoid blocklists.</DefineTerm>, <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1568.002), dictionary-word mashups such as <code>cityjulydish.example</code>, or a domain the enrichment marks as newly registered |
+| <DefineTerm term="Transport Layer Security (TLS)" display="TLS" /> client fingerprint (<DefineTerm term="JA4" />, or legacy <DefineTerm term="JA3" />) | Which TLS library and configuration made the handshake, not which application | A fingerprint shared with browsers, Windows SChannel, Go or Python says little | A fingerprint enrichment marks as rare. JA4 is preferred because Chrome's extension-order randomization degraded JA3 |
 | Timestamp and duration | When the connection started and how long it lasted | Business hours for user-driven traffic, any hour for scheduled jobs | Long-lived, low-volume sessions are the usual shape of a command channel, but only one connection is on the page |
-| Interval, count or beacon score | How regular the traffic is | Fixed intervals from update checks, agent heartbeats and telemetry | Present only when the detection computes it, or when the alert groups many connections. A single alert usually has no cadence at all |
+| Interval, count or beacon score | How regular the traffic is | Fixed intervals from update checks, agent heartbeats and <DefineTerm term="Telemetry" display="telemetry" /> | Present only when the detection computes it, or when the alert groups many connections. A single alert usually has no cadence at all |
 
 Two reading rules cover most network alerts:
 
 - A network alert rarely proves intent. Volume, destination and process establish that something moved somewhere unusual; they cannot establish why.
-- Reputation fields (domain age, prevalence, threat-intelligence matches) are enrichment. Treat them as the detection's reasons for firing, and note that modern command-and-control often rides on reputable services (Telegram bots, GitHub, Cloudflare tunnels, cloud storage APIs; ATT&CK T1102), where domain age and reputation say nothing.
+- Reputation fields (domain age, prevalence, threat-intelligence matches) are enrichment. Treat them as the detection's reasons for firing, and note that modern <DefineTerm term="Command and Control (C2)" display="command-and-control" /> often rides on reputable services (<DefineTerm term="Telegram Bots" display="Telegram bots" />, GitHub, Cloudflare tunnels, cloud storage <DefineTerm term="Application Programming Interface (API)" display="APIs" />; ATT&CK T1102), where domain age and reputation say nothing.
 
 <Reveal summary="Annotated samples: an EDR record and a sensor record" variant="deep-dive">
 
-Trimmed and fictional; the field names are real. The same connection as the EDR sees it, then as a network sensor sees it. The firewall version of this connection is on the [formats and normalization page](/docs/alert/parsing/multi-format/).
+Trimmed and fictional; the field names are real. The same connection as the <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> sees it, then as a network sensor sees it. The firewall version of this connection is on the [formats and normalization page](/docs/alert/parsing/multi-format/).
 
 **Sysmon Event ID 3 (network connection):**
 
@@ -123,7 +123,7 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
     <ul>
       <li>Generated domains (high-entropy labels or dictionary-word mashups) and bursts of NXDOMAIN responses from one process</li>
       <li>Randomized subdomains</li>
-      <li>Fast-flux patterns (many unrelated IPs across ASNs for one name); short TTLs alone are normal for CDNs and cloud load balancers</li>
+      <li>Fast-flux patterns (many unrelated IPs across <DefineTerm term="Autonomous System Number (ASN)" display="ASNs" /> for one name); short TTLs alone are normal for CDNs and cloud load balancers</li>
     </ul>
   </div>
   <div class="telemetry-card">
@@ -131,7 +131,7 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
     <h3>Network connections</h3>
     <ul>
       <li>Traffic to a destination the detection has not seen before</li>
-      <li>Known malicious ranges from threat intelligence</li>
+      <li>Known malicious ranges from <DefineTerm term="Threat Intelligence" display="threat intelligence" /></li>
       <li>Unusual port usage, uncommon protocols</li>
     </ul>
   </div>
@@ -139,7 +139,7 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
     <div class="telemetry-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div>
     <h3>Data transfer patterns</h3>
     <ul>
-      <li>Beaconing: consistent sizes at consistent intervals, unlike irregular human-driven traffic</li>
+      <li><DefineTerm term="Beaconing" />: consistent sizes at consistent intervals, unlike irregular human-driven traffic</li>
       <li>Sustained large outbound transfers</li>
     </ul>
   </div>
@@ -147,8 +147,8 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
     <div class="telemetry-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg></div>
     <h3>Protocol usage</h3>
     <ul>
-      <li>Tunneling or obfuscation (DNS over HTTPS bypassing inspection)</li>
-      <li>TLS abuse (malformed certificates, unusual ciphers)</li>
+      <li>Tunneling or obfuscation (<DefineTerm term="Domain Name System (DNS)" display="DNS" /> over HTTPS bypassing inspection)</li>
+      <li><DefineTerm term="Transport Layer Security (TLS)" display="TLS" /> abuse (malformed certificates, unusual ciphers)</li>
       <li>Custom encryption layers</li>
     </ul>
   </div>
@@ -156,9 +156,9 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
     <div class="telemetry-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></div>
     <h3>East-west traffic</h3>
     <ul>
-      <li>Workstation-to-workstation SMB, RDP, or WinRM from hosts that do not normally initiate them (ATT&CK T1021)</li>
+      <li>Workstation-to-workstation <DefineTerm term="Server Message Block (SMB)" display="SMB" />, RDP, or WinRM from hosts that do not normally initiate them (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1021)</li>
       <li>DCOM or remote service creation against many hosts in a short window</li>
-      <li>Kerberos anomalies: a burst of service-ticket requests from one account, or tickets requested with weak (RC4) encryption</li>
+      <li><DefineTerm term="Kerberos" /> anomalies: a burst of service-ticket requests from one account, or tickets requested with weak (RC4) encryption</li>
     </ul>
   </div>
 </div>
@@ -168,22 +168,22 @@ Network detections cluster around five behaviors. Knowing which one fired tells 
   scenario="A network detection fires on an outbound HTTPS connection opened by PowerShell on a workstation."
 >
 
-The alert carries these fields: process <code>powershell.exe</code> (ID 8128) running as a standard user, destination <code>198.51.100.23:443</code>, a TLS server name that enrichment marks as registered 48 hours ago, and a client fingerprint (<DefineTerm term="JA4" />) that enrichment marks as rare. Read it field by field:
+The alert carries these fields: process <code>powershell.exe</code> (ID 8128) running as a standard user, destination <code>198.51.100.23:443</code>, a <DefineTerm term="Transport Layer Security (TLS)" display="TLS" /> server name that enrichment marks as registered 48 hours ago, and a client fingerprint (<DefineTerm term="JA4" />) that enrichment marks as rare. Read it field by field:
 
 1. The process is an interpreter, and an interpreter reaching out over HTTPS is the behavior this rule exists to find.
 2. The destination is a new domain on a hosting address. A new domain is common for both attackers and new SaaS tools.
 3. The fingerprint is rare in the data the enrichment draws on. That says the TLS library is unusual, not that it is malicious: a freshly installed tool built on Go, Python or a vendor SDK looks the same.
 
-Keep the two layers separate. What the alert states: an interpreter, a new domain, a rare fingerprint. What it suggests: the start of <DefineTerm term="Beaconing" display="beaconing" /> or command-and-control, which is the reason the detection fired. That is the working hypothesis, not a conclusion.
+Keep the two layers separate. What the alert states: an interpreter, a new domain, a rare fingerprint. What it suggests: the start of <DefineTerm term="Beaconing" display="beaconing" /> or <DefineTerm term="Command and Control (C2)" display="command-and-control" />, which is the reason the detection fired. That is the working hypothesis, not a conclusion.
 
 <Reveal summary="Why no single field decides, and what would close it here">
-- PowerShell making a web request could be an administrator's script.
+- <DefineTerm term="PowerShell" /> making a web request could be an administrator's script.
 - HTTPS to a new domain could be a new SaaS tool.
 - A rare fingerprint can be a newly installed vendor tool.
 
 Each field on its own would be tuned out as noise. Together they cross the alerting threshold, and the set still has a benign twin: a contractor running a just-installed vendor CLI against the vendor's freshly launched endpoint matches all three.
 
-At Alert, this closes only one way: the company's own sources (the application registry, vendor documentation) say that process, that destination and that kind of traffic are expected. That is a false positive, and it comes with a tuning request for the detection. Otherwise the alert moves on.
+At Alert, this closes only one way: the company's own sources (the application registry, vendor documentation) say that process, that destination and that kind of traffic are expected. That is a <DefineTerm term="False Positive" display="false positive" />, and it comes with a <DefineTerm term="Tuning Request" display="tuning request" /> for the detection. Otherwise the alert moves on.
 
 What the alert cannot settle belongs to later phases:
 

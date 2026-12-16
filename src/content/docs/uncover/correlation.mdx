@@ -19,7 +19,7 @@ import "@/styles/pages/uncover.css";
 
 <PillNav chapter="uncover" />
 
-The data-sources page tells you where evidence lives. This page teaches what you actually do with it: the mechanics behind sentences like "proxy logs show the connection to invoice-records[.]example at 09:11:43, joined to the PowerShell process on host, source port, and time." That correlation did not happen by staring. It happened because two events shared a join key, their clocks were trustworthy enough to order them, and the analyst was testing a specific hypothesis when they ran the query.
+The data-sources page tells you where evidence lives. This page teaches what you actually do with it: the mechanics behind sentences like "proxy logs show the connection to invoice-records[.]example at 09:11:43, joined to the <DefineTerm term="PowerShell" /> process on host, source port, and time." That correlation did not happen by staring. It happened because two events shared a join key, their clocks were trustworthy enough to order them, and the analyst was testing a specific hypothesis when they ran the query.
 
 ## Join keys: how two events meet
 
@@ -29,26 +29,26 @@ Two events from different sources correlate when they share an identifier inside
   <div class="joinkey-card">
     <h3>Host</h3>
     <p>Hostname, asset ID, or agent ID ties endpoint, network, and directory events together.</p>
-    <p class="joinkey-card__trap"><strong>Trap:</strong> IP is not host identity. DHCP reassigns, VPN pools rotate, NAT aggregates. Join on IP only inside a window where you have verified the lease, or prefer the asset ID.</p>
+    <p class="joinkey-card__trap"><strong>Trap:</strong> IP is not host identity. DHCP reassigns, <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> pools rotate, NAT aggregates. Join on IP only inside a window where you have verified the lease, or prefer the asset ID.</p>
   </div>
   <div class="joinkey-card">
     <h3>User</h3>
-    <p>Account name or directory SID joins authentication, endpoint, email, and SaaS events. Prefer immutable IDs (AD objectGUID or SID, Entra object ID, Okta user ID) over UPNs, which change on rename, and map each namespace (directory account, UPN, IdP user ID, SaaS principal) once in your notes.</p>
-    <p class="joinkey-card__trap"><strong>Trap:</strong> the account is not the person. Shared accounts, service accounts, and a second account for the same human all break the assumption. Subject-phase entity work is what keeps this join honest.</p>
+    <p>Account name or directory SID joins authentication, endpoint, email, and SaaS events. Prefer immutable IDs (AD objectGUID or SID, Entra object ID, Okta user ID) over UPNs, which change on rename, and map each namespace (directory account, UPN, <DefineTerm term="Identity Provider (IdP)" display="IdP" /> user ID, SaaS principal) once in your notes.</p>
+    <p class="joinkey-card__trap"><strong>Trap:</strong> the account is not the person. Shared accounts, <DefineTerm term="Service Account" display="service accounts" />, and a second account for the same human all break the assumption. Subject-phase entity work is what keeps this join honest.</p>
   </div>
   <div class="joinkey-card">
     <h3>Process</h3>
-    <p>PID plus host plus time window joins an EDR process event to the network connections and file writes it caused.</p>
+    <p>PID plus host plus time window joins an <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> process event to the network connections and file writes it caused.</p>
     <p class="joinkey-card__trap"><strong>Trap:</strong> PIDs are recycled. A PID is only unique per boot, per host, while the process lives. Prefer the EDR's globally unique process identifier when the console exposes one (Sysmon ProcessGuid, Elastic process.entity_id, CrowdStrike TargetProcessId/ContextProcessId).</p>
   </div>
   <div class="joinkey-card">
     <h3>Logon and session IDs</h3>
-    <p>Windows logon IDs, IdP session IDs, and cloud session names tie every action inside one session to the authentication that started it.</p>
+    <p>Windows logon IDs, <DefineTerm term="Identity Provider (IdP)" display="IdP" /> session IDs, and cloud session names tie every action inside one session to the authentication that started it.</p>
     <p class="joinkey-card__trap"><strong>Trap:</strong> sessions outlive credential changes. A password reset does not reliably end existing sessions. Depending on the identity provider and how the session was established, some refresh tokens and session cookies are revoked, but already-issued access tokens live until expiry, non-password-based tokens can survive, and third-party SaaS sessions are not touched at all. "We reset the account" does not end this join; "we revoked sessions everywhere and verified" might. The <a href="/docs/reference/identity-sweep/">identity-persistence sweep</a> lists what to check.</p>
   </div>
   <div class="joinkey-card">
     <h3>Network tuple</h3>
-    <p>Source IP:port to destination IP:port, inside a time window, joins host telemetry to firewall, proxy, and flow logs.</p>
+    <p>Source IP:port to destination IP:port, inside a time window, joins host <DefineTerm term="Telemetry" display="telemetry" /> to firewall, proxy, and flow logs.</p>
     <p class="joinkey-card__trap"><strong>Trap:</strong> proxies and NAT collapse many hosts into one source IP. Behind a proxy, the proxy log holds the original client; behind NAT, the translating device's session log does (usually the firewall itself, which records pre- and post-NAT source). Logs further downstream see only the shared address.</p>
   </div>
   <div class="joinkey-card">
@@ -58,12 +58,12 @@ Two events from different sources correlate when they share an identifier inside
   </div>
   <div class="joinkey-card">
     <h3>Message, request, and credential IDs</h3>
-    <p>The Internet Message-ID joins the email gateway, the mailbox audit, and the user's report of the same message. Cloud request IDs tie an API call to its errors and follow-on events. An AWS accessKeyId shows whether a call used temporary credentials (ASIA…) or a long-term key (AKIA…). Device IDs join the IdP, MDM, and EDR views of one machine.</p>
+    <p>The Internet Message-ID joins the email gateway, the mailbox audit, and the user's report of the same message. Cloud request IDs tie an <DefineTerm term="Application Programming Interface (API)" display="API" /> call to its errors and follow-on events. An AWS accessKeyId shows whether a call used temporary credentials (ASIA…) or a long-term key (AKIA…). Device IDs join the <DefineTerm term="Identity Provider (IdP)" display="IdP" />, MDM, and <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> views of one machine.</p>
     <p class="joinkey-card__trap"><strong>Trap:</strong> these keys name an artifact, not an actor. Every call a key makes shares its ID, and a sender controls the Message-ID it writes. Pair them with a session or host key before you attribute an action to someone.</p>
   </div>
 </div>
 
-A join written down looks like this: the EDR network event for the PowerShell process matched to the proxy's record of the same connection, on host and client source port, inside a stated window. The syntax is pseudo-KQL; the shape is the same in SPL or SQL.
+A join written down looks like this: the EDR network event for the <DefineTerm term="PowerShell" /> process matched to the proxy's record of the same connection, on host and client source port, inside a stated window. The syntax is pseudo-KQL; the shape is the same in SPL or SQL.
 
 <pre><code>{`// EDR network events for the suspect process, joined to proxy logs
 edr_network
@@ -95,15 +95,15 @@ Whether the login preceded the download or followed it can decide a verdict, so 
 <div class="clock-rules">
   <div class="clock-rule">
     <span class="clock-rule__num">01</span>
-    <p><strong>Normalize everything to UTC first.</strong> Sources disagree about what a timestamp means. Classic syslog (RFC 3164) records device local time with no timezone and no year. Windows event logs store UTC, but Event Viewer and many exports display local time. Cloud audit logs are usually UTC. Daylight-saving changes repeat or skip an hour. A timeline mixing conventions manufactures false sequences. Convert at the moment you copy the event out, not later, and note the source's original zone.</p>
+    <p><strong>Normalize everything to UTC first.</strong> Sources disagree about what a timestamp means. Classic <DefineTerm term="Syslog" display="syslog" /> (RFC 3164) records device local time with no timezone and no year. Windows event logs store UTC, but Event Viewer and many exports display local time. Cloud audit logs are usually UTC. Daylight-saving changes repeat or skip an hour. A timeline mixing conventions manufactures false sequences. Convert at the moment you copy the event out, not later, and note the source's original zone.</p>
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">02</span>
-    <p><strong>Use event time, not ingest time.</strong> The SIEM's index timestamp records when the log arrived, and forwarders batch, retry, and fall behind. Sorting by ingest time can order a Tuesday event after a Wednesday one. Know the field names: Splunk <code>_time</code> versus <code>_indextime</code>; Microsoft Sentinel <code>TimeGenerated</code> versus <code>ingestion_time()</code> (for some custom tables <code>TimeGenerated</code> is the ingestion time unless a transform sets it); Elastic <code>@timestamp</code> versus <code>event.ingested</code>. If event time equals ingest time on every row, the parser failed and you are looking at arrival order. <a href="/docs/examples/example-d/#alert-an-arrival-not-a-burst">Example D</a> shows what this looks like in an alert: seven hours of sign-ins arriving in 54 seconds.</p>
+    <p><strong>Use event time, not ingest time.</strong> The <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />'s index timestamp records when the log arrived, and forwarders batch, retry, and fall behind. Sorting by ingest time can order a Tuesday event after a Wednesday one. Know the field names: Splunk <code>_time</code> versus <code>_indextime</code>; Microsoft Sentinel <code>TimeGenerated</code> versus <code>ingestion_time()</code> (for some custom tables <code>TimeGenerated</code> is the ingestion time unless a transform sets it); Elastic <code>@timestamp</code> versus <code>event.ingested</code>. If event time equals ingest time on every row, the parser failed and you are looking at arrival order. <a href="/docs/examples/example-d/#alert-an-arrival-not-a-burst">Example D</a> shows what this looks like in an alert: seven hours of sign-ins arriving in 54 seconds.</p>
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">03</span>
-    <p><strong>Pick a spine clock.</strong> Choose the best-synchronized source that spans the incident window (usually EDR or the cloud provider) as the timeline's backbone, and hang other sources' events off it. Note which source provided each timestamp.</p>
+    <p><strong>Pick a spine clock.</strong> Choose the best-synchronized source that spans the incident window (usually <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or the cloud provider) as the timeline's backbone, and hang other sources' events off it. Note which source provided each timestamp.</p>
   </div>
   <div class="clock-rule">
     <span class="clock-rule__num">04</span>
@@ -126,19 +126,19 @@ Every entry carries the same fields:
     <tr><th scope="col">Time (UTC)</th><th scope="col">Source</th><th scope="col">Entity</th><th scope="col">What happened</th><th scope="col">Provenance</th><th scope="col">Confidence</th></tr>
   </thead>
   <tbody>
-    <tr><th scope="row">09:02:11</th><td>Email gateway</td><td>dlin</td><td>Delivery of invoice-themed message with a link to the domain</td><td>Single-source</td><td>MEDIUM</td></tr>
-    <tr><th scope="row">09:10:06</th><td>Web proxy</td><td>laptop-finance-09</td><td>Browser connection to the same domain, 95 seconds before PowerShell, joined to chrome.exe on host, client source port, and time</td><td>Corroborated</td><td>HIGH</td></tr>
-    <tr><th scope="row">09:11:41</th><td>EDR</td><td>laptop-finance-09</td><td>powershell.exe spawned with encoded command</td><td>Single-source</td><td>MEDIUM</td></tr>
+    <tr><th scope="row">08:41:11</th><td>Email gateway</td><td>dlin</td><td>Delivery of invoice-themed message with a link to the domain</td><td>Single-source</td><td>MEDIUM</td></tr>
+    <tr><th scope="row">09:10:06</th><td>Web proxy</td><td>laptop-finance-09</td><td>Browser connection to the same domain, 95 seconds before <DefineTerm term="PowerShell" />, joined to chrome.exe on host, client source port, and time</td><td>Corroborated</td><td>HIGH</td></tr>
+    <tr><th scope="row">09:11:41</th><td><DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /></td><td>laptop-finance-09</td><td>powershell.exe spawned with encoded command</td><td>Single-source</td><td>MEDIUM</td></tr>
     <tr><th scope="row">09:11:43</th><td>Web proxy</td><td>laptop-finance-09</td><td>Connection to a newly registered domain, 18,432 bytes in, joined to the EDR network event for the PowerShell PID on host, client source port, and time</td><td>Corroborated</td><td>HIGH</td></tr>
-    <tr><th scope="row">10:41:07</th><td>Identity provider</td><td>dlin</td><td>Sign-in to the cloud finance platform from 198.51.100.23 on dlin's existing session; no MFA prompt; user agent does not match</td><td>Corroborated</td><td>HIGH</td></tr>
-    <tr><th scope="row">10:41:07 onward</th><td>(none)</td><td>cloud finance platform</td><td>No in-app telemetry after the replayed sign-in: vendor logs requested but not landed. This is a gap, not verified quiet.</td><td>Gap</td><td>(no label: open question)</td></tr>
+    <tr><th scope="row">09:19:07</th><td><DefineTerm term="Identity Provider (IdP)" display="Identity provider" /></td><td>dlin</td><td>Sign-in to the cloud finance platform from 198.51.100.23 on dlin's existing session; no <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> prompt; user agent does not match</td><td>Corroborated</td><td>HIGH</td></tr>
+    <tr><th scope="row">09:19:07 onward</th><td>(none)</td><td>cloud finance platform</td><td>No in-app <DefineTerm term="Telemetry" display="telemetry" /> after the replayed sign-in: vendor logs requested but not landed. This is a gap, not verified quiet.</td><td>Gap</td><td>(no label: open question)</td></tr>
   </tbody>
 </table>
 </div>
 
 Three habits make the artifact trustworthy. Label provenance on every row (corroborated, single-source, inferred, or gap). Risk then maps provenance onto the shared <a href="/docs/documentation/standards/#confidence">confidence rubric</a>: corroborated by an independent source with the alternatives tested is HIGH; a single trusted source or strong inference is MEDIUM; circumstantial inference is LOW; a gap gets no label and becomes an open question, which under Risk's unknown-is-not-Low rule lowers confidence rather than likelihood. Confidence itself is recorded at Risk, not on the timeline. Record gaps as rows: "no telemetry between X and Y" is a finding, and hiding it makes the narrative look more complete than the evidence is. And never let a row smuggle in a conclusion: "attacker exfiltrated data" is a hypothesis; "7.2 GB outbound to an unknown host over 40 minutes" is an event.
 
-Any tool that keeps these fields will do: the SIEM's or SOAR tool's timeline, a shared spreadsheet with these six columns, or a super-timeline tool such as Timesketch fed by Plaso when host artifacts run into the thousands. What matters is that it is one artifact, built as you go.
+Any tool that keeps these fields will do: the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />'s or <DefineTerm term="Security Orchestration, Automation, and Response (SOAR)" display="SOAR" /> tool's timeline, a shared spreadsheet with these six columns, or a super-timeline tool such as Timesketch fed by Plaso when host artifacts run into the thousands. What matters is that it is one artifact, built as you go.
 
 One timeline per piece of work. When several related alerts are worked together (see <a href="/docs/fast-path/">closing early</a>), every alert's evidence lands on the same timeline and the same ledger, while each alert keeps its own detection-axis verdict.
 
@@ -148,35 +148,35 @@ One timeline per piece of work. When several related alerts are worked together 
 
 A pivot is a query run to test a hypothesis. That definition is the discipline: if you cannot name the hypothesis your current query tests, you are browsing, not investigating.
 
-The working tool is a hypothesis ledger kept next to the timeline. Each hypothesis gets a line: what you think happened, the evidence for it, the evidence against it, and its status. Open every ledger with at least two hypotheses, one of them the most plausible benign explanation, so the first query has something to discriminate between: a ledger with one line is a conclusion, not a test. A hunt finding arrives with its first line already written (see <a href="/docs/alert/intake/#hunt-findings">Other intake</a>). The ledger below is Example A's as it stood at 10:35 UTC, before the identity pull.
+The working tool is a <DefineTerm term="Hypothesis Ledger" display="hypothesis ledger" /> kept next to the timeline. Each hypothesis gets a line: what you think happened, the evidence for it, the evidence against it, and its status. Open every ledger with at least two hypotheses, one of them the most plausible benign explanation, so the first query has something to discriminate between: a ledger with one line is a conclusion, not a test. A hunt finding arrives with its first line already written (see <a href="/docs/alert/intake/#hunt-findings">Other intake</a>). The ledger below is Example A's as it stood at 09:25 UTC, before the identity pull.
 
 <div class="corr-table-wrap">
 <table class="corr-table corr-table--ledger">
-  <caption>Hypothesis ledger, Example A, 10:35 UTC</caption>
+  <caption>Hypothesis ledger, Example A, 09:25 UTC</caption>
   <thead>
     <tr><th scope="col">Hypothesis</th><th scope="col">For</th><th scope="col">Against</th><th scope="col">Status</th></tr>
   </thead>
   <tbody>
-    <tr><th scope="row">Benign: an admin script, or a command IT support gave dlin, launched PowerShell</th><td>(none recorded)</td><td>No prior PowerShell from this account (baseline checked); no admin script or scheduled task explains the launch; no open help-desk ticket for dlin; the decoded command pulls from a four-day-old domain</td><td><span class="ledger-status ledger-status--refuted">Refuted</span></td></tr>
+    <tr><th scope="row">Benign: an admin script, or a command IT support gave dlin, launched PowerShell</th><td>(none recorded)</td><td>No prior <DefineTerm term="PowerShell" /> from this account (baseline checked); no admin script or scheduled task explains the launch; no open help-desk ticket for dlin; the decoded command pulls from a four-day-old domain</td><td><span class="ledger-status ledger-status--refuted">Refuted</span></td></tr>
     <tr><th scope="row">A command pasted from the lure page launched the PowerShell stage</th><td>explorer.exe → powershell.exe lineage; RunMRU value with the same command line written one second before the launch; browser visit to the same domain 95 seconds earlier; decoded command matches the cradle</td><td>None found: no prior PowerShell from this account (baseline checked); no admin script or scheduled task explains the launch</td><td><span class="ledger-status ledger-status--supported">Supported</span></td></tr>
-    <tr><th scope="row">Attacker moved host to host from laptop-finance-09</th><td>(none recorded)</td><td>No new logons from the host; no SMB, WMI, RDP, WinRM, or SSH to peers in window</td><td><span class="ledger-status ledger-status--refuted">Refuted</span></td></tr>
-    <tr><th scope="row">dlin's session tokens were taken and used</th><td>Stage has run as dlin with live C2 since 09:11; 09:19:40 upload far larger than a beacon</td><td>No sign-in from outside the laptop as of 09:33; identity pull not yet run</td><td><span class="ledger-status ledger-status--open">Open</span></td></tr>
+    <tr><th scope="row">Attacker moved host to host from laptop-finance-09</th><td>(none recorded)</td><td>No new logons from the host; no <DefineTerm term="Server Message Block (SMB)" display="SMB" />, WMI, RDP, WinRM, or <DefineTerm term="Secure Shell (SSH)" display="SSH" /> to peers in window</td><td><span class="ledger-status ledger-status--refuted">Refuted</span></td></tr>
+    <tr><th scope="row">dlin's session tokens were taken and used</th><td>Stage has run as dlin with live C2 since 09:11; 09:13:40 upload far larger than a beacon</td><td>No sign-in from outside the laptop seen yet; identity pull not yet run</td><td><span class="ledger-status ledger-status--open">Open</span></td></tr>
   </tbody>
 </table>
 </div>
 
-Refuted on the third line means host-to-host movement only. The identity pivot into the cloud finance platform (ATT&CK T1550.004, which ATT&CK files under Lateral Movement) has its own line, the open one, and it is the movement the escalation criteria count once it is confirmed.
+Refuted on the third line means host-to-host movement only. The identity pivot into the cloud finance platform (<DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> T1550.004, which ATT&CK files under <DefineTerm term="Lateral Movement" />) has its own line, the open one, and it is the movement the <DefineTerm term="Escalation Criteria" display="escalation criteria" /> count once it is confirmed.
 
-Weigh evidence by diagnosticity, not volume. Evidence that fits every hypothesis (PowerShell ran during business hours, on a finance laptop) moves nothing; evidence that fits only one (a sign-in whose user agent does not match dlin's browser) moves a lot. Before you run a query, name the result that would separate two lines of the ledger; a query whose every possible result fits all of them can wait. The ledger is Analysis of Competing Hypotheses scaled to triage speed; the <a href="/docs/positioning/">positioning page</a> credits the source.
+Weigh evidence by diagnosticity, not volume. Evidence that fits every hypothesis (PowerShell ran during business hours, on a finance laptop) moves nothing; evidence that fits only one (a sign-in whose user agent does not match dlin's browser) moves a lot. Before you run a query, name the result that would separate two lines of the ledger; a query whose every possible result fits all of them can wait. The ledger is <DefineTerm term="Analysis of Competing Hypotheses (ACH)" display="Analysis of Competing Hypotheses" /> scaled to triage speed; the <a href="/docs/positioning/">positioning page</a> credits the source.
 
 <div class="pivot-rules">
   <div class="pivot-rule">
     <span class="pivot-rule__bullet"></span>
-    <div><strong>Cheapest, most specific query first.</strong> The narrow EDR lookup that can kill a hypothesis in one result runs before the broad SIEM sweep. Expensive queries are for windows that cheap queries have already narrowed.</div>
+    <div><strong>Cheapest, most specific query first.</strong> The narrow <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> lookup that can kill a hypothesis in one result runs before the broad <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> sweep. Expensive queries are for windows that cheap queries have already narrowed.</div>
   </div>
   <div class="pivot-rule">
     <span class="pivot-rule__bullet"></span>
-    <div><strong>Negative results get recorded.</strong> "Queried proxy and DNS logs for the domain across the fleet (control query against a known-visited domain returned hits): zero other hosts" moves a hypothesis to refuted and defends the close later. The control query matters: behind an explicit proxy, clients never resolve the destination themselves, so client DNS logs would be empty either way. An unrecorded negative result is work that evaporates.</div>
+    <div><strong>Negative results get recorded.</strong> "Queried proxy and <DefineTerm term="Domain Name System (DNS)" display="DNS" /> logs for the domain across the fleet (control query against a known-visited domain returned hits): zero other hosts" moves a hypothesis to refuted and defends the close later. The control query matters: behind an explicit proxy, clients never resolve the destination themselves, so client DNS logs would be empty either way. An unrecorded negative result is work that evaporates.</div>
   </div>
   <div class="pivot-rule">
     <span class="pivot-rule__bullet"></span>
@@ -205,11 +205,11 @@ The intro names rabbit-holes as a defining junior failure, and Uncover is where 
   </div>
   <div class="stop-card">
     <h3>Verdict stability</h3>
-    <p>When every hypothesis that could change Risk's rating or recommended move is supported, refuted, or recorded as a gap, and the last pivots moved nothing, Uncover has done its job. More queries buy confidence theater, not confidence. Write the narrative and move to Risk.</p>
+    <p>When every hypothesis that could change Risk's rating or <DefineTerm term="Recommended Move" display="recommended move" /> is supported, refuted, or recorded as a gap, and the last pivots moved nothing, Uncover has done its job. More queries buy confidence theater, not confidence. Write the narrative and move to Risk.</p>
   </div>
   <div class="stop-card">
     <h3>An escalation criterion is confirmed</h3>
-    <p>A criterion confirmed in Uncover ends solo Uncover immediately, mid-thread if necessary: the analyst stops widening, goes straight to Risk (P1 whatever the cell) and escalates immediately under the escalation tripwire. From then on IR owns the incident; the analyst works the open hypotheses only as IR-assigned scoping support, on IR's clock and questions. A suspected criterion becomes an open hypothesis and a Scope question, not a stop. Confirmed active compromise belongs to incident response; continuing to dig solo delays the people who own containment.</p>
+    <p>A criterion confirmed in Uncover ends solo Uncover immediately, mid-thread if necessary: the analyst stops widening, goes straight to Risk (P1 whatever the cell) and escalates immediately under the <DefineTerm term="Escalation Tripwire" display="escalation tripwire" />. From then on IR owns the incident; the analyst works the open hypotheses only as IR-assigned scoping support, on IR's clock and questions. A suspected criterion becomes an open hypothesis and a Scope question, not a stop. Confirmed active compromise belongs to <DefineTerm term="Incident Response" display="incident response" />; continuing to dig solo delays the people who own containment.</p>
   </div>
 </div>
 
@@ -219,7 +219,7 @@ The intro names rabbit-holes as a defining junior failure, and Uncover is where 
   <li><strong>Query validity:</strong> the query ran without error and returns rows for a known-good control (the same query against an entity that definitely has activity). A silently wrong field name looks identical to a clean host.</li>
   <li><strong>Telemetry coverage and depth:</strong> the source collects for this entity across this whole window. The sensor heartbeat is continuous, the log source is onboarded, and retention reaches back far enough. Silence can also be manufactured, so look for tampering (a cleared event log, Windows event 1102 or 104; a sensor that stopped checking in; CloudTrail StopLogging), the behaviors ATT&amp;CK files under Defense Impairment (TA0112). A coverage gap is a finding to record, not an absence of activity.</li>
   <li><strong>Alternatives:</strong> the remaining plausible route for the hypothesis has been queried, not just the first one (a different source, join key, or window that could also confirm it).</li>
-  <li><strong>Consequence:</strong> what closing this thread wrongly would cost. On a high-impact subject, unresolved uncertainty does not close quietly: record the gap and route it through Risk's override rules, where unknown is not Low.</li>
+  <li><strong>Consequence:</strong> what closing this thread wrongly would cost. On a high-impact subject, unresolved uncertainty does not close quietly: record the gap and route it through Risk's <DefineTerm term="Override Rules" display="override rules" />, where unknown is not Low.</li>
 </ol>
 <p>Two empty pivots plus these four checks is a defensible stop. Two empty pivots alone is a guess.</p>
 </Callout>
@@ -228,10 +228,10 @@ The intro names rabbit-holes as a defining junior failure, and Uncover is where 
 At any moment you should be able to answer one question: which open hypothesis does the query on my screen test? A clear answer means you are investigating. No answer means you are exploring, and exploring during triage is time taken from the queue. If it bears on the alert, give it a ledger line; if not, log it as a hunt idea. Either way, return to the ledger.
 </Callout>
 
-The <a href="/docs/uncover/example/">Uncover worked example</a> is this page in motion: joins on host, source port, and session across EDR, proxy, identity, and tenant audit sources; negative results recorded; and a benign true positive closed with the same rigor as the intrusion.
+The <a href="/docs/uncover/example/">Uncover worked example</a> is this page in motion: joins on host, source port, and session across <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />, proxy, identity, and tenant audit sources; negative results recorded; and a <DefineTerm term="Benign True Positive" display="benign true positive" /> closed with the same rigor as the intrusion.
 
 <KeyTakeaway>
-Correlation is joining events on real keys within honest clocks; the <DefineTerm term="Timeline" display="timeline" /> is the running, confidence-labeled artifact that holds it; the hypothesis ledger keeps every pivot pointed at a question; and the stopping rules end the phase on evidence rather than exhaustion. This is the verb the rest of the chapter's nouns exist to serve.
+Correlation is joining events on real keys within honest clocks; the <DefineTerm term="Timeline" display="timeline" /> is the running, confidence-labeled artifact that holds it; the <DefineTerm term="Hypothesis Ledger" display="hypothesis ledger" /> keeps every pivot pointed at a question; and the stopping rules end the phase on evidence rather than exhaustion. This is the verb the rest of the chapter's nouns exist to serve.
 </KeyTakeaway>
 
 <ContinueCard current="uncover" nextHref="/docs/uncover/threat-intelligence/" nextLabel="Threat intelligence" nextDescription="Indicator matching, attribution, TTP-driven hunting, validation. How to use intel as a hypothesis source, not a verdict." ctaLabel="Read threat intelligence" />

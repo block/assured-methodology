@@ -1,0 +1,41 @@
+---
+/**
+ * ReadingTracker, records that the reader opened this docs page.
+ *
+ * Renders one hidden marker carrying the page's path and title; the script
+ * stores them (reading position plus the visited set, see src/lib/reading.ts)
+ * and reveals the visited ticks on every page list and pill row. Lives in
+ * ContentPageLayout, so it runs on every docs page and on every ClientRouter
+ * navigation. All storage access is guarded: without localStorage the page
+ * renders exactly the same, minus the ticks and the resume link.
+ */
+
+interface Props {
+  path: string;
+  title: string;
+}
+
+const { path, title } = Astro.props;
+---
+
+<span hidden data-reading-marker data-path={path} data-title={title} data-pagefind-ignore></span>
+
+<script>
+  import { onPageReady } from "@/lib/dom";
+  import {
+    markVisitedLinks,
+    READING_MARKED_EVENT,
+    recordVisit,
+  } from "@/lib/reading";
+
+  function trackReading() {
+    const marker = document.querySelector<HTMLElement>("[data-reading-marker]");
+    if (!marker) return;
+    const path = marker.dataset.path ?? location.pathname;
+    const visited = recordVisit(path, marker.dataset.title ?? "");
+    markVisitedLinks(visited, path);
+    document.dispatchEvent(new CustomEvent(READING_MARKED_EVENT));
+  }
+
+  onPageReady(trackReading);
+</script>

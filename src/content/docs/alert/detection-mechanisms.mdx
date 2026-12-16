@@ -122,13 +122,13 @@ Each family below opens to show what it models, what it evaluates, how much to t
 
 </div>
 
-Every family here is detection logic. User reports, external notifications, hunt findings and MDR escalations reach the SOC without a detection engine behind them; [Other intake](/docs/alert/intake/) covers how to read those.
+Every family here is <DefineTerm term="Detection Logic" display="detection logic" />. User reports, external notifications, hunt findings and <DefineTerm term="Managed Detection and Response (MDR)" display="MDR" /> escalations reach the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> without a detection engine behind them; [Other intake](/docs/alert/intake/) covers how to read those.
 
 <Callout variant="info" title="Three questions behind the families">
 The families are overlapping labels, not exclusive boxes. Three questions place any detection:
 
 1. **Who wrote the logic?** A human (signature, rule) or a model (anomaly, ML classifier).
-2. **What does it model?** Known-bad (signature, rule, supervised ML) or this environment's normal (anomaly, UEBA).
+2. **What does it model?** Known-bad (signature, rule, supervised ML) or this environment's normal (anomaly, <DefineTerm term="User and Entity Behavior Analytics (UEBA)" display="UEBA" />).
 3. **What does it evaluate?** One event, an aggregate over a window, or an ordered sequence (rule, behavioral). A sequence may be hand-written as a Sigma correlation or an EQL sequence, or learned.
 
 That is why Snort content matching sits under signature while a Sigma correlation rule sits under rule, even though both are "rules" in everyday speech. Real detections often answer these in more than one way: a hand-written rule whose conditions describe a behavior sequence (a LOLBin parent-child chain, say) is rule-based *and* behavioral. Name every answer that applies. The point of the label is to tell the next reader what kind of logic to inspect, not to win a classification argument.
@@ -136,7 +136,7 @@ That is why Snort content matching sits under signature while a Sigma correlatio
 
 ## The five families, by how they fail
 
-Each family is good at something specific and blind to something else. For triage the useful facts are the failure modes: what slips past the family (its false negatives), what its false positive looks like when it fires on nothing, and the first check that tells the two apart. Open each family for the detail.
+Each family is good at something specific and blind to something else. For triage the useful facts are the failure modes: what slips past the family (its <DefineTerm term="False Negative" display="false negatives" />), what its <DefineTerm term="False Positive" display="false positive" /> looks like when it fires on nothing, and the first check that tells the two apart. Open each family for the detail.
 
 <Reveal id="signature" summary="Signature-based detection" accent="alert">
 
@@ -144,11 +144,11 @@ Each family is good at something specific and blind to something else. For triag
   <dt>What it models</dt>
   <dd><DefineTerm term="Signature-Based Detection" display="Known-bad artifacts" />: file hashes, import and similarity hashes, YARA byte patterns, domains, IP addresses, certificates, and network patterns such as Snort or Suricata content matches. The match is deterministic: the input matches the library or it does not.</dd>
   <dt>What it misses</dt>
-  <dd>Anything genuinely new. Exact hashes and indicator lists miss altered variants too: a recompiled payload has a new hash, a fresh domain walks past a domain list, and living-off-the-land activity uses binaries no library flags. Similarity hashes and YARA byte patterns catch close variants of known families, not new code. It sits at the bottom of the Pyramid of Pain (below), so it is precise and fragile at once.</dd>
+  <dd>Anything genuinely new. Exact hashes and indicator lists miss altered variants too: a recompiled payload has a new hash, a fresh domain walks past a domain list, and <DefineTerm term="Living Off the Land (LOTL)" display="living-off-the-land" /> activity uses binaries no library flags. Similarity hashes and YARA byte patterns catch close variants of known families, not new code. It sits at the bottom of the <DefineTerm term="Pyramid of Pain" /> (below), so it is precise and fragile at once.</dd>
   <dt>What its false positive looks like</dt>
   <dd>A correct match on the wrong meaning: a stale indicator on an address that has since been reassigned, shared infrastructure (a CDN, a cloud provider, a sinkhole), a dual-use tool's hash, or a generic heuristic AV name. A deterministic match is not a deterministic verdict.</dd>
   <dt>First questions</dt>
-  <dd>The indicator's first-seen date and source feed (IP addresses and domains age fastest), and how often this signature has fired here before: a hash that has matched on hundreds of hosts for months is more likely a tool or a bad signature than a fresh intrusion. Hunting for a recompiled sibling in telemetry is Uncover work.</dd>
+  <dd>The indicator's first-seen date and source feed (IP addresses and domains age fastest), and how often this signature has fired here before: a hash that has matched on hundreds of hosts for months is more likely a tool or a bad signature than a fresh intrusion. Hunting for a recompiled sibling in <DefineTerm term="Telemetry" display="telemetry" /> is Uncover work.</dd>
 </dl>
 
 </Reveal>
@@ -174,9 +174,9 @@ Each family is good at something specific and blind to something else. For triag
   <dt>What it models</dt>
   <dd><DefineTerm term="Rule-Based Detection" display="Known-bad scenarios written by people" />: several conditions, often within a short window, expressed as Sigma, KQL, SPL, YARA-L or EQL. It is the team's institutional knowledge made executable.</dd>
   <dt>What it misses</dt>
-  <dd>Every variant the author did not anticipate: an intermediate parent process, a renamed binary, a different log source, or a host where the telemetry the rule needs is missing or late. The rule's "blind spots and assumptions" record says what it is known to miss.</dd>
+  <dd>Every variant the author did not anticipate: an intermediate parent process, a renamed binary, a different log source, or a host where the <DefineTerm term="Telemetry" display="telemetry" /> the rule needs is missing or late. The rule's "blind spots and assumptions" record says what it is known to miss.</dd>
   <dt>What its false positive looks like</dt>
-  <dd>Two kinds, and they need different fixes. A logic false positive matches benign activity the author did not exclude (a signed internal add-in calling PowerShell). A stale benign hit fires correctly on activity the business has since made normal, so it is cleared by business context (a scoped, expiring exception) while the rule stays as written. Only the first is a logic fix; say which one it was in the tuning request.</dd>
+  <dd>Two kinds, and they need different fixes. A logic false positive matches benign activity the author did not exclude (a signed internal add-in calling <DefineTerm term="PowerShell" />). A stale benign hit fires correctly on activity the business has since made normal, so it is cleared by business context (a scoped, expiring exception) while the rule stays as written. Only the first is a logic fix; say which one it was in the <DefineTerm term="Tuning Request" display="tuning request" />.</dd>
   <dt>First questions</dt>
   <dd>Open the rule before the evidence: its conditions, its documented false positives, when it was last tested and changed, and whether a suppression or exception is active. Then read each condition against the fields in the alert and ask whether every one matched. A rule with no recorded test, or one edited last week, earns less trust than one proven against a known-bad sample last month.</dd>
 </dl>
@@ -191,7 +191,7 @@ Each family is good at something specific and blind to something else. For triag
   <dt>What it misses</dt>
   <dd>Isolated critical actions that do not fit a multi-event pattern, and every step outside the model's window or data sources. A model that is never revalidated drifts quietly.</dd>
   <dt>What its false positive looks like</dt>
-  <dd>A manufactured story: one misattributed event (a shared host, a reused process ID, a service account acting for many people) stitched into a sequence, or a legitimate admin workflow that happens to follow an attack's shape.</dd>
+  <dd>A manufactured story: one misattributed event (a shared host, a reused process ID, a <DefineTerm term="Service Account" display="service account" /> acting for many people) stitched into a sequence, or a legitimate admin workflow that happens to follow an attack's shape.</dd>
   <dt>First questions</dt>
   <dd>Read every step the alert lists, not just the narrative: each should show its own source and timestamp. Note which data sources and time window the model covers, because it only links what it sees. Rebuilding anything beyond what the alert shows is Uncover work.</dd>
 </dl>
@@ -208,7 +208,7 @@ Each family is good at something specific and blind to something else. For triag
   <dt>What its false positive looks like</dt>
   <dd>A confident score on a benign but unusual artifact: a rare internal tool, a packed installer, or a new build of legitimate software. The score is a probability, not a verdict.</dd>
   <dt>First questions</dt>
-  <dd>What score and threshold produced the alert, which model or content version scored it, what evidence the alert lists for the verdict, and how this verdict title has performed here before. Looking behind the verdict at the raw telemetry is Uncover work.</dd>
+  <dd>What score and threshold produced the alert, which model or content version scored it, what evidence the alert lists for the verdict, and how this verdict title has performed here before. Looking behind the verdict at the raw <DefineTerm term="Telemetry" display="telemetry" /> is Uncover work.</dd>
 </dl>
 
 </Reveal>
@@ -219,12 +219,12 @@ Deception alerts (a honeytoken used, a canary file opened, a decoy host touched)
 
 ## When you cannot read the rule
 
-Much of a modern queue is vendor-managed cloud, identity, and SaaS detections (AWS GuardDuty, Microsoft Entra ID Protection, Okta ThreatInsight, Microsoft Defender for Cloud Apps) and proprietary EDR or XDR content. These alerts show a title, a severity, and evidence entities, not the logic. "Read the rule" still applies; it just changes shape:
+Much of a modern queue is vendor-managed cloud, identity, and SaaS detections (AWS GuardDuty, Microsoft Entra ID Protection, Okta ThreatInsight, Microsoft Defender for Cloud Apps) and proprietary <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> or <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> content. These alerts show a title, a severity, and evidence entities, not the logic. "Read the rule" still applies; it just changes shape:
 
-1. **Look up the detection by name.** Find the provider's documented detection name, its published description and its known false-positive conditions.
+1. **Look up the detection by name.** Find the provider's documented detection name, its published description and its known <DefineTerm term="False Positive" display="false-positive" /> conditions.
 2. **Judge it by its local history.** The provider's risk level is the provider's guess, not a measurement of how often this alert is real here. How often this alert title has fired in your environment, and how those alerts were closed, tells you more than the label does.
 3. **Read the evidence entities as the rule.** The alert's own fields show what the detection saw. Pulling the events behind it (CloudTrail, Entra sign-in logs, the Okta System Log, the process tree) happens in Uncover.
-4. **Note that the logic is not inspectable.** Repeated ambiguity from one detection title goes to the vendor, or to detection engineering for a wrapper rule you can read (see [detection feedback](/docs/detection-feedback/)).
+4. **Note that the logic is not inspectable.** Repeated ambiguity from one detection title goes to the vendor, or to <DefineTerm term="Detection Engineering" display="detection engineering" /> for a wrapper rule you can read (see [detection feedback](/docs/detection-feedback/)).
 
 <div class="set-apart-example">
 
@@ -242,7 +242,7 @@ Detection logic: vendor-managed (not inspectable)
 What you can read in this alert:
 
 - The title, the Medium risk level, the user and the time.
-- The two properties that triggered it (a new ASN and a new browser) and that MFA was satisfied.
+- The two properties that triggered it (a new <DefineTerm term="Autonomous System Number (ASN)" display="ASN" /> and a new browser) and that <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> was satisfied.
 
 What you cannot read:
 
@@ -257,11 +257,11 @@ That gap is the ambiguity. The family is probably anomaly (new properties compar
 
 ## Trust calibration
 
-Each family carries a different starting level of trust: a first impression, useful for the first thirty seconds and no longer. The mechanism label alone never determines confidence. That comes from the actual rule logic, the telemetry behind it, and the rule's measured performance in your environment. Before translating any label into trust, check the local calibration facts: the rule's version and last review, its precision here (what fraction of recent fires matched the behavior the rule describes) and its actionability (what fraction needed action), what it is known to miss, how common the matched artifact is in this environment, and whether suppressions or exceptions are currently active on it.
+Each family carries a different starting level of trust: a first impression, useful for the first thirty seconds and no longer. The mechanism label alone never determines confidence. That comes from the actual rule logic, the <DefineTerm term="Telemetry" display="telemetry" /> behind it, and the rule's measured performance in your environment. Before translating any label into trust, check the local calibration facts: the rule's version and last review, its precision here (what fraction of recent fires matched the behavior the rule describes) and its <DefineTerm term="Actionability" display="actionability" /> (what fraction needed action), what it is known to miss, how common the matched artifact is in this environment, and whether suppressions or exceptions are currently active on it.
 
-Where to find them: the rule's metadata or its detection documentation record, the detection catalog, the tuning history, and how this rule's alerts were closed over the last 30 to 90 days. For expected telemetry and known gaps by technique, ATT&CK's Detection Strategies and Analytics (added in v18) are the public reference. The base rate matters more than the family: a rule that fired 200 times last month with 2 malicious true positives has 1% local precision for malicious activity, so start skeptical, whatever the family. Rare events are mostly false alarms even from good models, because the benign population is so much larger.
+Where to find them: the rule's metadata or its detection documentation record, the detection catalog, the tuning history, and how this rule's alerts were closed over the last 30 to 90 days. For expected telemetry and known gaps by technique, <DefineTerm term="MITRE ATT&CK" display="ATT&CK" />'s Detection Strategies and Analytics (added in v18) are the public reference. The base rate matters more than the family: a rule that fired 200 times last month with 2 malicious <DefineTerm term="True Positive" display="true positives" /> has 1% local precision for malicious activity, so start skeptical, whatever the family. Rare events are mostly false alarms even from good models, because the benign population is so much larger.
 
-Three more kinds of alert each need their own starting trust. They are not additional families: each cuts across the five above (an indicator match is signature-based, a vendor black box can be any family, and a risk-based notable bundles alerts from several). Alerts that have no detection logic at all, such as user reports and external notices, are intake sources, not families; [Intake beyond detections](/docs/alert/intake/) covers them.
+Three more kinds of alert each need their own starting trust. They are not additional families: each cuts across the five above (an indicator match is signature-based, a vendor black box can be any family, and a risk-based notable bundles alerts from several). Alerts that have no <DefineTerm term="Detection Logic" display="detection logic" /> at all, such as user reports and external notices, are intake sources, not families; [Intake beyond detections](/docs/alert/intake/) covers them.
 
 <div class="trust-list">
   <div class="trust-item trust-item--intel">
@@ -284,7 +284,7 @@ One more lens cuts across the families: what the detection keys on. David Bianco
 
 <figure class="pain-pyramid" aria-labelledby="pain-pyramid-caption">
   <ol class="pain-pyramid__list" aria-label="Pyramid of Pain levels, from most painful for the adversary to least">
-    <li class="pain-pyramid__level pain-pyramid__level--ttp"><span class="pain-pyramid__name">TTPs</span><span class="pain-pyramid__pain">Tough</span></li>
+    <li class="pain-pyramid__level pain-pyramid__level--ttp"><span class="pain-pyramid__name"><DefineTerm term="Tactics, Techniques, and Procedures (TTP)" display="TTPs" /></span><span class="pain-pyramid__pain">Tough</span></li>
     <li class="pain-pyramid__level pain-pyramid__level--tools"><span class="pain-pyramid__name">Tools</span><span class="pain-pyramid__pain">Challenging</span></li>
     <li class="pain-pyramid__level pain-pyramid__level--artifact"><span class="pain-pyramid__name">Network and host artifacts</span><span class="pain-pyramid__pain">Annoying</span></li>
     <li class="pain-pyramid__level pain-pyramid__level--domain"><span class="pain-pyramid__name">Domain names</span><span class="pain-pyramid__pain">Simple</span></li>
@@ -300,7 +300,7 @@ Hash and indicator signatures sit at the bottom, which is why a hit there is pre
 
 <h3 id="one-rule-three-ways">One rule, three ways</h3>
 
-Here is one rule, "an Office application spawns PowerShell that then reaches the network", written the way detection engineers actually keep it: first as a <DefineTerm term="Sigma">A vendor-neutral, open standard for describing SIEM detection rules. Sigma rules can be translated into the query languages of multiple SIEMs, which makes them portable across detection platforms.</DefineTerm> rule. The Sigma rule below covers only the first part of that sentence, an Office application starting PowerShell. The second part, that PowerShell then connects out within 60 seconds, would be a separate Sigma correlation rule that is not shown here. The KQL query further down covers both parts in one query.
+Here is one rule, "an Office application spawns <DefineTerm term="PowerShell" /> that then reaches the network", written the way detection engineers actually keep it: first as a <DefineTerm term="Sigma">A vendor-neutral, open standard for describing SIEM detection rules. Sigma rules can be translated into the query languages of multiple SIEMs, which makes them portable across detection platforms.</DefineTerm> rule. The Sigma rule below covers only the first part of that sentence, an Office application starting PowerShell. The second part, that PowerShell then connects out within 60 seconds, would be a separate Sigma correlation rule that is not shown here. The KQL query further down covers both parts in one query.
 
 ```yaml
 title: Office application spawns PowerShell
@@ -325,16 +325,16 @@ tags:
 
 How to read it during triage:
 
-- `logsource`: which telemetry the rule needs. If that telemetry is missing or late on this host, the rule could not have fired correctly.
+- `logsource`: which <DefineTerm term="Telemetry" display="telemetry" /> the rule needs. If that telemetry is missing or late on this host, the rule could not have fired correctly.
 - `detection` and `condition`: the actual logic. Every field named here had to match.
 - `falsepositives`: the author's list of known benign triggers. Check it before you go further.
 - `level`: the author's severity, a guess at how bad a hit is and not a verdict.
 - `status` (experimental, test, stable): how much field testing the rule has had.
-- `tags`: the rule's ATT&CK mapping (here T1059.001, PowerShell), which tells you what the author thought they were catching.
+- `tags`: the rule's <DefineTerm term="MITRE ATT&CK" display="ATT&CK" /> mapping (here T1059.001, PowerShell), which tells you what the author thought they were catching.
 
 ---
 
-**The same rule as a <DefineTerm term="KQL" /> query.** This version, for Microsoft Defender XDR advanced hunting, includes the network leg that the Sigma rule above leaves out:
+**The same rule as a <DefineTerm term="KQL" /> query.** This version, for Microsoft Defender <DefineTerm term="Extended Detection and Response (XDR)" display="XDR" /> advanced hunting, includes the network leg that the Sigma rule above leaves out:
 
 ```kql
 // Office spawns PowerShell, and that PowerShell connects out within 60 seconds
@@ -365,9 +365,9 @@ Well-run teams document each detection with an Alerting and Detection Strategy (
 | Goal | Catch a malicious Office document starting PowerShell that then reaches the network. |
 | Categorization | ATT&CK Execution: T1204.002 (User Execution: Malicious File) and T1059.001 (PowerShell). |
 | Strategy abstract | Process creation with an Office application as the direct parent of PowerShell, joined to an outbound connection from that PowerShell process within 60 seconds. |
-| Technical context | Office starting PowerShell is rare in most fleets. Since 2022, Office blocks macros in files that carry the Mark of the Web, so a hit usually means the mark was lost or the block was bypassed. |
-| Blind spots and assumptions | Assumes EDR process and network telemetry on the host. Misses an intermediate parent (winword.exe → cmd.exe → powershell.exe), a renamed PowerShell binary, PowerShell hosted inside another process, and the container, LNK and paste-and-run chains that replaced macros (the [Example A](/docs/alert/example/#example-a) tree is explorer.exe → powershell.exe, with no Office process in it). A variant whose network leg reads only proxy logs goes blind on a laptop off the VPN. |
-| False positives | Signed internal add-ins that call PowerShell, each documented as an exception with an owner and an expiry. |
+| Technical context | Office starting PowerShell is rare in most fleets. Since 2022, Office blocks macros in files that carry the <DefineTerm term="Mark of the Web (MOTW)" display="Mark of the Web" />, so a hit usually means the mark was lost or the block was bypassed. |
+| Blind spots and assumptions | Assumes <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> process and network telemetry on the host. Misses an intermediate parent (winword.exe → cmd.exe → powershell.exe), a renamed PowerShell binary, PowerShell hosted inside another process, and the container, LNK and paste-and-run chains that replaced macros (the [Example A](/docs/alert/example/#example-a) tree is explorer.exe → powershell.exe, with no Office process in it). A variant whose network leg reads only proxy logs goes blind on a laptop off the <DefineTerm term="Virtual Private Network (VPN)" display="VPN" />. |
+| <DefineTerm term="False Positive" display="False positives" /> | Signed internal add-ins that call PowerShell, each documented as an exception with an owner and an expiry. |
 | Validation | Run a matching Atomic Red Team test for T1204.002 on a test host and confirm the alert appears with the parent, child, and destination fields populated. |
 | Priority | High. |
 | Response | Triage follows [ASSURED](/docs/method/), starting with the Alert phase. |
@@ -377,7 +377,7 @@ Well-run teams document each detection with an Alerting and Detection Strategy (
 "Blind spots and assumptions" is where "what it is known to miss" lives, and it is the first field to read when a rule like this stays quiet on a host where you expected it to fire. When an alert shows the rule missing something it should have caught, or firing on something it should not, the gap goes back to the rule's owners through [detection feedback](/docs/detection-feedback/).
 
 <KeyTakeaway>
-Mastery of detection mechanisms is not memorizing each family. It is the habit of asking which mechanisms produced the alert (accepting that the honest answer is often two), what that logic cannot see, and what its false positive would look like, then reading the rule that fired and its local track record before deciding how much to trust it.
+Mastery of <DefineTerm term="Detection Mechanism" display="detection mechanisms" /> is not memorizing each family. It is the habit of asking which mechanisms produced the alert (accepting that the honest answer is often two), what that logic cannot see, and what its false positive would look like, then reading the rule that fired and its local track record before deciding how much to trust it.
 </KeyTakeaway>
 
 <ContinueCard

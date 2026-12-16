@@ -211,9 +211,9 @@ export const bandClocks: readonly BandClock[] = [
   {
     band: "P3",
     move: "keep-working",
-    acknowledge: "Queue",
+    acknowledge: "In queue order, no page",
     decision: `Re-score within ${c.p3RescoreHours} hours on a named trigger (High/Low: within hours)`,
-    acknowledgeFull: "Queue",
+    acknowledgeFull: "Picked up in normal queue order; nobody is paged",
     decisionFull: `Re-score within ${c.p3RescoreHours} hours on a named trigger (High/Low: within hours, ${c.highImpactRescoreHours} by default), then close or escalate`,
     meaning:
       "The alert stays with triage under active work. Name the finding that would raise or lower it, work to that re-score trigger, then close or escalate.",
@@ -221,9 +221,10 @@ export const bandClocks: readonly BandClock[] = [
   {
     band: "P4",
     move: "close",
-    acknowledge: "Queue SLA",
+    acknowledge: "In queue order, within the queue SLA",
     decision: "Documented close within the queue SLA",
-    acknowledgeFull: "Queue SLA",
+    acknowledgeFull:
+      "Picked up in normal queue order, within the queue's service-level agreement (SLA)",
     decisionFull: "Documented close within the queue SLA",
     meaning: "A documented close that passes the closure check.",
   },
@@ -249,9 +250,16 @@ export const E_RULE =
 export const E_RULE_CLOSE_NOTE =
   "A documented close is a first-class verdict, held to the same evidence standard as an escalation.";
 
-/** The desk card's E line (reference.mdx). */
-export const DESK_CARD_E_LINE =
-  "criterion confirmed, or P1/P2 → escalate through the tier the protocol names · P3 → keep working to the named re-score trigger, then decide · P4 → documented close, a first-class verdict · either way, the reasoning goes in the record.";
+/** The desk card's Decide list for Escalation (reference.mdx). */
+export const DESK_CARD_E_ITEMS: readonly string[] = [
+  "If a criterion is confirmed, or the alert is P1 or P2, escalate through the tier the protocol names.",
+  "At P3, keep working to the named re-score trigger, then decide.",
+  "At P4, make a documented close, which is a first-class verdict.",
+  "Either way, the reasoning goes in the record.",
+];
+
+/** The desk card's E line as one paragraph (EscalationRule, compact). */
+export const DESK_CARD_E_LINE = DESK_CARD_E_ITEMS.join(" ");
 
 /** Who owns what. */
 export const DECISION_OWNERSHIP = {

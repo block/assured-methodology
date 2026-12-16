@@ -57,7 +57,7 @@ On a live alert, the [question-to-source table](/docs/uncover/data-sources/#star
 <a id="security-logs"></a>
 ## SIEM alerts and correlated detections
 
-The alert layer: the detections and correlation-rule outputs the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> raises from the sources below, plus the alerts that IDS/IPS and other security products forward to it. This is usually where the alert starts, and it shows what else fired around the same entity and window. The raw firewall, proxy and IDS device logs behind those alerts are covered under <a href="#network">network traffic</a>.
+The alert layer: the detections and correlation-rule outputs the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> raises from the sources below, plus the alerts that <DefineTerm term="Intrusion Detection System (IDS)" display="IDS" />/IPS and other security products forward to it. This is usually where the alert starts, and it shows what else fired around the same entity and window. The raw firewall, proxy and IDS device logs behind those alerts are covered under <a href="#network">network traffic</a>.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -72,7 +72,7 @@ The alert layer: the detections and correlation-rule outputs the <DefineTerm ter
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>Alert volume includes significant noise and false positives; the rule's history tells you how much.</li>
+      <li>Alert volume includes significant noise and <DefineTerm term="False Positive" display="false positives" />; the rule's history tells you how much.</li>
       <li>An alert is a summary. The SIEM often keeps only the fields the rule needed, so go to the underlying source for the full event.</li>
       <li>Ingestion lag and silent sources create timing gaps: a source that stopped sending looks the same as a quiet one.</li>
     </ul>
@@ -84,7 +84,7 @@ The alert layer: the detections and correlation-rule outputs the <DefineTerm ter
 <a id="edr"></a>
 ## Endpoint detection and response logs
 
-EDR platforms monitor <DefineTerm term="Endpoint" display="endpoint" /> activity in real time. Process creation, parent-child relationships, registry changes, file system activity, network connections, memory execution. This data lets analysts reconstruct attacker behavior at a granular level, from initial execution to <DefineTerm term="Lateral Movement" display="lateral movement" /> and <DefineTerm term="Persistence" display="persistence" />.
+<DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> platforms monitor <DefineTerm term="Endpoint" display="endpoint" /> activity in real time. Process creation, parent-child relationships, registry changes, file system activity, network connections, memory execution. This data lets analysts reconstruct attacker behavior at a granular level, from initial execution to <DefineTerm term="Lateral Movement" display="lateral movement" /> and <DefineTerm term="Persistence" display="persistence" />.
 
 <Reveal summary="Key EDR data points" variant="info">
 
@@ -112,7 +112,7 @@ EDR platforms monitor <DefineTerm term="Endpoint" display="endpoint" /> activity
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>Requires an agent: unmanaged and BYOD endpoints have little or no coverage.</li>
+      <li>Requires an agent: unmanaged and <DefineTerm term="Bring Your Own Device (BYOD)" display="BYOD" /> endpoints have little or no coverage.</li>
       <li>Legitimate binaries abused by attackers (<DefineTerm term="LOLBins" /> such as rundll32, mshta, certutil, regsvr32) are recorded but often not flagged: they blend into normal activity unless hunted for.</li>
       <li>Sensors can be disabled or blinded (EDR-killer tools, vulnerable-driver abuse; ATT&amp;CK T1685). Check sensor health for the whole window before treating silence as absence; the <a href="/docs/uncover/correlation/#when-to-stop">dry-thread checks</a> walk through it.</li>
       <li>Console retention is often days to weeks depending on license; export what the investigation needs early.</li>
@@ -125,7 +125,7 @@ EDR platforms monitor <DefineTerm term="Endpoint" display="endpoint" /> activity
 <a id="os-logs"></a>
 ## Operating-system audit logs and host artifacts
 
-The operating system's own logging, and the traces it leaves on disk. This is the evidence when EDR is absent, blinded, or out of retention. On Windows: the Security event log and, where someone deployed it, <DefineTerm term="Sysmon" />. On Linux: auditd and journald. On macOS: the unified log and Endpoint Security events. Host artifacts (Prefetch, Amcache, ShimCache, SRUM on Windows) can show that a program was present, and often that it ran, after the event logs have rolled over.
+The operating system's own logging, and the traces it leaves on disk. This is the evidence when <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> is absent, blinded, or out of retention. On Windows: the Security event log and, where someone deployed it, <DefineTerm term="Sysmon" />. On Linux: auditd and journald. On macOS: the unified log and Endpoint Security events. Host artifacts (Prefetch, Amcache, ShimCache, SRUM on Windows) can show that a program was present, and often that it ran, after the event logs have rolled over.
 
 <Reveal summary="Event IDs worth knowing" variant="info">
 
@@ -133,8 +133,8 @@ The operating system's own logging, and the traces it leaves on disk. This is th
 - Windows Security 4688: process creation (the command line is recorded only if the audit policy enables it)
 - Windows Security 1102: the Security log was cleared
 - Windows System 7045: a service was installed
-- PowerShell 4104: script block logging
-- Sysmon 1 (process creation), 3 (network connection), 22 (DNS query)
+- <DefineTerm term="PowerShell" /> 4104: script block logging
+- Sysmon 1 (process creation), 3 (network connection), 22 (<DefineTerm term="Domain Name System (DNS)" display="DNS" /> query)
 - Linux auditd execve records; macOS Endpoint Security exec and authentication events
 
 </Reveal>
@@ -154,7 +154,7 @@ The operating system's own logging, and the traces it leaves on disk. This is th
     <ul>
       <li>Audit policy is thin by default: 4688 command-line capture is off, and Sysmon is not installed unless someone deployed it.</li>
       <li>Local logs roll over within days on a busy host unless they are forwarded.</li>
-      <li>Attackers clear these logs (ATT&amp;CK T1685.005, Clear Windows Event Logs). A gap, or a 1102 event, is itself evidence.</li>
+      <li>Attackers clear these logs (ATT&amp;CK T1685.005, <DefineTerm term="Clear Windows Event Logs" />). A gap, or a 1102 event, is itself evidence.</li>
     </ul>
   </div>
 </div>
@@ -164,14 +164,14 @@ The operating system's own logging, and the traces it leaves on disk. This is th
 <a id="network"></a>
 ## Network traffic and communication logs
 
-Network telemetry covers how data moves across internal and external environments: <DefineTerm term="NetFlow" />, DNS, full packet capture (PCAP), proxy and web gateway logs, and the device logs of firewalls and IDS/IPS sensors. Analysts use it to trace lateral movement, identify C2 channels, detect <DefineTerm term="Beaconing" display="beaconing" />, and examine <DefineTerm term="Data Exfiltration" display="data exfiltration" />. Network logs matter most where endpoint telemetry is missing or untrustworthy: unmanaged, BYOD, IoT and OT devices, network and edge appliances that cannot run an agent, and hosts whose sensor has been disabled or subverted. They also give the cross-host view. A DGA pattern or a beacon schedule is often clearest when resolver or proxy logs show it across the whole fleet.
+Network <DefineTerm term="Telemetry" display="telemetry" /> covers how data moves across internal and external environments: <DefineTerm term="NetFlow" />, <DefineTerm term="Domain Name System (DNS)" display="DNS" />, full packet capture (PCAP), proxy and web gateway logs, and the device logs of firewalls and <DefineTerm term="Intrusion Detection System (IDS)" display="IDS" />/IPS sensors. Analysts use it to trace <DefineTerm term="Lateral Movement" display="lateral movement" />, identify C2 channels, detect <DefineTerm term="Beaconing" display="beaconing" />, and examine <DefineTerm term="Data Exfiltration" display="data exfiltration" />. Network logs matter most where endpoint telemetry is missing or untrustworthy: unmanaged, <DefineTerm term="Bring Your Own Device (BYOD)" display="BYOD" />, <DefineTerm term="Internet of Things (IoT)" display="IoT" /> and OT devices, network and edge appliances that cannot run an agent, and hosts whose sensor has been disabled or subverted. They also give the cross-host view. A <DefineTerm term="Domain Generation Algorithm (DGA)" display="DGA" /> pattern or a beacon schedule is often clearest when resolver or proxy logs show it across the whole fleet.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
       <li>Tracing the source or destination of suspicious traffic.</li>
-      <li>Detecting exfiltration techniques (DNS tunneling, HTTPS uploads).</li>
+      <li>Detecting <DefineTerm term="Exfiltration" display="exfiltration" /> techniques (<DefineTerm term="DNS Tunneling" display="DNS tunneling" />, HTTPS uploads).</li>
       <li>Correlating DNS or proxy logs to identify attacker infrastructure.</li>
       <li>Mapping lateral movement patterns across the network.</li>
       <li>Identifying beaconing or periodic communication indicative of C2.</li>
@@ -180,8 +180,8 @@ Network telemetry covers how data moves across internal and external environment
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>Full PCAP is storage-intensive; retention is often short.</li>
-      <li>TLS encryption obscures payload content without decryption. Encrypted DNS (DoH/DoT) and Encrypted Client Hello also hide the domain names DNS and proxy logs rely on, so expect less SNI and resolver visibility over time. TLS fingerprints (JA4) and flow metadata remain.</li>
+      <li>Full <DefineTerm term="Packet Capture Files (PCAP)" display="PCAP" /> is storage-intensive; retention is often short.</li>
+      <li><DefineTerm term="Transport Layer Security (TLS)" display="TLS" /> encryption obscures payload content without decryption. Encrypted DNS (DoH/DoT) and Encrypted Client Hello also hide the domain names DNS and proxy logs rely on, so expect less SNI and resolver visibility over time. TLS fingerprints (JA4) and flow metadata remain.</li>
       <li>Cloud and remote-work traffic that never crosses a corporate sensor is invisible here.</li>
       <li>High-volume environments sample flows, so a short connection may be missing.</li>
     </ul>
@@ -193,7 +193,7 @@ Network telemetry covers how data moves across internal and external environment
 <a id="edge"></a>
 ## Remote access and edge appliances
 
-VPN concentrators, ZTNA and SSE services, and the system logs of the firewalls and gateways themselves. Exploitation of internet-facing systems, very often edge devices, leads current breach reporting as an initial-access vector (vulnerability exploitation is 31% in Verizon's 2026 DBIR and exploits are 32% in M-Trends 2026), and these appliances rarely run EDR. Their logs are frequently the only record of who connected from outside, from where, and what the appliance itself did.
+<DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> concentrators, ZTNA and SSE services, and the system logs of the firewalls and gateways themselves. Exploitation of internet-facing systems, very often edge devices, leads current breach reporting as an initial-access vector (vulnerability exploitation is 31% in Verizon's 2026 DBIR and exploits are 32% in M-Trends 2026), and these appliances rarely run <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" />. Their logs are frequently the only record of who connected from outside, from where, and what the appliance itself did.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -228,7 +228,7 @@ Request-level records for public-facing applications: the web application firewa
     <ul>
       <li>Finding probing and exploitation attempts against a public application.</li>
       <li>Identifying the first request that succeeded, and the source behind it.</li>
-      <li>Tying a web shell or new file on the server back to the request that planted it.</li>
+      <li>Tying a <DefineTerm term="Web Shell" display="web shell" /> or new file on the server back to the request that planted it.</li>
       <li>Scoping which sources and user agents hit the vulnerable path.</li>
     </ul>
   </div>
@@ -247,12 +247,12 @@ Request-level records for public-facing applications: the web application firewa
 <a id="iam"></a>
 ## User identity and access management logs
 
-Logs from identity providers (Active Directory, <DefineTerm term="Okta" />, <DefineTerm term="Microsoft Entra ID (formerly Azure AD)" display="Microsoft Entra ID" />), SSO platforms, MFA systems, and directory services. They record login attempts, access denials, role escalations, password resets and token activity. This source is critical for account compromise, <DefineTerm term="Password Spraying" display="password spraying" />, session hijacking, and unauthorized access. The <a href="/docs/alert/parsing/cloud-identity/">cloud and identity parsing page</a> covers reading a sign-in record.
+Logs from <DefineTerm term="Identity Provider (IdP)" display="identity providers" /> (Active Directory, <DefineTerm term="Okta" />, <DefineTerm term="Microsoft Entra ID (formerly Azure AD)" display="Microsoft Entra ID" />), <DefineTerm term="Single Sign-On (SSO)" display="SSO" /> platforms, <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> systems, and directory services. They record login attempts, access denials, role escalations, password resets and token activity. This source is critical for account compromise, <DefineTerm term="Password Spraying" display="password spraying" />, session hijacking, and unauthorized access. The <a href="/docs/alert/parsing/cloud-identity/">cloud and identity parsing page</a> covers reading a sign-in record.
 
 <div class="iam-grid">
   <div class="iam-card">
     <h3>User authentication</h3>
-    <p>Login attempts, successes, failures, lockouts across identity systems. Reveals brute force or credential stuffing.</p>
+    <p>Login attempts, successes, failures, lockouts across identity systems. Reveals brute force or <DefineTerm term="Credential Stuffing" display="credential stuffing" />.</p>
   </div>
   <div class="iam-card">
     <h3>Privilege management</h3>
@@ -260,11 +260,11 @@ Logs from identity providers (Active Directory, <DefineTerm term="Okta" />, <Def
   </div>
   <div class="iam-card">
     <h3>MFA activities</h3>
-    <p>Enrollment, verification, bypass attempts. The trail of sophisticated account-takeover tactics.</p>
+    <p>Enrollment, verification, bypass attempts. The trail of sophisticated <DefineTerm term="Account Takeover" display="account-takeover" /> tactics.</p>
   </div>
   <div class="iam-card">
     <h3>Session management</h3>
-    <p>Token issuance, validation, expiration. Helps detect token theft and session manipulation.</p>
+    <p>Token issuance, validation, expiration. Helps detect <DefineTerm term="Token Theft" display="token theft" /> and session manipulation.</p>
   </div>
 </div>
 
@@ -274,7 +274,7 @@ Logs from identity providers (Active Directory, <DefineTerm term="Okta" />, <Def
     <ul>
       <li>Validating whether access to sensitive systems was legitimate.</li>
       <li>Detecting anomalies (logins at odd hours or unfamiliar locations).</li>
-      <li>Investigating failed authentication, lockouts, or MFA bypass.</li>
+      <li>Investigating failed authentication, lockouts, or <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> bypass.</li>
       <li>Tracking privilege escalation across user accounts.</li>
       <li>Correlating identity events with endpoint and network activity.</li>
     </ul>
@@ -282,9 +282,9 @@ Logs from identity providers (Active Directory, <DefineTerm term="Okta" />, <Def
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>Non-interactive and service-principal sign-ins live in separate logs (Entra) and are often not forwarded; check both before concluding a token was not used.</li>
+      <li>Non-interactive and <DefineTerm term="Service Principal" display="service-principal" /> sign-ins live in separate logs (Entra) and are often not forwarded; check both before concluding a token was not used.</li>
       <li>The log shows authentication, not what the session did afterward. That lives in the SaaS and cloud audit logs.</li>
-      <li>Federated and hybrid setups split one sign-in across several logs (on-premises AD, the federation service, the cloud IdP).</li>
+      <li>Federated and hybrid setups split one sign-in across several logs (on-premises AD, the federation service, the cloud <DefineTerm term="Identity Provider (IdP)" display="IdP" />).</li>
       <li>Retention can be as short as 7 days; see the <a href="/docs/uncover/data-sources/#retention">retention table</a>.</li>
     </ul>
   </div>
@@ -295,7 +295,7 @@ Logs from identity providers (Active Directory, <DefineTerm term="Okta" />, <Def
 <a id="cloud"></a>
 ## Cloud activity and configuration logs
 
-Cloud-native logs: <DefineTerm term="AWS CloudTrail" />, Azure Activity Logs, GCP Audit Logs. API calls, configuration changes, login activity, resource provisioning. Foundational for detecting cloud misconfigurations, account abuse, <DefineTerm term="Privilege Escalation" display="privilege escalation" />, and exposure of cloud storage or compute.
+Cloud-native logs: <DefineTerm term="AWS CloudTrail" />, Azure Activity Logs, GCP Audit Logs. <DefineTerm term="Application Programming Interface (API)" display="API" /> calls, configuration changes, login activity, resource provisioning. Foundational for detecting cloud misconfigurations, account abuse, <DefineTerm term="Privilege Escalation" display="privilege escalation" />, and exposure of cloud storage or compute.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -304,7 +304,7 @@ Cloud-native logs: <DefineTerm term="AWS CloudTrail" />, Azure Activity Logs, GC
       <li>Tracking IAM changes (user/role creation, key usage, permission escalation).</li>
       <li>Auditing bucket and compute resource policies.</li>
       <li>Investigating provisioning of new cloud resources.</li>
-      <li>Detecting exfiltration through cloud storage or automation.</li>
+      <li>Detecting <DefineTerm term="Exfiltration" display="exfiltration" /> through cloud storage or automation.</li>
       <li>Reconstructing actions across multiple cloud accounts.</li>
     </ul>
   </div>
@@ -323,15 +323,15 @@ Cloud-native logs: <DefineTerm term="AWS CloudTrail" />, Azure Activity Logs, GC
 <a id="saas"></a>
 ## SaaS audit logs
 
-Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unified audit log, Google Workspace audit logs, and the per-app equivalents in Salesforce, Slack, GitHub, and the rest. This is where tenant-level attacker behavior lives: inbox rules created, files shared or mass-downloaded, OAuth applications granted consent, admin settings changed. For a business-email-compromise or token-theft alert, this source is the investigation.
+Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unified audit log, Google Workspace audit logs, and the per-app equivalents in Salesforce, Slack, GitHub, and the rest. This is where tenant-level attacker behavior lives: <DefineTerm term="Inbox Rule" display="inbox rules" /> created, files shared or mass-downloaded, OAuth applications granted consent, admin settings changed. For a <DefineTerm term="Business Email Compromise (BEC)" display="business-email-compromise" /> or <DefineTerm term="Token Theft" display="token-theft" /> alert, this source is the investigation.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
-      <li>Reconstructing what a hijacked session actually did after the IdP alert: mailbox rules, delegations, sharing changes.</li>
+      <li>Reconstructing what a hijacked session actually did after the <DefineTerm term="Identity Provider (IdP)" display="IdP" /> alert: mailbox rules, delegations, sharing changes.</li>
       <li>Investigating OAuth consent abuse: which app was granted which scopes, by whom, when.</li>
-      <li>Detecting exfiltration through sharing links, mass downloads, or third-party sync apps.</li>
+      <li>Detecting <DefineTerm term="Exfiltration" display="exfiltration" /> through sharing links, mass downloads, or third-party sync apps.</li>
       <li>Auditing admin and configuration changes inside the tenant.</li>
       <li>Scoping a compromise across every user who touched the same attacker artifact (rule name, app ID, sharing target).</li>
     </ul>
@@ -341,7 +341,7 @@ Every sanctioned SaaS tenant keeps its own audit trail: the Microsoft 365 unifie
     <ul>
       <li>Audit depth is often license-gated; the events you need most may require the premium tier.</li>
       <li>Ingestion lag of minutes to hours between the action and its appearance in the log.</li>
-      <li>Default retention is short unless deliberately extended or forwarded to the SIEM.</li>
+      <li>Default retention is short unless deliberately extended or forwarded to the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />.</li>
       <li>Every app logs in its own schema; cross-app correlation is manual without normalization.</li>
       <li>Only sanctioned tenants are covered. Shadow SaaS produces no audit trail you can reach.</li>
     </ul>
@@ -357,13 +357,13 @@ SaaS audit events rarely share a host or PID with anything. They join to the res
 <a id="k8s"></a>
 ## Kubernetes audit logs
 
-The <DefineTerm term="Kubernetes" /> API server can record every request it handles: who ran <code>kubectl exec</code> into which pod, who read which secret, what changed in RBAC, which workloads were created and from which images. Paired with container runtime telemetry, this is the visibility layer for cluster-native attacks that never touch a traditional endpoint.
+The <DefineTerm term="Kubernetes" /> <DefineTerm term="Application Programming Interface (API)" display="API" /> server can record every request it handles: who ran <code>kubectl exec</code> into which pod, who read which secret, what changed in <DefineTerm term="Role-Based Access Control (RBAC)" display="RBAC" />, which workloads were created and from which images. Paired with container runtime <DefineTerm term="Telemetry" display="telemetry" />, this is the visibility layer for cluster-native attacks that never touch a traditional endpoint.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
-      <li>Investigating suspected service-account token theft: what did the token do, from which source address?</li>
+      <li>Investigating suspected <DefineTerm term="Service Account" display="service-account" /> <DefineTerm term="Token Theft" display="token theft" />: what did the token do, from which source address?</li>
       <li>Tracing interactive access into workloads: exec, attach, and port-forward events.</li>
       <li>Auditing secret reads and RBAC changes around a suspected escalation.</li>
       <li>Spotting unusual workload creation: cryptominers, privileged pods, unfamiliar images.</li>
@@ -404,7 +404,7 @@ Source-control, pipeline and package-registry audit trails: GitHub or GitLab aud
     <ul>
       <li>Audit depth and retention are plan-gated; enterprise tiers keep more.</li>
       <li>Runner logs are often ephemeral and expire with the job.</li>
-      <li>What runs on the developer's machine (IDE extensions, MCP servers, package-manager scripts) shows up only in endpoint telemetry, and a trusted signer and install path do not clear code running inside a signed host.</li>
+      <li>What runs on the developer's machine (IDE extensions, <DefineTerm term="Model Context Protocol (MCP)" display="MCP" /> servers, package-manager scripts) shows up only in endpoint <DefineTerm term="Telemetry" display="telemetry" />, and a trusted signer and install path do not clear code running inside a signed host.</li>
     </ul>
   </div>
 </div>
@@ -414,14 +414,14 @@ Source-control, pipeline and package-registry audit trails: GitHub or GitLab aud
 <a id="ai-agents"></a>
 ## AI assistant and agent activity logs
 
-Assistant interaction events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and MCP gateway logs, and each agent's connector inventory with the scopes it holds. When an AI agent is the subject of the alert, this is where its actions and its data diet are recorded; see <a href="/docs/subject/entity-types/">entity types</a> and <a href="/docs/ai-triage/#ai-agents-as-subjects">AI agents as subjects</a>. When the agent is your own triage automation, the same logs are the audit trail for the <a href="/docs/ai-triage/#governed-automation">governed automation tier</a>, and <a href="/docs/ai-governance/">governing automated triage</a> samples its tool-call log as evidence for the logging gate.
+Assistant interaction events (for example, Copilot interaction records in the Microsoft Purview audit log), cloud model-invocation logs, AI gateway and <DefineTerm term="Model Context Protocol (MCP)" display="MCP" /> gateway logs, and each agent's connector inventory with the scopes it holds. When an <DefineTerm term="AI Agent" display="AI agent" /> is the subject of the alert, this is where its actions and its data diet are recorded; see <a href="/docs/subject/entity-types/">entity types</a> and <a href="/docs/ai-triage/#ai-agents-as-subjects">AI agents as subjects</a>. When the agent is your own triage automation, the same logs are the audit trail for the <a href="/docs/ai-triage/#governed-automation">governed automation tier</a>, and <a href="/docs/ai-governance/">governing automated triage</a> samples its tool-call log as evidence for the logging gate.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
       <li>Reconstructing what an assistant retrieved, generated, or did through its tools for a given user and session.</li>
-      <li>Checking whether a prompt-injection payload in a document or email preceded unexpected tool calls or outbound links.</li>
+      <li>Checking whether a <DefineTerm term="Prompt Injection" display="prompt-injection" /> payload in a document or email preceded unexpected tool calls or outbound links.</li>
       <li>Inventorying which connectors and scopes an agent held at the time.</li>
     </ul>
   </div>
@@ -429,7 +429,7 @@ Assistant interaction events (for example, Copilot interaction records in the Mi
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
       <li>Logging is uneven and often license-gated; some tools record only that an interaction happened, not the prompt or the response.</li>
-      <li>Tool calls made by local agents or MCP servers on an endpoint may appear only in EDR process and network telemetry.</li>
+      <li>Tool calls made by local agents or MCP servers on an endpoint may appear only in <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> process and network <DefineTerm term="Telemetry" display="telemetry" />.</li>
       <li>Prompt and response content can itself hold sensitive data, so access to it needs the same care as mailbox content.</li>
     </ul>
   </div>
@@ -440,9 +440,9 @@ Assistant interaction events (for example, Copilot interaction records in the Mi
 <a id="ti"></a>
 ## Threat intelligence and IOC feeds
 
-Structured data on known malicious indicators: domains, IPs, <DefineTerm term="Hash" display="hashes" />, URLs. Commercial, community, or internal. Matching internal activity against these indicators lets analysts assess credibility quickly and link activity to known malware families or threat actors. This entry covers the feed as evidence; the discipline of using intel (indicator matching, attribution, TTP hunting, validation) is the <a href="/docs/uncover/threat-intelligence/">threat-intelligence pillar</a>, and the platform that operationalizes feeds is <a href="/docs/field-reference/tool-families/#ti">the TIP</a> in the tool catalog.
+Structured data on known malicious indicators: domains, IPs, <DefineTerm term="Hash" display="hashes" />, URLs. Commercial, community, or internal. Matching internal activity against these indicators lets analysts assess credibility quickly and link activity to known malware families or <DefineTerm term="Threat Actor" display="threat actors" />. This entry covers the feed as evidence; the discipline of using intel (indicator matching, attribution, <DefineTerm term="Tactics, Techniques, and Procedures (TTP)" display="TTP" /> hunting, validation) is the <a href="/docs/uncover/threat-intelligence/">threat-intelligence pillar</a>, and the platform that operationalizes feeds is <a href="/docs/field-reference/tool-families/#ti">the TIP</a> in the tool catalog.
 
-Commercial providers offer curated, high-confidence indicators with context, at higher cost. Open-source feeds are broader but noisier. Industry ISACs deliver sector-specific intelligence. The best programs balance multiple sources and apply explicit validation. Treat threat intel as a hypothesis source, not a verdict.
+Commercial providers offer curated, high-confidence indicators with context, at higher cost. Open-source feeds are broader but noisier. Industry <DefineTerm term="Information Sharing and Analysis Centers (ISACs)" display="ISACs" /> deliver sector-specific intelligence. The best programs balance multiple sources and apply explicit validation. Treat threat intel as a hypothesis source, not a verdict.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -458,7 +458,7 @@ Commercial providers offer curated, high-confidence indicators with context, at 
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
       <li>Includes outdated or overused indicators (sandbox IPs, expired domains).</li>
-      <li>False positives from benign reuse of known infrastructure: shared hosting, reassigned cloud IPs.</li>
+      <li><DefineTerm term="False Positive" display="False positives" /> from benign reuse of known infrastructure: shared hosting, reassigned cloud IPs.</li>
       <li>Presence of an IOC does not confirm compromise; requires validation.</li>
     </ul>
   </div>
@@ -469,13 +469,13 @@ Commercial providers offer curated, high-confidence indicators with context, at 
 <a id="vuln"></a>
 ## Vulnerability and patch management logs
 
-Logs from scanners (<DefineTerm term="Qualys" />, <DefineTerm term="Tenable" />, <DefineTerm term="Rapid7 InsightVM / Nexpose" display="Rapid7 InsightVM" />, now also packaged in Rapid7 Exposure Command) and patch management tooling: Microsoft Configuration Manager (ConfigMgr; formerly MECM and SCCM), Microsoft Intune, and WSUS (deprecated in September 2024 but still widely deployed, and still the engine under ConfigMgr's software update point). They show exposed vulnerabilities, patch application status and security baselines. Paired with threat intelligence and exploit telemetry, they help identify at-risk systems and likely exploit vectors.
+Logs from scanners (<DefineTerm term="Qualys" />, <DefineTerm term="Tenable" />, <DefineTerm term="Rapid7 InsightVM / Nexpose" display="Rapid7 InsightVM" />, now also packaged in Rapid7 Exposure Command) and patch management tooling: Microsoft Configuration Manager (ConfigMgr; formerly MECM and SCCM), Microsoft Intune, and WSUS (deprecated in September 2024 but still widely deployed, and still the engine under ConfigMgr's software update point). They show exposed vulnerabilities, patch application status and security baselines. Paired with <DefineTerm term="Threat Intelligence" display="threat intelligence" /> and exploit <DefineTerm term="Telemetry" display="telemetry" />, they help identify at-risk systems and likely exploit vectors.
 
 <Reveal summary="Key vulnerability data points" variant="info">
 
 - CVE identifiers and vulnerability descriptions
-- CVSS base and environmental scores (note whether v3.1 or v4.0; see <a href="/docs/risk/framework/#cvss">CVSS adaptation for triage</a>)
-- Exploitation evidence: CISA KEV listing, EPSS probability, public exploit or proof-of-concept availability
+- <DefineTerm term="Common Vulnerability Scoring System (CVSS)" display="CVSS" /> base and environmental scores (note whether v3.1 or v4.0; see <a href="/docs/risk/framework/#cvss">CVSS adaptation for triage</a>)
+- Exploitation evidence: CISA KEV listing, <DefineTerm term="Exploit Prediction Scoring System (EPSS)" display="EPSS" /> probability, public exploit or proof-of-concept availability
 - Affected software versions and components
 - Remediation status and patch application history
 - Asset exposure duration (time since vulnerability discovery)
@@ -487,7 +487,7 @@ Logs from scanners (<DefineTerm term="Qualys" />, <DefineTerm term="Tenable" />,
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
-      <li>Determining if exploited CVEs are present in the environment.</li>
+      <li>Determining if exploited <DefineTerm term="Common Vulnerabilities and Exposures (CVE)" display="CVEs" /> are present in the environment.</li>
       <li>Verifying which systems are unpatched or missing mitigations.</li>
       <li>Identifying likely attack vectors based on known vulnerabilities.</li>
       <li>Assessing exploitability of systems involved in incidents.</li>
@@ -497,7 +497,7 @@ Logs from scanners (<DefineTerm term="Qualys" />, <DefineTerm term="Tenable" />,
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
       <li>Scan coverage may be incomplete or out of date: assets added since the last scan are missing.</li>
-      <li>Scanners report false positives, especially when they infer vulnerability from version banners and miss backported patches.</li>
+      <li>Scanners report <DefineTerm term="False Positive" display="false positives" />, especially when they infer vulnerability from version banners and miss backported patches.</li>
       <li>Patch status is not proof of safety: a host patched today may already have been exploited before the patch.</li>
       <li>Freshly disclosed vulnerabilities appear only after the scanner's checks catch up.</li>
     </ul>
@@ -509,7 +509,7 @@ Logs from scanners (<DefineTerm term="Qualys" />, <DefineTerm term="Tenable" />,
 <a id="fim"></a>
 ## File integrity monitoring (FIM)
 
-FIM tools record changes to files, directories, registry keys and configurations against a baseline; deciding whether a change was authorized means correlating it with change records. They are used to detect tampering with critical system files, injection of malicious binaries, or modification of application code.
+<DefineTerm term="File Integrity Monitoring (FIM)" display="FIM" /> tools record changes to files, directories, registry keys and configurations against a baseline; deciding whether a change was authorized means correlating it with change records. They are used to detect tampering with critical system files, injection of malicious binaries, or modification of application code.
 
 <div class="src-detail">
   <div class="src-detail__col src-detail__col--use">
@@ -541,19 +541,19 @@ Logs from Secure Email Gateways (SEGs), spam filters, and <DefineTerm term="Phis
 
 The variant these logs are weakest against is the one that carries no payload. <DefineTerm term="Business Email Compromise (BEC)" display="Business email compromise" /> and <DefineTerm term="Pretexting" display="pretexting" /> ask the recipient to act, not to click: a wire transfer to updated account details, a payroll change, gift cards for the "CEO". With no attachment to detonate and no URL to rewrite, the verdict fields stay quiet. Read these fields instead:
 
-- **Authentication results on a lookalike domain:** it passes SPF and DKIM for itself, so "pass" proves nothing about the brand it imitates.
+- **Authentication results on a lookalike domain:** it passes <DefineTerm term="Sender Policy Framework (SPF)" display="SPF" /> and <DefineTerm term="DomainKeys Identified Mail (DKIM)" display="DKIM" /> for itself, so "pass" proves nothing about the brand it imitates.
 - **Display-name or reply-to mismatch:** a familiar name over an unfamiliar address, or replies routed somewhere else.
 - **First-contact flag:** a sender seen for the first time who claims an established relationship.
 - **A reply inside a legitimate thread:** the counterparty's mailbox is compromised and the attacker answers in the real conversation (thread hijacking).
 
-When the alert smells like BEC, pivot next to the <a href="#saas">SaaS audit logs</a> above for the inbox rules and sign-in anomalies that usually travel with it.
+When the alert smells like BEC, pivot next to the <a href="#saas">SaaS audit logs</a> above for the <DefineTerm term="Inbox Rule" display="inbox rules" /> and sign-in anomalies that usually travel with it.
 
-User reports are a second way into the same mail. A <a href="/docs/alert/intake/#user-reported-phishing">user-reported phishing</a> alert starts from the message the user forwarded, and these logs answer who else received it and who clicked. Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and MFA methods are reviewed.
+User reports are a second way into the same mail. A <a href="/docs/alert/intake/#user-reported-phishing">user-reported phishing</a> alert starts from the message the user forwarded, and these logs answer who else received it and who clicked. Any user who reached the credential step of a phishing kit is credential-exposed until the password is reset, sessions are revoked and <DefineTerm term="Multi-Factor Authentication (MFA)" display="MFA" /> methods are reviewed.
 
 <Reveal summary="Key email security data points" variant="info">
 
 - Sender information (email, domain, IP, <DefineTerm term="Geolocation" display="geolocation" />)
-- Authentication results (SPF, DKIM, DMARC)
+- Authentication results (SPF, DKIM, <DefineTerm term="Domain-based Message Authentication, Reporting, and Conformance (DMARC)" display="DMARC" />)
 - Subject lines and content snippets
 - Attachment details (filename, type, size, hash)
 - Embedded URL information and reputation scores
@@ -602,7 +602,7 @@ Application and database logs offer visibility into use and abuse of business-cr
   </div>
   <div class="appdb-card">
     <h3>System operations</h3>
-    <p>Configuration changes, backups and restores, schema modifications, integration API calls.</p>
+    <p>Configuration changes, backups and restores, schema modifications, integration <DefineTerm term="Application Programming Interface (API)" display="API" /> calls.</p>
   </div>
 </div>
 
@@ -621,7 +621,7 @@ Application and database logs offer visibility into use and abuse of business-cr
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
       <li>Logging is application-specific: check what the application actually records before relying on it.</li>
-      <li>Often not forwarded to the SIEM, so the application owner may have to pull it.</li>
+      <li>Often not forwarded to the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" />, so the application owner may have to pull it.</li>
       <li>Verbose data-access logging is often off for performance, so reads of sensitive records may not be recorded at all.</li>
     </ul>
   </div>
@@ -632,7 +632,7 @@ Application and database logs offer visibility into use and abuse of business-cr
 <a id="cmdb"></a>
 ## Asset inventory, configuration and IP assignment
 
-ServiceNow CMDB, <DefineTerm term="Lansweeper" />, AWS Config. Current and historical asset state: ownership, software versions, hardware specs, business functions. Analysts use these to understand the asset's <DefineTerm term="Asset Criticality" display="criticality" /> (Subject work), validate baselines, and map IPs/hostnames to physical or virtual systems. DHCP leases and IPAM records belong here too: they answer the question every network-based alert eventually asks, which host held this IP at that moment.
+ServiceNow <DefineTerm term="Configuration Management Database (CMDB)" display="CMDB" />, <DefineTerm term="Lansweeper" />, AWS Config. Current and historical asset state: ownership, software versions, hardware specs, business functions. Analysts use these to understand the asset's <DefineTerm term="Asset Criticality" display="criticality" /> (Subject work), validate baselines, and map IPs/hostnames to physical or virtual systems. DHCP leases and IPAM records belong here too: they answer the question every network-based alert eventually asks, which host held this IP at that moment.
 
 <Reveal summary="Key asset data elements" variant="info">
 
@@ -673,7 +673,7 @@ ServiceNow CMDB, <DefineTerm term="Lansweeper" />, AWS Config. Current and histo
 <a id="dlp"></a>
 ## Data loss prevention (DLP)
 
-DLP platforms monitor and control <DefineTerm term="Sensitive Data" display="sensitive data" /> movement across endpoints, email, cloud, and network. They record when protected information (PII, intellectual property, source code, financial data) is accessed, transferred, or potentially exfiltrated.
+<DefineTerm term="Data Loss Prevention (DLP)" display="DLP" /> platforms monitor and control <DefineTerm term="Sensitive Data" display="sensitive data" /> movement across endpoints, email, cloud, and network. They record when protected information (<DefineTerm term="Personally Identifiable Information (PII)" display="PII" />, intellectual property, source code, financial data) is accessed, transferred, or potentially exfiltrated.
 
 <div class="dlp-grid">
   <div class="dlp-card">
@@ -708,7 +708,7 @@ DLP platforms monitor and control <DefineTerm term="Sensitive Data" display="sen
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>High false-positive rate from generic rule matching.</li>
+      <li>High <DefineTerm term="False Positive" display="false-positive" /> rate from generic rule matching.</li>
       <li>Can be bypassed by encrypted or obfuscated channels.</li>
       <li>Limited visibility into unmanaged devices or networks.</li>
     </ul>
@@ -720,7 +720,7 @@ DLP platforms monitor and control <DefineTerm term="Sensitive Data" display="sen
 <a id="deception"></a>
 ## Deception and honeypot logs
 
-Deception platforms deploy decoys throughout the environment: fake credentials, deceptive files, memory lures, simulated services. Because these decoys have no business use, interaction with them strongly indicates malicious activity. The result is high-fidelity alerts with very few <DefineTerm term="False Positive" display="false positives" />. The benign hits that do occur come from vulnerability scanners, EDR and AV sweeps, and backup or inventory tools touching a decoy: benign true positives, which are excluded by source at deployment. This entry covers the logs those platforms emit; the platform capabilities, limitations, and vendor landscape live in <a href="/docs/field-reference/tool-families/#deception">the tool catalog</a>.
+Deception platforms deploy decoys throughout the environment: fake credentials, deceptive files, memory lures, simulated services. Because these decoys have no business use, interaction with them strongly indicates malicious activity. The result is high-fidelity alerts with very few <DefineTerm term="False Positive" display="false positives" />. The benign hits that do occur come from vulnerability scanners, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> and AV sweeps, and backup or inventory tools touching a decoy: <DefineTerm term="Benign True Positive" display="benign true positives" />, which are excluded by source at deployment. This entry covers the logs those platforms emit; the platform capabilities, limitations, and vendor landscape live in <a href="/docs/field-reference/tool-families/#deception">the tool catalog</a>.
 
 <div class="deception-grid">
   <div class="deception-card">
@@ -729,7 +729,7 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
   </div>
   <div class="deception-card">
     <h3>System decoys</h3>
-    <p>Simulated servers and workstations that appear legitimate. Detect lateral movement and reconnaissance with high confidence.</p>
+    <p>Simulated servers and workstations that appear legitimate. Detect <DefineTerm term="Lateral Movement" display="lateral movement" /> and reconnaissance with high confidence.</p>
   </div>
   <div class="deception-card">
     <h3>File lures</h3>
@@ -745,10 +745,10 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
   <div class="src-detail__col src-detail__col--use">
     <p class="src-detail__label"><span aria-hidden="true">✓ </span>When to use</p>
     <ul>
-      <li>Detecting lateral movement and credential harvesting.</li>
+      <li>Detecting <DefineTerm term="Lateral Movement" display="lateral movement" /> and credential harvesting.</li>
       <li>Triggering high-fidelity alerts on credential reuse or scanning.</li>
       <li>Assessing attacker intent through decoy interactions.</li>
-      <li>Gathering intelligence on attacker TTPs.</li>
+      <li>Gathering intelligence on attacker <DefineTerm term="Tactics, Techniques, and Procedures (TTP)" display="TTPs" />.</li>
     </ul>
   </div>
   <div class="src-detail__col src-detail__col--limit">
@@ -756,7 +756,7 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
     <ul>
       <li>Rarely deployed comprehensively, so a decoy that stayed quiet proves little.</li>
       <li>Attackers may avoid honeypots if they suspect their presence; decoys need upkeep to stay believable.</li>
-      <li>Value against automation depends on targeting: indiscriminate automation (scanners, worms, ransomware sweeping SMB shares) trips decoys reliably, but automation aimed at known real assets (credential stuffing against a SaaS login, exploitation of one specific host) never touches them, and the intent and TTP intelligence from decoy interactions assumes a human operator.</li>
+      <li>Value against automation depends on targeting: indiscriminate automation (scanners, worms, <DefineTerm term="Ransomware" display="ransomware" /> sweeping <DefineTerm term="Server Message Block (SMB)" display="SMB" /> shares) trips decoys reliably, but automation aimed at known real assets (<DefineTerm term="Credential Stuffing" display="credential stuffing" /> against a SaaS login, exploitation of one specific host) never touches them, and the intent and TTP intelligence from decoy interactions assumes a human operator.</li>
     </ul>
   </div>
 </div>
@@ -805,10 +805,10 @@ Deception platforms deploy decoys throughout the environment: fake credentials, 
 <a id="physical"></a>
 ## Physical security and access control logs
 
-Badge swipes, biometric authentication, visitor records, video surveillance, secure-zone access. These logs add a dimension digital telemetry cannot. By establishing the physical location of individuals at specific times, they help validate or refute hypotheses about who performed certain actions.
+Badge swipes, biometric authentication, visitor records, video surveillance, secure-zone access. These logs add a dimension digital <DefineTerm term="Telemetry" display="telemetry" /> cannot. By establishing the physical location of individuals at specific times, they help validate or refute hypotheses about who performed certain actions.
 
 <Callout variant="info" title="Badge data and local sessions">
-If an interactive console logon happens on a workstation inside a badge-controlled area while the owner's badge places them somewhere else, someone else probably used the credentials. That inference holds only for local, physical sessions: badge data says nothing about VPN or remote sessions, absence from the building is normal for hybrid staff, tailgating leaves no badge record, and an insider who shares credentials produces the same pattern. Treat the correlation as one input, and follow the <a href="/docs/subject/insider-analysis/">insider-analysis guardrails</a> (HR and legal involvement) before badge or video data enters an investigation.
+If an interactive console logon happens on a workstation inside a badge-controlled area while the owner's badge places them somewhere else, someone else probably used the credentials. That inference holds only for local, physical sessions: badge data says nothing about <DefineTerm term="Virtual Private Network (VPN)" display="VPN" /> or remote sessions, absence from the building is normal for hybrid staff, tailgating leaves no badge record, and an insider who shares credentials produces the same pattern. Treat the correlation as one input, and follow the <a href="/docs/subject/insider-analysis/">insider-analysis guardrails</a> (HR and legal involvement) before badge or video data enters an investigation.
 </Callout>
 
 <div class="src-detail">
@@ -823,7 +823,7 @@ If an interactive console logon happens on a workstation inside a badge-controll
   <div class="src-detail__col src-detail__col--limit">
     <p class="src-detail__label"><span aria-hidden="true">✗ </span>Limitations</p>
     <ul>
-      <li>Access is usually restricted: biometric and video records fall under privacy law (for example GDPR and Illinois BIPA) and employee agreements. Request them through the insider-analysis process with HR and legal rather than pulling them directly.</li>
+      <li>Access is usually restricted: biometric and video records fall under privacy law (for example <DefineTerm term="General Data Protection Regulation (GDPR)" display="GDPR" /> and Illinois BIPA) and employee agreements. Request them through the insider-analysis process with HR and legal rather than pulling them directly.</li>
       <li>Often not real-time or centralized, and policies vary by facility.</li>
       <li>Badge sharing and tailgating compromise accuracy.</li>
     </ul>

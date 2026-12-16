@@ -32,9 +32,9 @@ The shape of a record is the first clue to its format. These are the shapes you 
 | Format | What it looks like | Where you meet it | What to watch for |
 |---|---|---|---|
 | XML event data (Windows Event Log, EVTX) | `<EventData><Data Name="Image">...</Data>` | Windows Security, System and Sysmon channels | A numeric Event ID. Read it together with its channel and provider. |
-| JSON | `{"eventName": "...", "userIdentity": {...}}` | Cloud audit logs, SaaS and identity providers, Kubernetes audit, EDR exports | Nested arrays, version drift, and JSON stored inside a string field. |
-| Syslog | `<134>1 2026-03-10T14:22:05Z host app ...` or `Mar 10 14:22:05 host app[pid]: ...` | Network devices, Linux, appliances | The older RFC 3164 framing has no year and no time zone. |
-| CEF | `CEF:0\|Vendor\|Product\|5.2\|id\|name\|3\|key=value ...` | Secure web gateways, firewalls, many security products | Seven fixed header fields, then key=value extensions. |
+| JSON | `{"eventName": "...", "userIdentity": {...}}` | Cloud audit logs, SaaS and <DefineTerm term="Identity Provider (IdP)" display="identity providers" />, <DefineTerm term="Kubernetes" /> audit, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> exports | Nested arrays, version drift, and JSON stored inside a string field. |
+| <DefineTerm term="Syslog" /> | `<134>1 2026-03-10T14:22:05Z host app ...` or `Mar 10 14:22:05 host app[pid]: ...` | Network devices, Linux, appliances | The older RFC 3164 framing has no year and no time zone. |
+| <DefineTerm term="Common Event Format (CEF)" display="CEF" /> | `CEF:0\|Vendor\|Product\|5.2\|id\|name\|3\|key=value ...` | Secure web gateways, firewalls, many security products | Seven fixed header fields, then key=value extensions. |
 | LEEF | `LEEF:2.0\|Vendor\|Product\|...` followed by key=value attributes | Sources feeding IBM QRadar | IBM's counterpart to CEF. Check the header for the delimiter. |
 | Key=value text | `type=SYSCALL msg=audit(...): pid=2187 uid=1003 ...` | Linux auditd, many firewalls and appliances | One event can span several lines, and values can be hex-encoded. |
 | YAML | `title:` and `detection:` blocks | Detection rules (Sigma) and configuration | Not an event format. You read it to understand a rule, not as evidence. See <a href="/docs/alert/detection-mechanisms/">How detections work</a>. |
@@ -49,15 +49,15 @@ Formats are only the container. The same format can carry very different fields 
       <span class="format-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
       <h3>Windows</h3>
     </div>
-    <p class="format-card__intro">Windows writes structured records to log channels (Security, System, Application, and many provider channels), stored as EVTX and read as XML event data. Each record has a numeric <DefineTerm term="Event ID">A short integer that identifies what kind of event the record describes. Windows publishes a catalog of event IDs (4624 for a successful logon, 4688 for a process creation, and so on). Within a provider the same ID always means the same kind of event, which is what makes EVTX queryable; across providers IDs collide (Event ID 1 is process creation in Sysmon but a system-time change from Kernel-General in the System log), so always read the ID together with its channel and provider. Different providers also use different IDs for the same thing: Sysmon 1 and Security 4688 both record process creation.</DefineTerm> that says what happened. <DefineTerm term="Sysmon" /> adds richer process, network and file events: its process-creation event (Event ID 1) carries the full command line, the parent's command line, hashes, and a ProcessGuid that survives PID reuse. Its network connections (3) and image loads (7) are off by default, and what else you see (file creates 11, registry writes 13, DNS queries 22) depends on its configuration. Read the XML event data, not the rendered message, which can be localized.</p>
+    <p class="format-card__intro">Windows writes structured records to log channels (Security, System, Application, and many provider channels), stored as EVTX and read as XML event data. Each record has a numeric <DefineTerm term="Event ID">A short integer that identifies what kind of event the record describes. Windows publishes a catalog of event IDs (4624 for a successful logon, 4688 for a process creation, and so on). Within a provider the same ID always means the same kind of event, which is what makes EVTX queryable; across providers IDs collide (Event ID 1 is process creation in Sysmon but a system-time change from Kernel-General in the System log), so always read the ID together with its channel and provider. Different providers also use different IDs for the same thing: Sysmon 1 and Security 4688 both record process creation.</DefineTerm> that says what happened. <DefineTerm term="Sysmon" /> adds richer process, network and file events: its process-creation event (Event ID 1) carries the full command line, the parent's command line, hashes, and a ProcessGuid that survives PID reuse. Its network connections (3) and image loads (7) are off by default, and what else you see (file creates 11, registry writes 13, <DefineTerm term="Domain Name System (DNS)" display="DNS" /> queries 22) depends on its configuration. Read the XML event data, not the rendered message, which can be localized.</p>
     <p class="format-card__sub">Common IDs you will read in an alert:</p>
     <ul>
       <li><strong>Process events:</strong> 4688 (creation), 4689 (termination)</li>
-      <li><strong>Authentication:</strong> 4624 (successful logon), 4625 (failed logon), 4768/4769 (Kerberos ticket requests)</li>
-      <li><strong>Privileged logon:</strong> 4672 (special privileges assigned to a new logon; routine for SYSTEM, admins and service accounts, notable for a standard user, and not escalation by itself)</li>
+      <li><strong>Authentication:</strong> 4624 (successful logon), 4625 (failed logon), 4768/4769 (<DefineTerm term="Kerberos" /> ticket requests)</li>
+      <li><strong>Privileged logon:</strong> 4672 (special privileges assigned to a new logon; routine for SYSTEM, admins and <DefineTerm term="Service Account" display="service accounts" />, notable for a standard user, and not escalation by itself)</li>
       <li><strong>Account and group changes:</strong> 4720 (user account created), 4738 (user account changed), 4728/4732/4756 (member added to a security-enabled global, local or universal group), 4704 (user right assigned)</li>
       <li><strong>Persistence:</strong> 4697 (service installed, Security log) / 7045 (service installed, System log), 4698 (scheduled task created)</li>
-      <li><strong>Script content:</strong> 4104 (PowerShell script block, Microsoft-Windows-PowerShell/Operational; full coverage requires Script Block Logging)</li>
+      <li><strong>Script content:</strong> 4104 (<DefineTerm term="PowerShell" /> script block, Microsoft-Windows-PowerShell/Operational; full coverage requires Script Block Logging)</li>
       <li><strong>Tampering:</strong> 1102 (Security audit log cleared), 104 (System log cleared)</li>
     </ul>
     <p class="format-card__sub">4688 appears only if the Audit Process Creation subcategory is enabled, and includes the command line only if "Include command line in process creation events" is also enabled. Neither is on by default.</p>
@@ -68,7 +68,7 @@ Formats are only the container. The same format can carry very different fields 
       <span class="format-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg></span>
       <h3>Linux</h3>
     </div>
-    <p class="format-card__intro">The kernel audit framework (<code>auditd</code>) writes key=value records, several per event, and an <code>execve</code> rule gives you process executions with their arguments. Two things trip people up: the arguments arrive split across <code>a0</code>, <code>a1</code> through <code>aN</code>, and any argument containing a space or special character is hex-encoded, so decode before you search. Many current distributions (Debian 12 and later, for example) record locally only to the systemd journal, read with <code>journalctl</code>, and need a forwarder to emit syslog or JSON. Modern EDR products increasingly use eBPF sensors for the same visibility with less overhead.</p>
+    <p class="format-card__intro">The kernel audit framework (<code>auditd</code>) writes key=value records, several per event, and an <code>execve</code> rule gives you process executions with their arguments. Two things trip people up: the arguments arrive split across <code>a0</code>, <code>a1</code> through <code>aN</code>, and any argument containing a space or special character is hex-encoded, so decode before you search. Many current distributions (Debian 12 and later, for example) record locally only to the systemd journal, read with <code>journalctl</code>, and need a forwarder to emit <DefineTerm term="Syslog" display="syslog" /> or JSON. Modern <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> products increasingly use eBPF sensors for the same visibility with less overhead.</p>
     <p class="format-card__sub">What an alert from a Linux host usually looks like:</p>
     <ul>
       <li><strong>auditd record:</strong> key=value text, grouped by a shared timestamp and serial number</li>
@@ -82,7 +82,7 @@ Formats are only the container. The same format can carry very different fields 
       <span class="format-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg></span>
       <h3>macOS</h3>
     </div>
-    <p class="format-card__intro">Since macOS 10.15, EDR agents get process, file and signing telemetry from Apple's <DefineTerm term="Endpoint Security framework">Apple's kernel-supported API (introduced in macOS 10.15) that delivers real-time process execution, file, and code-signing events to security agents. It replaced kernel extensions as the sanctioned way for EDR products to observe macOS activity.</DefineTerm>, which is where a macOS process tree like the one in <a href="/docs/alert/example/#example-b">Example B</a> of the Alert worked example (a macOS developer workstation running the Cursor IDE) comes from. The unified log holds the operating system's own high-volume record, read with <code>log show</code>.</p>
+    <p class="format-card__intro">Since macOS 10.15, <DefineTerm term="Endpoint Detection and Response (EDR)" display="EDR" /> agents get process, file and signing <DefineTerm term="Telemetry" display="telemetry" /> from Apple's <DefineTerm term="Endpoint Security framework">Apple's kernel-supported API (introduced in macOS 10.15) that delivers real-time process execution, file, and code-signing events to security agents. It replaced kernel extensions as the sanctioned way for EDR products to observe macOS activity.</DefineTerm>, which is where a macOS process tree like the one in <a href="/docs/alert/example/#example-b">Example B</a> of the Alert worked example (a macOS developer workstation running the Cursor IDE) comes from. The unified log holds the operating system's own high-volume record, read with <code>log show</code>.</p>
     <p class="format-card__sub">What an alert from a Mac usually looks like:</p>
     <ul>
       <li><strong>EDR event:</strong> process, signing and path fields from Endpoint Security</li>
@@ -100,7 +100,7 @@ Formats are only the container. The same format can carry very different fields 
     <ul>
       <li><strong>Cloud audit logs:</strong> AWS CloudTrail, Azure Activity Logs, GCP audit logs</li>
       <li><strong>Identity providers:</strong> sign-in and directory events</li>
-      <li><strong>Containers:</strong> Kubernetes audit, container runtime events</li>
+      <li><strong>Containers:</strong> <DefineTerm term="Kubernetes" /> audit, container runtime events</li>
       <li><strong>API streams:</strong> webhooks and event buses</li>
     </ul>
   </div>
@@ -110,11 +110,11 @@ Formats are only the container. The same format can carry very different fields 
       <span class="format-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg></span>
       <h3>Network devices</h3>
     </div>
-    <p class="format-card__intro"><DefineTerm term="Syslog" /> is the long-standing standard for streaming text log messages over the network. RFC 5424 is the modern spec, but most network gear still emits the older BSD framing (RFC 3164), so expect both in one pipeline. Many security products add a structured layer on top: <DefineTerm term="CEF">Common Event Format. A log format pioneered by ArcSight (now OpenText ESM) that adds a structured header (vendor, product, event name, severity) and key-value extensions to a syslog-style line. CEF made it possible for many vendors to ship logs that SIEMs could parse without writing a custom parser per product.</DefineTerm> puts a vendor, product, severity and event class in a fixed header so the SIEM does not have to guess, and LEEF does the same for QRadar.</p>
+    <p class="format-card__intro"><DefineTerm term="Syslog" /> is the long-standing standard for streaming text log messages over the network. RFC 5424 is the modern spec, but most network gear still emits the older BSD framing (RFC 3164), so expect both in one pipeline. Many security products add a structured layer on top: <DefineTerm term="CEF">Common Event Format. A log format pioneered by ArcSight (now OpenText ESM) that adds a structured header (vendor, product, event name, severity) and key-value extensions to a syslog-style line. CEF made it possible for many vendors to ship logs that SIEMs could parse without writing a custom parser per product.</DefineTerm> puts a vendor, product, severity and event class in a fixed header so the <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> does not have to guess, and LEEF does the same for QRadar.</p>
     <p class="format-card__sub">Where you will see them:</p>
     <ul>
       <li><strong>Network devices:</strong> firewalls, routers, switches, load balancers</li>
-      <li><strong>Security gateways:</strong> secure web gateways and proxies, usually as CEF</li>
+      <li><strong>Security gateways:</strong> secure web gateways and proxies, usually as <DefineTerm term="Common Event Format (CEF)" display="CEF" /></li>
       <li><strong>IoT and OT:</strong> industrial and embedded devices, usually as syslog</li>
     </ul>
   </div>
@@ -158,7 +158,7 @@ A console shows you its parsed view of a record. Before you trust that view, rea
 
 - <code>&lt;134&gt;</code> is the priority: facility 16 (local0) times 8, plus severity 6 (informational).
 - The RFC 5424 line (first) carries a version, a full timestamp with a zone, the host, app name and process ID, then empty message-ID and structured-data fields (<code>-</code>).
-- The RFC 3164 line (second) carries no year and no zone. Whatever time your SIEM shows for it, the collector decided.
+- The RFC 3164 line (second) carries no year and no zone. Whatever time your <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> shows for it, the collector decided.
 
 **CEF, a secure web gateway record:**
 
@@ -166,7 +166,7 @@ A console shows you its parsed view of a record. Before you trust that view, rea
 CEF:0|ExampleVendor|SecureGateway|5.2|url-allowed|URL allowed|3|rt=1773152525003 suser=jdoe src=10.20.4.17 dst=198.51.100.23 request=https://cdn-relay.example/upd cat=Newly Registered Domain act=allowed
 ```
 
-- Seven pipe-delimited header fields: CEF version, vendor, product, product version, signature ID, event name, severity.
+- Seven pipe-delimited header fields: <DefineTerm term="Common Event Format (CEF)" display="CEF" /> version, vendor, product, product version, signature ID, event name, severity.
 - Then space-separated <code>key=value</code> extensions. <code>rt</code> is the receipt time in epoch milliseconds (UTC). <code>suser</code>, <code>src</code>, <code>dst</code> and <code>request</code> are the user, source address, destination address and URL.
 
 **auditd, a process execution on a Linux build server:**
@@ -189,15 +189,15 @@ Each format keeps its time in a different place and with different rules, so rea
 | Format | Where the time lives | What it means |
 |---|---|---|
 | EVTX | <code>TimeCreated SystemTime</code> | UTC |
-| Syslog (RFC 3164) | The header timestamp | Local time, no year, no zone: the collector guesses |
-| CEF | <code>rt=</code> | Epoch milliseconds or <code>MMM dd yyyy HH:mm:ss</code>, depending on the device |
+| <DefineTerm term="Syslog" /> (RFC 3164) | The header timestamp | Local time, no year, no zone: the collector guesses |
+| <DefineTerm term="Common Event Format (CEF)" display="CEF" /> | <code>rt=</code> | Epoch milliseconds or <code>MMM dd yyyy HH:mm:ss</code>, depending on the device |
 | JSON (CloudTrail <code>eventTime</code>) | A named field | ISO 8601, UTC |
 
 Write times in UTC and in RFC 3339 form with an explicit offset (<code>2026-03-10T14:22:05Z</code>), so nobody downstream has to guess the zone. Note whether each timestamp is event time (when it happened) or ingest time (when the platform received it).
 
 ## Normalization: one name for each field
 
-Each source names the same thing differently. The user is <code>User</code> in Sysmon, <code>SubjectUserName</code> in Security 4688, and <code>suser</code> in CEF. <DefineTerm term="Normalization" display="Normalization" /> maps every source's vendor-specific fields onto a common schema, so the same concept has the same name no matter which source it came from. That is what lets one detection, one dashboard or one playbook work across sources.
+Each source names the same thing differently. The user is <code>User</code> in Sysmon, <code>SubjectUserName</code> in Security 4688, and <code>suser</code> in <DefineTerm term="Common Event Format (CEF)" display="CEF" />. <DefineTerm term="Normalization" display="Normalization" /> maps every source's vendor-specific fields onto a common schema, so the same concept has the same name no matter which source it came from. That is what lets one detection, one dashboard or one playbook work across sources.
 
 For you at Alert, there is one practical consequence. The name in the console is often the schema's name, not the name in the raw record, so know which is which. A few examples:
 
@@ -238,7 +238,7 @@ Your console almost certainly speaks one of the schemas below. Learn its field n
   </div>
 </div>
 
-Two standards often appear next to these and are not event schemas: <DefineTerm term="Structured Threat Information Expression (STIX)" display="STIX 2.1" /> carries threat intelligence (what an IOC means), and <DefineTerm term="OpenC2" /> expresses response actions (what to do about it). Neither normalizes event telemetry.
+Two standards often appear next to these and are not event schemas: <DefineTerm term="Structured Threat Information Expression (STIX)" display="STIX 2.1" /> carries <DefineTerm term="Threat Intelligence" display="threat intelligence" /> (what an IOC means), and <DefineTerm term="OpenC2" /> expresses response actions (what to do about it). Neither normalizes event <DefineTerm term="Telemetry" display="telemetry" />.
 
 Whatever schema your platform uses, normalization sorts fields into the same four kinds:
 
@@ -246,7 +246,7 @@ Whatever schema your platform uses, normalization sorts fields into the same fou
   <div class="principle-card">
     <span class="principle-card__num">01</span>
     <h3>Detection metadata</h3>
-    <p>Alert name, detection logic, severity, confidence. Timestamps standardized to UTC in ISO 8601.</p>
+    <p>Alert name, <DefineTerm term="Detection Logic" display="detection logic" />, severity, confidence. Timestamps standardized to UTC in ISO 8601.</p>
   </div>
   <div class="principle-card">
     <span class="principle-card__num">02</span>
@@ -261,7 +261,7 @@ Whatever schema your platform uses, normalization sorts fields into the same fou
   <div class="principle-card">
     <span class="principle-card__num">04</span>
     <h3>Contextual data</h3>
-    <p>MITRE ATT&CK mappings, enrichment tags, kill-chain stage, threat-intelligence annotations.</p>
+    <p><DefineTerm term="MITRE ATT&CK" /> mappings, enrichment tags, kill-chain stage, threat-intelligence annotations.</p>
   </div>
 </div>
 
@@ -276,15 +276,15 @@ The detection-metadata kind carries two fields that read alike and mean differen
 </Callout>
 
 <Callout variant="info" title="For platform owners, not the triage queue">
-Maintaining the normalization layer is engineering work, not triage work. If you own the pipeline rather than the queue: document and version the mapping logic, test mappings against representative payloads before rollout, review on a cadence so vendor format drift gets caught early, and share ownership across <DefineTerm term="Security Operations" display="security operations" />, data engineering, and tool owners. Tools that help: <DefineTerm term="Cribl" />, <DefineTerm term="Logstash" />, <DefineTerm term="Fluentd" /> and Fluent Bit, Vector, the OpenTelemetry Collector, and the native normalization in modern SIEMs. The analyst's job is narrower: know which schema your console speaks and what got dropped on the way in.
+Maintaining the normalization layer is engineering work, not triage work. If you own the pipeline rather than the queue: document and version the mapping logic, test mappings against representative payloads before rollout, review on a cadence so vendor format drift gets caught early, and share ownership across <DefineTerm term="Security Operations" display="security operations" />, data engineering, and tool owners. Tools that help: <DefineTerm term="Cribl" />, <DefineTerm term="Logstash" />, <DefineTerm term="Fluentd" /> and Fluent Bit, Vector, the OpenTelemetry Collector, and the native normalization in modern <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEMs" />. The analyst's job is narrower: know which schema your console speaks and what got dropped on the way in.
 </Callout>
 
 ## Check yourself
 
-Look at the Sysmon record and the CEF record above, and the two firewall lines. Without comparing them against anything else: name the format of each, find the field that holds the time and say whether it is UTC, and find the field that holds the user.
+Look at the Sysmon record and the <DefineTerm term="Common Event Format (CEF)" display="CEF" /> record above, and the two firewall lines. Without comparing them against anything else: name the format of each, find the field that holds the time and say whether it is UTC, and find the field that holds the user.
 
 <Reveal summary="One way to answer">
-The Sysmon record is XML event data. Its time is <code>UtcTime</code>, which is UTC, and its user is <code>User</code>, written as <code>CORP\jdoe</code> with a domain prefix. The CEF record is a pipe-delimited header followed by key=value extensions. Its time is <code>rt</code>, epoch milliseconds in UTC, and its user is <code>suser</code>, written as <code>jdoe</code>. Those two names for one person are what normalization exists to reconcile. The firewall lines are syslog: the first is RFC 5424 with a full timestamp and zone, and the second is RFC 3164 with no zone, so the collector decided its time and you should not trust it until you know the collector's configuration.
+The Sysmon record is XML event data. Its time is <code>UtcTime</code>, which is UTC, and its user is <code>User</code>, written as <code>CORP\jdoe</code> with a domain prefix. The CEF record is a pipe-delimited header followed by key=value extensions. Its time is <code>rt</code>, epoch milliseconds in UTC, and its user is <code>suser</code>, written as <code>jdoe</code>. Those two names for one person are what normalization exists to reconcile. The firewall lines are <DefineTerm term="Syslog" display="syslog" />: the first is RFC 5424 with a full timestamp and zone, and the second is RFC 3164 with no zone, so the collector decided its time and you should not trust it until you know the collector's configuration.
 </Reveal>
 
 For practice reading a full record, <a href="/docs/labs/#lab-1">Lab 1</a> starts from a scheduled-task event. Its later steps go beyond Alert into Uncover.

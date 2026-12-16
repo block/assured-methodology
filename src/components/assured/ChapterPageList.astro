@@ -1,0 +1,278 @@
+---
+/**
+ * ChapterPageList, the "you are here" panel for a chapter or page group.
+ *
+ * Lists the pages of the sequence the current page belongs to, in reading
+ * order, with the current one marked and a "Page 3 of 9" position. Two
+ * variants of the same list, both rendered by ContentPageLayout:
+ *
+ * - `panel`: the sticky card in the right-hand column (from 1024px up).
+ * - `disclosure`: a collapsed <details> at the top of the article on
+ *   narrow screens, its summary reading "Alert chapter, page 3 of 9".
+ *
+ * The current page is signalled by aria-current plus shape (filled number
+ * badge, bold label, accent bar), never color alone. Visited pages get a
+ * check mark from src/lib/reading.ts. The panel complements PillNav (the
+ * horizontal pill row inside the article) rather than replacing it.
+ */
+import VisitTick from "@/components/assured/VisitTick.astro";
+
+interface Item {
+  href: string;
+  label: string;
+}
+
+interface Props {
+  variant: "panel" | "disclosure";
+  /** "Alert chapter", "Operate": names the sequence. */
+  name: string;
+  items: Item[];
+  /** Normalized path of the page being read. */
+  current: string;
+  /** Phase key for the accent color; the brand teal when absent. */
+  phase?: string;
+}
+
+const { variant, name, items, current, phase } = Astro.props;
+const index = items.findIndex((item) => item.href === current);
+const position = index + 1;
+const total = items.length;
+const summaryText = `${name}, page ${position} of ${total}`;
+---
+
+{variant === "panel" ? (
+  <nav class={`pagelist ${phase ? `pagelist--${phase}` : ""}`} aria-label={`${name} pages`} data-pagefind-ignore>
+    <p class="pagelist__name" aria-hidden="true">{name}</p>
+    <p class="pagelist__pos">Page {position} of {total}</p>
+    <ol class="pagelist__list">
+      {items.map((item, i) => (
+        <li>
+          <a
+            href={item.href}
+            class={`pagelist__link ${item.href === current ? "is-current" : ""}`}
+            aria-current={item.href === current ? "page" : undefined}
+            data-visit-path={item.href}
+          >
+            <span class="pagelist__num" aria-hidden="true">{i + 1}</span>
+            <span class="pagelist__label">{item.label}</span>
+            <VisitTick />
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+) : (
+  <details class={`pagelist-mobile ${phase ? `pagelist--${phase}` : ""}`} data-pagefind-ignore>
+    <summary>{summaryText}</summary>
+    <nav class={`pagelist ${phase ? `pagelist--${phase}` : ""}`} aria-label={`${name} pages`}>
+      <ol class="pagelist__list">
+        {items.map((item, i) => (
+          <li>
+            <a
+              href={item.href}
+              class={`pagelist__link ${item.href === current ? "is-current" : ""}`}
+              aria-current={item.href === current ? "page" : undefined}
+              data-visit-path={item.href}
+            >
+              <span class="pagelist__num" aria-hidden="true">{i + 1}</span>
+              <span class="pagelist__label">{item.label}</span>
+              <VisitTick />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}
+
+<style>
+  /* Accent defaults (brand teal), then the phase overrides. :where() keeps
+     the defaults at zero specificity so a phase class always wins. -deep
+     carries white text (WCAG AA 4.5:1, see assured.css); the base hue is
+     for bars; -soft is text on the dark panel. */
+  :where(.pagelist, .pagelist-mobile) {
+    --pl-accent: var(--assured-accent);
+    --pl-deep: #0f766e;
+    --pl-soft: var(--assured-accent-soft);
+  }
+  .pagelist--alert { --pl-accent: var(--assured-phase-alert); --pl-deep: var(--assured-phase-alert-deep); --pl-soft: var(--assured-phase-alert-soft); }
+  .pagelist--subject { --pl-accent: var(--assured-phase-subject); --pl-deep: var(--assured-phase-subject-deep); --pl-soft: var(--assured-phase-subject-soft); }
+  .pagelist--scope { --pl-accent: var(--assured-phase-scope); --pl-deep: var(--assured-phase-scope-deep); --pl-soft: var(--assured-phase-scope-soft); }
+  .pagelist--uncover { --pl-accent: var(--assured-phase-uncover); --pl-deep: var(--assured-phase-uncover-deep); --pl-soft: var(--assured-phase-uncover-soft); }
+  .pagelist--risk { --pl-accent: var(--assured-phase-risk); --pl-deep: var(--assured-phase-risk-deep); --pl-soft: var(--assured-phase-risk-soft); }
+  .pagelist--escalation { --pl-accent: var(--assured-phase-escalation); --pl-deep: var(--assured-phase-escalation-deep); --pl-soft: var(--assured-phase-escalation-soft); }
+  .pagelist--documentation { --pl-accent: var(--assured-phase-documentation); --pl-deep: var(--assured-phase-documentation-deep); --pl-soft: var(--assured-phase-documentation-soft); }
+
+  /* ---------- Panel (wide screens) ---------- */
+  nav.pagelist {
+    margin: 0 0 1.25rem;
+    padding: 0.85rem 0.6rem 0.6rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-top: 3px solid var(--pl-accent);
+    border-radius: var(--assured-radius-sm);
+    background: var(--assured-panel-solid);
+  }
+
+  .pagelist__name {
+    margin: 0;
+    padding: 0 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pl-soft);
+  }
+
+  .pagelist__pos {
+    margin: 0.15rem 0 0.5rem;
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--assured-text-soft);
+  }
+
+  .pagelist__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+  }
+
+  .pagelist__link {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.3rem 0.4rem;
+    border-left: 3px solid transparent;
+    border-radius: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--assured-text-muted);
+    text-decoration: none;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .pagelist__link:hover {
+    color: var(--assured-text);
+    background: rgba(248, 250, 252, 0.05);
+  }
+
+  .pagelist__link:focus-visible {
+    outline: 2px solid var(--assured-accent-soft);
+    outline-offset: 1px;
+  }
+
+  .pagelist__num {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border: 1px solid rgba(148, 163, 184, 0.5);
+    border-radius: 9999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--assured-text-muted);
+    align-self: flex-start;
+    margin-top: 0.05rem;
+  }
+
+  .pagelist__label {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .pagelist__link.is-current {
+    border-left-color: var(--pl-accent);
+    background: color-mix(in srgb, var(--pl-accent) 14%, transparent);
+    color: var(--assured-text);
+    font-weight: 700;
+  }
+
+  .pagelist__link.is-current .pagelist__num {
+    background: var(--pl-deep);
+    border-color: var(--pl-deep);
+    color: #fff;
+  }
+
+  /* ---------- Disclosure (narrow screens) ---------- */
+  .pagelist-mobile {
+    margin: 0 0 1.25rem;
+    padding: 0.6rem 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-left: 3px solid var(--pl-accent);
+    border-radius: var(--assured-radius-sm);
+    background: var(--assured-panel);
+  }
+
+  .pagelist-mobile > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 2rem;
+    cursor: pointer;
+    list-style: none;
+    color: var(--assured-text-soft);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .pagelist-mobile > summary::-webkit-details-marker { display: none; }
+
+  .pagelist-mobile > summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg) translateY(-0.1rem);
+    transition: transform 0.15s ease;
+  }
+
+  .pagelist-mobile[open] > summary::after {
+    transform: rotate(-135deg);
+  }
+
+  .pagelist-mobile > summary:focus-visible {
+    outline: 2px solid var(--assured-accent-soft);
+    outline-offset: 3px;
+    border-radius: 0.25rem;
+  }
+
+  .pagelist-mobile[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+
+  /* The list inside the disclosure drops the panel chrome. */
+  .pagelist-mobile nav.pagelist {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* From 1024px the sidebar panel takes over. */
+  @media (min-width: 1024px) {
+    .pagelist-mobile { display: none; }
+  }
+
+  @media (pointer: coarse) {
+    .pagelist__link { min-height: 2.75rem; align-items: center; }
+    .pagelist__num { align-self: center; margin-top: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pagelist-mobile > summary::after,
+    .pagelist__link { transition: none; }
+  }
+
+  @media print {
+    nav.pagelist, .pagelist-mobile { display: none !important; }
+  }
+</style>

@@ -10,20 +10,20 @@ import DefineTerm from "@/components/assured/DefineTerm.astro";
 import Reveal from "@/components/assured/Reveal.astro";
 import "@/styles/pages/root.css";
 
-Speed metrics measure how fast the queue moves. They say nothing about whether the verdicts were right, and a team that is measured only on speed learns to be confident, fast and wrong. This page defines the numbers a triage team should report instead: each one with its formula, its denominator, the record field it comes from, how often to read it, and the way it gets gamed. The definitions are written so they can be pasted into a SIEM search or a ticketing report, and so two teams using them get numbers that compare.
+Speed metrics measure how fast the queue moves. They say nothing about whether the verdicts were right, and a team that is measured only on speed learns to be confident, fast and wrong. This page defines the numbers a triage team should report instead: each one with its formula, its denominator, the record field it comes from, how often to read it, and the way it gets gamed. The definitions are written so they can be pasted into a <DefineTerm term="Security Information and Event Management (SIEM)" display="SIEM" /> search or a ticketing report, and so two teams using them get numbers that compare.
 
-It is written for the SOC lead who runs the metrics review, and for the analyst who wants to know what their records are counted for. The <a href="/docs/adoption/">adoption guide</a> says when to start measuring (a baseline before anything changes) and how often to review; this page says what to measure.
+It is written for the <DefineTerm term="Security Operations Center (SOC)" display="SOC" /> lead who runs the metrics review, and for the analyst who wants to know what their records are counted for. The <a href="/docs/adoption/">adoption guide</a> says when to start measuring (a baseline before anything changes) and how often to review; this page says what to measure.
 
 ## Principles
 
 - **Diagnostic, not target.** A measure made into a target stops measuring (Goodhart's law, in its popular form). Every number here is a question to ask about the queue, never a quota. The moment closes-per-shift becomes the implicit scoreboard, every other triage metric starts lying.
 - **Never rank individual analysts on speed.** Flow and quality numbers belong to the team. Per-analyst speed rankings teach people to take the easy alerts and skip the hard checks; close-note quality turned into a leaderboard kills the honesty the <a href="/docs/teaching/#what-to-grade-the-close-note-rubric">rubric</a> depends on.
 - **Every number has a pair.** Speed is read beside a quality check, and each quality check beside the failure it hides. The pairs are in the tables below; a metric reported without its pair is not reported.
-- **Count alerts worked, and count related alerts once.** Queue and quality metrics count alerts closed or escalated, with related alerts worked together (see <a href="/docs/fast-path/#correlated-cases">closing early</a>) counted once. Detection metrics count every member alert, per rule, because detection engineering tunes rules.
+- **Count alerts worked, and count related alerts once.** Queue and quality metrics count alerts closed or escalated, with related alerts worked together (see <a href="/docs/fast-path/#correlated-cases">closing early</a>) counted once. Detection metrics count every member alert, per rule, because <DefineTerm term="Detection Engineering" display="detection engineering" /> tunes rules.
 - **Medians and the 90th percentile, not means.** Triage times have long tails. One alert stuck for three days moves a mean more than a hundred quick closes; report the median (p50) and the 90th percentile (p90).
 - **Write the formula down before the dashboard.** Numerator, denominator, window, segment and source field, recorded next to the baseline, or the number will be quietly redefined the first time it looks bad.
-- **The receiver judges the escalation.** Escalation acceptance and handoff rework come from whoever receives the escalation, never from its author.
-- **Counts beside rates when the denominator is small.** Two missed incidents out of four is a rate of 50 percent and a sample of four. Below about twenty in the denominator, report the count and review each one.
+- **The receiver judges the escalation.** <DefineTerm term="Escalation Acceptance" display="Escalation acceptance" /> and <DefineTerm term="Handoff Rework" display="handoff rework" /> come from whoever receives the escalation, never from its author.
+- **Counts beside rates when the denominator is small.** Two <DefineTerm term="Missed Incident" display="missed incidents" /> out of four is a rate of 50 percent and a sample of four. Below about twenty in the denominator, report the count and review each one.
 
 <Callout variant="info" title="Translate the IR-coupled metrics to your team model">
 Several metrics below are written as if a separate incident response (IR) function receives the escalations. On a small or single-person team, translate the counterparty without dropping the measurement: "IR accepts" means whoever your escalation path engages (an on-call engineer, a managed provider, an IR retainer) agrees the escalation was warranted, and "rework" means the packet's next reader had to ask for something it should have contained, even when that reader is you a week later. When a managed provider runs first-line triage, your team measures its escalations the same way. What must survive the translation is the independence.
@@ -31,7 +31,7 @@ Several metrics below are written as if a separate incident response (IR) functi
 
 ## Which clock: the timestamps triage owns
 
-Every flow metric is a difference between two timestamps, so the timestamps come first. The <a href="/templates/event-report.md" download>event report's</a> decision header records the key times; the handoff packet adds the page and the receipt.
+Every flow metric is a difference between two timestamps, so the timestamps come first. The <a href="/templates/event-report.md" download>event report's</a> decision header records the key times; the <DefineTerm term="Handoff Packet" display="handoff packet" /> adds the page and the receipt.
 
 | Timestamp | What it marks | Where it is recorded |
 |---|---|---|
@@ -56,12 +56,12 @@ Five groups. Windows are defaults; pick yours, write it down, and keep it. Count
 
 | Metric | Formula | Source | Cadence | Gamed by, and its pair |
 |---|---|---|---|---|
-| Time to acknowledge (<DefineTerm term="Mean Time To Acknowledge (MTTA)" display="MTTA" />) | p50 and p90 of `acknowledged − detected`, per priority band | Key times | Weekly | Auto-acknowledge rules and bulk claiming. Count only a recorded action. Pair: SLA-breach rate |
-| Time to verdict by close point | p50 and p90 of `verdict − acknowledged`, for alerts closed at Alert, at Subject or Scope, and at Uncover or later | Key times, close point | Weekly | Closing before the checks are done. Pair: reopen rate for the same close point |
-| Time to escalate | p50 and p90 of `escalated − detected`, P1 and P2 only | Key times, priority | Monthly | Sending P2 packets before they are complete to beat the clock (a P1 pages first by design). Pair: handoff rework |
+| Time to acknowledge (<DefineTerm term="Mean Time To Acknowledge (MTTA)" display="MTTA" />) | p50 and p90 of `acknowledged − detected`, per <DefineTerm term="Priority Band (P1-P4)" display="priority band" /> | Key times | Weekly | Auto-acknowledge rules and bulk claiming. Count only a recorded action. Pair: SLA-breach rate |
+| Time to verdict by close point | p50 and p90 of `verdict − acknowledged`, for alerts closed at Alert, at Subject or Scope, and at Uncover or later | Key times, close point | Weekly | Closing before the checks are done. Pair: <DefineTerm term="Reopen Rate" display="reopen rate" /> for the same close point |
+| Time to escalate | p50 and p90 of `escalated − detected`, P1 and P2 only | Key times, priority | Monthly | Sending P2 packets before they are complete to beat the clock (a P1 pages first by design). Pair: <DefineTerm term="Handoff Rework" display="handoff rework" /> |
 | Criterion-to-page interval | `paged − first criterion confirmed`, every P1, listed | Packet timeline, P1 page block | Every P1 | Back-dating the confirmation. Each one is reviewed, not averaged; a long one is a <a href="/docs/escalation/criteria/#late-p1">late P1</a> |
-| SLA-breach rate | Alerts whose acknowledge or decision clock was exceeded ÷ alerts in that band, per band | Priority, key times, the <a href="/docs/risk/framework/#clocks">default clocks</a> | Weekly | Downgrading the priority to escape the clock. Pair: de-escalation rate and reopens |
-| Uninvestigated share | Alerts closed with no disposition (aged out, bulk-closed, auto-closed with no recorded reasoning) ÷ alerts received | Alert queue status, verdict fields | Weekly | Bulk closes stamped with a boilerplate verdict, which moves them into "investigated". Pair: a QA sample drawn from bulk closes |
+| SLA-breach rate | Alerts whose acknowledge or decision clock was exceeded ÷ alerts in that band, per band | Priority, key times, the <a href="/docs/risk/framework/#clocks">default clocks</a> | Weekly | Downgrading the priority to escape the clock. Pair: <DefineTerm term="De-escalation" display="de-escalation" /> rate and reopens |
+| <DefineTerm term="Uninvestigated Share" display="Uninvestigated share" /> | Alerts closed with no disposition (aged out, bulk-closed, auto-closed with no recorded reasoning) ÷ alerts received | Alert queue status, verdict fields | Weekly | Bulk closes stamped with a boilerplate verdict, which moves them into "investigated". Pair: a QA sample drawn from bulk closes |
 
 **Time-in-phase** belongs here too, as a diagnostic only. Where the alert queue records phase transitions, it shows where alerts spend their clock: long Uncover tails point at retrieval and coverage gaps (the <a href="/docs/scope/infrastructure/">three visibility questions</a>), long Alert phases at parsing and enrichment debt. Time spent widening Uncover after a criterion was already confirmed points at an analyst who should have gone straight to Risk and escalated. Never set per-phase time targets: they produce phase-skipping.
 
@@ -69,14 +69,14 @@ Five groups. Windows are defaults; pick yours, write it down, and keep it. Count
 
 | Metric | Formula | Source | Cadence |
 |---|---|---|---|
-| Escalation acceptance | Escalations whose receipt says "Escalation warranted? yes" ÷ escalations with a filled receipt. Report "partially" on its own line | Handoff packet receipt | Monthly |
+| <DefineTerm term="Escalation Acceptance" display="Escalation acceptance" /> | Escalations whose receipt says "Escalation warranted? yes" ÷ escalations with a filled receipt. Report "partially" on its own line | <DefineTerm term="Handoff Packet" display="Handoff packet" /> receipt | Monthly |
 | Receipt fill rate | Escalations with a filled receipt ÷ escalations | Handoff packet receipt | Monthly |
-| Handoff rework | Escalations whose receipt names rework (anything but "none") ÷ escalations with a filled receipt, broken down by packet section | Handoff packet receipt | Monthly |
-| <DefineTerm term="Handback" /> and de-escalation | Escalations handed back ÷ escalations, by reason; P1 and P2 alerts lowered ÷ P1 and P2 alerts (<a href="/docs/examples/example-d/#escalation-and-the-handback">Example D</a> is one handback) | Packet, <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">protocols</a> | Monthly |
+| <DefineTerm term="Handoff Rework" display="Handoff rework" /> | Escalations whose receipt names rework (anything but "none") ÷ escalations with a filled receipt, broken down by packet section | Handoff packet receipt | Monthly |
+| <DefineTerm term="Handback" /> and <DefineTerm term="De-escalation" display="de-escalation" /> | Escalations handed back ÷ escalations, by reason; P1 and P2 alerts lowered ÷ P1 and P2 alerts (<a href="/docs/examples/example-d/#escalation-and-the-handback">Example D</a> is one handback) | Packet, <a href="/docs/escalation/protocols/#de-escalation-the-path-back-down">protocols</a> | Monthly |
 | <DefineTerm term="Reopen Rate" display="Reopen rate" /> | Alerts closed in the month and reopened on new evidence within 30 days of their close ÷ alerts closed in the month, per close point and per rule | Key times "reopened", reopen conditions | Monthly, one month in arrears |
-| Missed-incident rate | Confirmed incidents with at least one related alert that triage had closed as benign ÷ confirmed incidents. Always list them | IR post-incident reviews, threat hunts, red-team findings | Quarterly |
+| <DefineTerm term="Missed Incident" display="Missed-incident" /> rate | Confirmed incidents with at least one related alert that triage had closed as benign ÷ confirmed incidents. Always list them | IR post-incident reviews, threat hunts, red-team findings | Quarterly |
 | Close-note quality | Sampled notes passing all five rubric checks ÷ notes sampled; plus the failure rate per check; report the sample size | Weekly QA sample | Weekly, read as a trend |
-| <DefineTerm term="Verdict Agreement" display="Verdict agreement" /> | Blind re-triaged alerts where the second analyst records the same activity verdict ÷ alerts re-triaged; the same for priority band and for the decision. Add Cohen's kappa, because most alerts are benign and raw agreement flatters | Monthly blind re-triage | Monthly |
+| <DefineTerm term="Verdict Agreement" display="Verdict agreement" /> | Blind re-triaged alerts where the second analyst records the same activity verdict ÷ alerts re-triaged; the same for <DefineTerm term="Priority Band (P1-P4)" display="priority band" /> and for the decision. Add Cohen's kappa, because most alerts are benign and raw agreement flatters | Monthly blind re-triage | Monthly |
 
 The quality metrics are where gaming does the most damage, so each carries its trap:
 
@@ -113,21 +113,21 @@ These count alerts, per rule and version, over a rolling 30 days. They feed the 
 
 | Metric | Formula | What it separates |
 |---|---|---|
-| <DefineTerm term="Precision (Detection)" display="Precision" /> | Detection-axis true positives (which include <DefineTerm term="Benign True Positive" display="benign true positives" />) ÷ alerts with a detection verdict | Broken logic from noisy but correct rules |
+| <DefineTerm term="Precision (Detection)" display="Precision" /> | Detection-axis <DefineTerm term="True Positive" display="true positives" /> (which include <DefineTerm term="Benign True Positive" display="benign true positives" />) ÷ alerts with a detection verdict | Broken logic from noisy but correct rules |
 | <DefineTerm term="Actionability" /> | Alerts whose activity verdict is malicious or policy violation ÷ alerts with a verdict | Rules that need <DefineTerm term="Exception (Detection)" display="exceptions" /> or enrichment from rules that need logic fixes |
 | Benign-true-positive share | True positives with activity "authorized" ÷ alerts with a verdict | Work for an exception or enrichment, owned and expiring |
 | False-positive share, logic and data | <DefineTerm term="False Positive" display="False positive" /> (logic) ÷ alerts; false positive (data) ÷ alerts, reported separately | A rule fix versus a parsing or pipeline fix |
 | Malicious yield | Alerts ÷ malicious true positives (alerts per real finding) | The base rate the analyst should <a href="/docs/alert/detection-mechanisms/#trust-calibration">calibrate trust</a> against |
-| Tuning cycle time | p50 of `change merged − request opened` | Whether the feedback loop moves at all |
+| Tuning cycle time | p50 of `change merged − request opened` | Whether the <DefineTerm term="Feedback Loop" display="feedback loop" /> moves at all |
 | Exception inventory | Active exceptions per rule; share past expiry | Stale exceptions, where attackers hide |
 
-**Gamed by:** tuning a rule until its precision looks good, which can silence the malicious variant along with the noise; and relabeling benign true positives as false positives so the rule gets tuned, which can hide an attacker doing the same thing. **Pair:** missed incidents, and a known-malicious test sample re-run after every tuning change.
+**Gamed by:** tuning a rule until its precision looks good, which can silence the malicious variant along with the noise; and relabeling benign true positives as false positives so the rule gets tuned, which can hide an attacker doing the same thing. **Pair:** <DefineTerm term="Missed Incident" display="missed incidents" />, and a known-malicious test sample re-run after every tuning change.
 
 ### Early-close health: are early closes holding
 
 | Metric | Formula | Cadence | Gamed by, and its pair |
 |---|---|---|---|
-| Closes per phase | Alerts closed at Alert, closed at Subject or Scope, and closed at Uncover or later ÷ alerts closed or escalated | Weekly, as a trend | Celebrating a rising early-close share. Pair: the reversal and reopen rates below |
+| Closes per phase | Alerts closed at Alert, closed at Subject or Scope, and closed at Uncover or later ÷ alerts closed or escalated | Weekly, as a trend | Celebrating a rising early-close share. Pair: the reversal and <DefineTerm term="Reopen Rate" display="reopen rates" /> below |
 | Early-close reversal rate | Early closes overturned on second-analyst re-verification ÷ early closes re-verified, per close point and per rule | Weekly sample, read monthly | Sampling only the easy closes. The sample is random, per rule |
 | Re-verification coverage | Rules with at least one early close re-verified this week ÷ rules with early closes this week | Weekly | Skipping low-volume rules. Should be 100 percent |
 | Early-close reopen rate | Early closes reopened on new evidence within 30 days ÷ early closes in the month | Monthly, one month in arrears | Discouraging reopens. Pair: the reversal rate |
@@ -138,7 +138,7 @@ The tell of early closing going wrong is a rising early-close share with rising 
 
 ### AI use: is the assistant earning its place
 
-Split every quality metric three ways, using the Material AI use field and the closer named on the record: **unassisted** (Material AI use "none"), **AI-assisted** (the field names an assistant), and **closed by automation**, if the team allows any. The gap between the segments is the only local evidence of whether the assistant helps. Reopen rate, missed incidents, close-note quality and reversal rate matter most, and any closes by automation carry the reversal and miss tracking that <a href="/docs/ai-governance/">AI governance</a> requires.
+Split every quality metric three ways, using the <DefineTerm term="Material AI Use" display="Material AI use" /> field and the closer named on the record: **unassisted** (Material AI use "none"), **AI-assisted** (the field names an assistant), and **closed by automation**, if the team allows any. The gap between the segments is the only local evidence of whether the assistant helps. <DefineTerm term="Reopen Rate" display="Reopen rate" />, <DefineTerm term="Missed Incident" display="missed incidents" />, close-note quality and reversal rate matter most, and any closes by automation carry the reversal and miss tracking that <a href="/docs/ai-governance/">AI governance</a> requires.
 
 Three more numbers apply only to AI-assisted work, measured on the QA sample:
 
@@ -157,7 +157,7 @@ Whether a queue is staffable is arithmetic, and it is worth running before argui
   <p><strong>Analyst-shifts a day</strong> = analyst-hours ÷ productive hours per shift</p>
 </div>
 
-"Alerts reaching a person" is what is left after grouping, tuning and enrichment. Productive hours are what is left of a shift after handover, meetings, the second-analyst sample, tuning requests and training; the table assumes 6 of 8. The worked example uses the intro's volume of 3,000 alerts a day and, for an experienced analyst, 4 minutes to close at Alert, 15 minutes to close at Subject or Scope, and 90 minutes to run through Documentation (the middle of the experienced end-to-end range in the <a href="/docs/fast-path/#time-per-phase-by-experience-level">time table</a>).
+"Alerts reaching a person" is what is left after grouping, tuning and enrichment. Productive hours are what is left of a shift after handover, meetings, the second-analyst sample, <DefineTerm term="Tuning Request" display="tuning requests" /> and training; the table assumes 6 of 8. The worked example uses the intro's volume of 3,000 alerts a day and, for an experienced analyst, 4 minutes to close at Alert, 15 minutes to close at Subject or Scope, and 90 minutes to run through Documentation (the middle of the experienced end-to-end range in the <a href="/docs/fast-path/#time-per-phase-by-experience-level">time table</a>).
 
 | Scenario | Closed at Alert | Closed at Subject or Scope | Run through Documentation | Analyst-hours | Shifts (6 h) |
 |---|---|---|---|---|---|
@@ -170,7 +170,7 @@ Three things the table says:
 
 - **Closing most alerts at Alert does not rescue an unreduced queue.** Raising the share closed at Alert from 60 to 75 percent saves about a quarter of the hours, and closes at Alert alone still cost 150 analyst-hours a day at 3,000 alerts. The lever is the volume that reaches a person: grouping, tuning and enrichment.
 - **The alerts that go on are where the hours go.** At 60/30/10, the tenth of alerts that run through Documentation take more than half the hours. Cheaper context (enrichment that puts identity and asset facts into the alert when it fires) moves more time than a faster close.
-- **Run it backwards to set the intake you can honor.** Weighted minutes per alert are 15.9 at 60/30/10 and 12.0 at 75/18/7. Twelve analyst-shifts a day at 6 productive hours is 4,320 minutes, enough for about 270 alerts at the first mix and about 360 at the second. Demand above that does not disappear: it shows up as uninvestigated share and SLA breaches.
+- **Run it backwards to set the intake you can honor.** Weighted minutes per alert are 15.9 at 60/30/10 and 12.0 at 75/18/7. Twelve analyst-shifts a day at 6 productive hours is 4,320 minutes, enough for about 270 alerts at the first mix and about 360 at the second. Demand above that does not disappear: it shows up as <DefineTerm term="Uninvestigated Share" display="uninvestigated share" /> and SLA breaches.
 
 Plan below full load. As utilization approaches 100 percent, queue waiting time grows without limit, and the P1 that arrives at a full queue waits behind everything else. Leave headroom for the alerts that go on to Uncover mid-shift, and treat capacity as a legitimate escalation reason when it runs out (the <a href="/docs/escalation/protocols/#the-tier-model-at-3-am">tier model at 3 a.m.</a> shows how).
 
@@ -183,31 +183,31 @@ None of these numbers can be computed from free text. Each one depends on a fiel
 | Alert ID, and the ID of every related alert worked with it | All templates | Alert counts, grouping ratio |
 | Detection rule name, ID and version | Alert report | Every detection-health metric |
 | Close point (the phase the alert closed or escalated from) | Alert report, event report | Closes per phase, time to verdict by close point |
-| Both verdict axes and the status (closed, escalated, attached to an open alert) | All templates | Precision, shares, actionability, uninvestigated share |
+| Both verdict axes and the status (closed, escalated, attached to an open alert) | All templates | Precision, shares, <DefineTerm term="Actionability" display="actionability" />, <DefineTerm term="Uninvestigated Share" display="uninvestigated share" /> |
 | Priority and matrix cell | Alert report, event report | SLA-breach rate, time to escalate |
-| Key times (detected, acknowledged, verdict, escalated or closed, contained, reopened) | Event report decision header; for early closes, the alert queue's own timestamps or an added line | Every flow metric, reopen rate |
-| Closed by an analyst or by automation; tuning request reference | Alert report | Early-close health, the automation segment |
-| Material AI use | All templates | The AI split |
-| Receipt: accepted by and at, escalation warranted, rework requested | Handoff packet | Acceptance, rework, receipt fill rate |
+| Key times (detected, acknowledged, verdict, escalated or closed, contained, reopened) | Event report decision header; for early closes, the alert queue's own timestamps or an added line | Every flow metric, <DefineTerm term="Reopen Rate" display="reopen rate" /> |
+| Closed by an analyst or by automation; <DefineTerm term="Tuning Request" display="tuning request" /> reference | Alert report | Early-close health, the automation segment |
+| <DefineTerm term="Material AI Use" display="Material AI use" /> | All templates | The AI split |
+| Receipt: accepted by and at, escalation warranted, rework requested | <DefineTerm term="Handoff Packet" display="Handoff packet" /> | Acceptance, rework, receipt fill rate |
 | Packet timeline and P1 page block | Handoff packet | Criterion-to-page interval |
 | Reopen conditions, and a link from a reopened alert to its earlier close | Event report, alert queue | Reopen rate |
 
 ## The monthly triage report
 
-One page, the same every month, built from the fields above: <a href="/templates/monthly-triage-report.md" download><span aria-hidden="true">⬇ </span>monthly-triage-report.md</a>. It opens with volume and capacity (alerts in, alerts reaching a person, demand in analyst-hours against hours available), then shows each quality metric beside its pair and its baseline, the detection-health table for the noisiest rules, early-close health, the AI split, and a short list of every missed incident and reopen. It ends with the work items the numbers produced, each with an owner. A report that produces no work item is a meeting, not a steering input.
+One page, the same every month, built from the fields above: <a href="/templates/monthly-triage-report.md" download><span aria-hidden="true">⬇ </span>monthly-triage-report.md</a>. It opens with volume and capacity (alerts in, alerts reaching a person, demand in analyst-hours against hours available), then shows each quality metric beside its pair and its baseline, the detection-health table for the noisiest rules, early-close health, the AI split, and a short list of every <DefineTerm term="Missed Incident" display="missed incident" /> and reopen. It ends with the work items the numbers produced, each with an owner. A report that produces no work item is a meeting, not a steering input.
 
 The monthly report feeds the quarterly metrics review the <a href="/docs/adoption/">adoption guide</a> describes, run against the Stage 2 baseline. It never carries a per-analyst ranking.
 
 <Reveal summary="How this relates to published metric sets (as of October 2026)" variant="deep-dive">
 
-- **FIRST Security Incident Timing Metrics (SITM) v1.0** (released 29 May 2023; SITM is owned by FIRST): eleven timeline records and four key metrics (time to detect, respond, contain and remediate), each measured from the time of first activity. These are incident-level clocks; this page's triage clocks start at detection. <a href="https://www.first.org/global/sigs/metrics/" target="_blank" rel="noopener noreferrer">FIRST Metrics SIG</a>.
-- **FIRST Metrics for the <DefineTerm term="FIRST CSIRT Services Framework" display="CSIRT Services Framework" /> v1.1** (May 2026): its event-management and incident-triage sections include time to acknowledge alerts and incident reports, false-positive ratios per detection use case, time from incident receipt to triage completion, and the error rate of incident triage. Time to acknowledge, per-rule precision, time to verdict and verdict agreement here are close relatives. <a href="https://www.first.org/global/sigs/metrics/metrics_csirt_services_framework_v1-1" target="_blank" rel="noopener noreferrer">Version 1.1</a>.
+- **FIRST Security Incident Timing Metrics (SITM) v1.0** (released 29 May 2023; <DefineTerm term="Security Incident Timing Metrics (SITM)" display="SITM" /> is owned by FIRST): eleven timeline records and four key metrics (time to detect, respond, contain and remediate), each measured from the time of first activity. These are incident-level clocks; this page's triage clocks start at detection. <a href="https://www.first.org/global/sigs/metrics/" target="_blank" rel="noopener noreferrer">FIRST Metrics SIG</a>.
+- **FIRST Metrics for the <DefineTerm term="FIRST CSIRT Services Framework" display="CSIRT Services Framework" /> v1.1** (May 2026): its event-management and incident-triage sections include time to acknowledge alerts and incident reports, <DefineTerm term="False Positive" display="false-positive" /> ratios per detection use case, time from incident receipt to triage completion, and the error rate of incident triage. Time to acknowledge, per-rule precision, time to verdict and verdict agreement here are close relatives. <a href="https://www.first.org/global/sigs/metrics/metrics_csirt_services_framework_v1-1" target="_blank" rel="noopener noreferrer">Version 1.1</a>.
 - **MITRE, 11 Strategies of a World-Class Cybersecurity Operations Center** (second edition, 2022): Strategy 10, "Measure performance to improve performance", including a section on measures that do not lead to positive outcomes. <a href="https://www.mitre.org/news-insights/publication/11-strategies-world-class-cybersecurity-operations-center" target="_blank" rel="noopener noreferrer">MITRE</a>.
-- **<DefineTerm term="SOC-CMM" />** assesses the whole SOC; the <a href="/docs/adoption/#the-maturity-model">adoption guide's maturity model</a> shows where a triage-practice score sits inside it.
+- **<DefineTerm term="SOC-CMM" />** assesses the whole <DefineTerm term="Security Operations Center (SOC)" display="SOC" />; the <a href="/docs/adoption/#the-maturity-model">adoption guide's maturity model</a> shows where a triage-practice score sits inside it.
 
 </Reveal>
 
-<KeyTakeaway>Measure decision quality first and speed only as its pair: escalation acceptance against missed incidents, early-close share against reversals and reopens, time to verdict against the reopen rate for the same close point. Write each formula down with its denominator and source field before anyone builds a dashboard, let the receiver judge the escalation, split every quality metric by AI use, and never rank analysts on speed. Then run the capacity math: closing early only works on the volume that grouping, tuning and enrichment leave for people.</KeyTakeaway>
+<KeyTakeaway>Measure decision quality first and speed only as its pair: <DefineTerm term="Escalation Acceptance" display="escalation acceptance" /> against missed incidents, early-close share against reversals and reopens, time to verdict against the <DefineTerm term="Reopen Rate" display="reopen rate" /> for the same close point. Write each formula down with its denominator and source field before anyone builds a dashboard, let the receiver judge the escalation, split every quality metric by AI use, and never rank analysts on speed. Then run the capacity math: closing early only works on the volume that grouping, tuning and enrichment leave for people.</KeyTakeaway>
 
 <div class="end-cta">
   <a href="/docs/ai-governance/" class="assured-cta assured-cta--ghost">← Governing automated triage</a>

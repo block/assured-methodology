@@ -2,8 +2,18 @@
 import { getCollection } from "astro:content";
 import type { MarkdownHeading } from "astro";
 import { Breadcrumbs } from "astro-breadcrumbs";
+import ChapterPageList from "@/components/assured/ChapterPageList.astro";
+import PhaseStrip from "@/components/assured/PhaseStrip.astro";
+import ReadingTracker from "@/components/assured/ReadingTracker.astro";
+import ResumeLink from "@/components/assured/ResumeLink.astro";
 import SimpleTableOfContents from "@/components/SimpleTableOfContents.astro";
-import { findNavItem, navTrail, sequenceFor } from "@/data/navigation";
+import {
+  findNavItem,
+  navTrail,
+  phases,
+  readingOrder,
+  sequenceFor,
+} from "@/data/navigation";
 import { stableId } from "@/lib/stable-id";
 import BaseLayout from "./BaseLayout.astro";
 import "../styles/breadcrumbs.css";
@@ -109,6 +119,36 @@ const pagerTitle = (href: string) => {
   const id = href.slice("/docs/".length).replace(/\/+$/, "");
   return crumbTitle(id, id.split("/").pop() ?? id);
 };
+// "You are here" page list: the pages of this page's chapter (the slice of
+// the reading order under its /docs/<phase>/ prefix) or, off the spine, of
+// its group sequence (Operate, Teach and train, About). The spine's other
+// guides (cognitive traps, fast path, ...) are not a chapter and get none.
+const listPhase = phases.find((p) => pagePath.startsWith(p.href));
+const listSequence = listPhase
+  ? {
+      name: `${listPhase.name} chapter`,
+      order: readingOrder.filter((href) => href.startsWith(listPhase.href)),
+    }
+  : sequence && sequence.name !== "Reading order"
+    ? { name: sequence.name, order: sequence.order }
+    : undefined;
+const pageListItems =
+  !chromeless && listSequence && listSequence.order.includes(pagePath)
+    ? listSequence.order.map((href) => {
+        // A chapter's index page is its overview; the nav entry for it
+        // carries the chapter name, which would repeat the panel's heading.
+        const isChapterIndex = phases.some((p) => p.href === href);
+        return {
+          href,
+          label: isChapterIndex
+            ? "Chapter overview"
+            : (findNavItem(href)?.shortTitle ?? pagerTitle(href)),
+        };
+      })
+    : [];
+const showPageList = pageListItems.length > 1;
+const resumeHere = pagePath === "/docs/intro/" || pagePath === "/docs/start/";
+
 // Breadcrumbs follow the navigation when the page is in it (Home › Method ›
 // Alert, Home › Field reference › Reading telemetry), so a page filed away
 // from its URL's parent still shows where the menus put it. Pages the
@@ -177,6 +217,8 @@ const articleSchema = JSON.stringify({
   {breadcrumbSchema && (
     <script is:inline type="application/ld+json" set:html={breadcrumbSchema} />
   )}
+  <ReadingTracker path={pagePath} title={title} />
+  <PhaseStrip path={pagePath} />
   <div class={`content-page ${chromeless ? "is-chromeless" : ""}`}>
     <div class={`content-page__shell ${chromeless ? "is-chromeless" : ""}`}>
       <main id="main" class={`content-page__main ${chromeless ? "is-chromeless" : ""}`}>
@@ -212,6 +254,23 @@ const articleSchema = JSON.stringify({
             <p class="content-page__meta" data-pagefind-ignore>
               About {readingMinutes} min read
             </p>
+          )}
+
+          {/* Resume link: only the introduction and Start Here carry it (the
+              home page renders its own). Hidden until the reader's stored
+              position is known. */}
+          {effectiveTitle && resumeHere && <ResumeLink />}
+
+          {/* Below 1024px the chapter panel in the sidebar is hidden; a
+              collapsed "Alert chapter, page 3 of 9" takes its place. */}
+          {showPageList && listSequence && (
+            <ChapterPageList
+              variant="disclosure"
+              name={listSequence.name}
+              items={pageListItems}
+              current={pagePath}
+              phase={listPhase?.phase}
+            />
           )}
 
           {/* Below 1024px the sidebar TOC is hidden; a collapsed disclosure
@@ -275,10 +334,23 @@ const articleSchema = JSON.stringify({
 
       {/* After <main> in DOM order so keyboard focus reaches the page content
           before the TOC links; flex order matches, no CSS swap needed. */}
-      {hasToc && headings && (
+      {(hasToc || showPageList) && (
         <aside class="content-page__toc" aria-label="In-page navigation">
           <div class="content-page__toc-inner">
-            <SimpleTableOfContents headings={headings} />
+            {showPageList && listSequence && (
+              <ChapterPageList
+                variant="panel"
+                name={listSequence.name}
+                items={pageListItems}
+                current={pagePath}
+                phase={listPhase?.phase}
+              />
+            )}
+            {hasToc && headings && (
+              <div class="content-page__toc-scroll">
+                <SimpleTableOfContents headings={headings} />
+              </div>
+            )}
           </div>
         </aside>
       )}
@@ -310,12 +382,27 @@ const articleSchema = JSON.stringify({
     .content-page__toc { display: block; }
   }
 
+  /* The sidebar stack: chapter panel on top (it stays put), in-page TOC
+     below (it scrolls inside the column when the two together outgrow the
+     viewport). Short viewports let the whole column scroll instead, so the
+     TOC never shrinks to nothing. */
   .content-page__toc-inner {
     position: sticky;
     top: calc(var(--header-height) + 16px);
     padding: 1.5rem 0;
     max-height: calc(100vh - var(--header-height) - 16px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content-page__toc-scroll {
+    min-height: 0;
     overflow-y: auto;
+  }
+
+  @media (max-height: 720px) {
+    .content-page__toc-inner { overflow-y: auto; }
+    .content-page__toc-scroll { overflow-y: visible; flex-shrink: 0; }
   }
 
   .content-page__main {
